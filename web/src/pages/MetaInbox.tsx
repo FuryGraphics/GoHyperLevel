@@ -61,7 +61,7 @@ export function MessageMedia({ m }: { m: any }) {
   if (a.kind === 'image' || a.kind === 'sticker') {
     return (
       <a href={src} target="_blank" rel="noreferrer" className="media-wrap">
-        <img className={`media-img${a.kind === 'sticker' ? ' sticker' : ''}`} src={src} alt={a.kind === 'sticker' ? 'Sticker' : 'Bild'} loading="lazy" onError={() => setBroken(true)} />
+        <img className={`media-img${a.kind === 'sticker' ? ' sticker' : ''}`} src={src} alt={a.kind === 'sticker' ? 'Sticker' : "Image"} loading="lazy" onError={() => setBroken(true)} />
       </a>
     );
   }
@@ -147,7 +147,7 @@ export function TemplatePreview({ t, values }: { t: any; values: Record<string, 
   return (
     <div className="tpl-preview">
       {t.header && <strong>{fill(t.header, values, 'header')}</strong>}
-      {t.header_format && t.header_format !== 'TEXT' && <div className="muted small">[{t.header_format === 'IMAGE' ? 'Bild' : t.header_format === 'VIDEO' ? 'Video' : 'Dokument'}]</div>}
+      {t.header_format && t.header_format !== 'TEXT' && <div className="muted small">[{t.header_format === 'IMAGE' ? "Image" : t.header_format === 'VIDEO' ? 'Video' : "Document"}]</div>}
       <div>{fill(t.body, values, 'body')}</div>
       {t.footer && <div className="muted small">{t.footer}</div>}
       {t.buttons?.length > 0 && (
@@ -163,7 +163,7 @@ export function TemplatePreview({ t, values }: { t: any; values: Record<string, 
 
 /** Inputs for the template's placeholders (header, body, link buttons, header media). */
 export function TemplateSlots({ t, values, onChange, hint }: { t: any; values: Record<string, string>; onChange: (v: Record<string, string>) => void; hint?: string }) {
-  if (!t.slots?.length) return <p className="muted small">Diese Vorlage hat keine Platzhalter.</p>;
+  if (!t.slots?.length) return <p className="muted small">This template has no placeholders.</p>;
   return (
     <div className="tpl-slots">
       {t.slots.map((s: any) => (
@@ -196,7 +196,7 @@ function MetaComposerPanel({ channel, contact, st, onSent, draft }: { channel: s
   const send = async () => {
     let ignoreDnd = false;
     if (contact.dnd) {
-      if (!confirmAsk('Kontakt hat „Nicht stören“. Trotzdem senden?')) return;
+      if (!confirmAsk("This contact has “Do not disturb” on. Send anyway?")) return;
       ignoreDnd = true;
     }
     setBusy(true);
@@ -231,13 +231,12 @@ function MetaComposerPanel({ channel, contact, st, onSent, draft }: { channel: s
           </span>
         )}
         {channel === 'whatsapp' && (
-          <div className="seg" role="group" aria-label="Art">
+          <div className="seg" role="group" aria-label="Type">
             <button type="button" className={mode === 'text' ? 'on' : ''} onClick={() => setMode('text')}>
               Text
             </button>
             <button type="button" className={mode === 'template' ? 'on' : ''} onClick={() => setMode('template')}>
-              <Icon name="template" size={13} /> Vorlage
-            </button>
+              <Icon name="template" size={13} /> Template</button>
           </div>
         )}
       </div>
@@ -264,7 +263,7 @@ function MetaComposerPanel({ channel, contact, st, onSent, draft }: { channel: s
           <Select
             value={tpl}
             onChange={(v) => (setTpl(v), setValues({}))}
-            placeholder="Vorlage wählen…"
+            placeholder="Choose a template…"
             options={templates.data.map((t) => [`${t.name}|${t.language}`, `${t.name} (${t.language}, ${t.category === 'MARKETING' ? 'Marketing' : t.category === 'UTILITY' ? 'Service' : t.category === 'AUTHENTICATION' ? 'Code' : t.category})${t.supported ? '' : ' – nicht unterstützt'}`])}
           />
           {chosen && !chosen.supported && <p className="muted small">{chosen.reason}</p>}
@@ -281,8 +280,7 @@ function MetaComposerPanel({ channel, contact, st, onSent, draft }: { channel: s
           {mode === 'text' ? `${body.length} / ${st.limit} Zeichen` : chosen ? 'Vorlagen kosten je nach Kategorie eine Meta-Gebühr.' : ''}
         </small>
         <button className="btn" disabled={!canSend} onClick={send}>
-          <ChannelIcon channel={channel} /> Senden
-        </button>
+          <ChannelIcon channel={channel} /> Send</button>
       </div>
     </>
   );

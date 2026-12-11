@@ -22,17 +22,16 @@ export function Reviews() {
   const max = Math.max(1, ...stats.distribution);
   return (
     <>
-      <PageHead title="Bewertungen" sub="Zufriedene Kunden landen auf deinem Google-Profil, Kritik bleibt intern">
+      <PageHead title="Reviews" sub="Zufriedene Kunden landen auf deinem Google-Profil, Kritik bleibt intern">
         <Link to="settings/reviews" className="btn secondary">
-          Einstellungen
-        </Link>
+          Settings</Link>
         <button className="btn" data-tour="reviews-request" onClick={() => setModal(true)}>
           + Anfrage senden
         </button>
       </PageHead>
       <SortableGrid id="reviews-stats" className="stats" data-tour="reviews-stats">
         <Stat label="Durchschnitt" value={stats.average ? `${stats.average} ★` : '–'} />
-        <Stat label="Antworten" value={stats.responses} sub={`von ${stats.sent} Anfragen`} />
+        <Stat label="Reply" value={stats.responses} sub={`von ${stats.sent} Anfragen`} />
         <div className="card">
           {[5, 4, 3, 2, 1].map((n) => (
             <div key={n} className="row" style={{ alignItems: 'center', gap: 6 }}>
@@ -58,11 +57,11 @@ export function Reviews() {
         <table className="t">
           <thead>
             <tr>
-              <th>Kontakt</th>
-              <th>Bewertung</th>
-              <th>Kommentar</th>
+              <th>Contact</th>
+              <th>Rating</th>
+              <th>Comment</th>
               <th>Öffentlich</th>
-              <th>Datum</th>
+              <th>Date</th>
             </tr>
           </thead>
           <tbody>
@@ -80,11 +79,11 @@ export function Reviews() {
         {!requests.length && <Empty>Noch keine Anfragen. Tipp: Workflow-Vorlage „Nach dem Termin: Bewertung anfragen“.</Empty>}
       </div>
       {modal && (
-        <Modal title="Bewertung anfragen" onClose={() => setModal(false)}>
-          <Field label="Kanal">
+        <Modal title="Request a review" onClose={() => setModal(false)}>
+          <Field label="Channel">
             <Select value={channel} onChange={setChannel} options={[['email', 'E-Mail'], ['sms', 'SMS']]} />
           </Field>
-          <Field label="Kontakt">
+          <Field label="Contact">
             <Input value={q} onChange={setQ} placeholder="Name oder E-Mail…" autoFocus />
           </Field>
           {found.map((c) => (
@@ -93,8 +92,7 @@ export function Reviews() {
                 {name(c)} <span className="muted">{c.email}</span>
               </span>
               <button className="btn small" onClick={() => act(() => api.post('/api/reviews/request', { contact_id: c.id, channel }), 'Anfrage gesendet').then(() => (setModal(false), data.reload()))}>
-                Senden
-              </button>
+                Send</button>
             </div>
           ))}
         </Modal>

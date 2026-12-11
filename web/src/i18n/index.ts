@@ -217,6 +217,7 @@ export const fmtTime = (v: string | number | Date, opts: Intl.DateTimeFormatOpti
 
 // --- start ------------------------------------------------------------------------------------------------------
 /** First guess before anything is loaded: this device's earlier choice, else the browser's languages. */
+/** This fork always starts in English. A stored German choice is ignored. */
 export function initialLocale(): Locale {
-  return storedLocale() ?? browserLocale();
+  return 'en';
 }

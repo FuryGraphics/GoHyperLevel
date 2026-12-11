@@ -93,8 +93,7 @@ function DocDialog({ doc, onClose }: { doc: (typeof DOCS)[number]; onClose: () =
                       if (r) toast(r.pages.length ? `Übernommen: ${r.pages.map((p: any) => (p.created ? 'angelegt' : 'aktualisiert')).join(', ')}` : 'Nichts geändert – die Seite hat bereits eigenen Text');
                     }}
                   >
-                    Übernehmen
-                  </button>
+                    Apply</button>
                 </div>
               </div>
             )}
@@ -117,7 +116,7 @@ export function LegalWizard() {
   const set = (patch: any) => setP({ ...p, ...patch });
   const registered = ['ek', 'ug', 'gmbh', 'ag', 'verein'].includes(p.form);
   const save = async () => {
-    const r = await act(() => api.put('/api/legal/profile', p), 'Gespeichert');
+    const r = await act(() => api.put('/api/legal/profile', p), "Saved");
     if (r) (setP(r.profile), void reload(), void services.reload());
   };
   const setOverride = async (id: string, v: string) => {
@@ -142,11 +141,11 @@ export function LegalWizard() {
           <Field label="Firma / Name"><Input value={p.company} onChange={(v) => set({ company: v })} /></Field>
           <Field label={registered ? 'Vertretungsberechtigt (Geschäftsführung / Vorstand)' : 'Inhaber/in'}><Input value={p.owner} onChange={(v) => set({ owner: v })} /></Field>
           <Field label="Straße und Hausnummer"><Input value={p.street} onChange={(v) => set({ street: v })} /></Field>
-          <Field label="PLZ"><Input value={p.zip} onChange={(v) => set({ zip: v })} /></Field>
-          <Field label="Ort"><Input value={p.city} onChange={(v) => set({ city: v })} /></Field>
-          <Field label="Land"><Input value={p.country} onChange={(v) => set({ country: v })} /></Field>
+          <Field label="Postcode"><Input value={p.zip} onChange={(v) => set({ zip: v })} /></Field>
+          <Field label="City"><Input value={p.city} onChange={(v) => set({ city: v })} /></Field>
+          <Field label="Country"><Input value={p.country} onChange={(v) => set({ country: v })} /></Field>
           <Field label="E-Mail"><Input value={p.email} onChange={(v) => set({ email: v })} /></Field>
-          <Field label="Telefon"><Input value={p.phone} onChange={(v) => set({ phone: v })} /></Field>
+          <Field label="Phone"><Input value={p.phone} onChange={(v) => set({ phone: v })} /></Field>
           <Field label="Website"><Input value={p.website} onChange={(v) => set({ website: v })} placeholder="https://…" /></Field>
           {registered && <Field label="Registergericht"><Input value={p.register_court} onChange={(v) => set({ register_court: v })} placeholder="z. B. Amtsgericht München" /></Field>}
           {registered && <Field label="Registernummer"><Input value={p.register_no} onChange={(v) => set({ register_no: v })} placeholder="HRB 123456" /></Field>}
@@ -155,7 +154,7 @@ export function LegalWizard() {
           {p.form === 'freiberuf' && <Field label="Berufsbezeichnung und Kammer"><Input value={p.profession} onChange={(v) => set({ profession: v })} /></Field>}
           {p.form === 'freiberuf' && <Field label="Aufsichtsbehörde"><Input value={p.authority} onChange={(v) => set({ authority: v })} /></Field>}
         </div>
-        <h3>Datenschutz</h3>
+        <h3>Privacy</h3>
         <div className="grid2">
           <Field label="Datenschutzbeauftragte/r (Name)" hint="Nur wenn benannt."><Input value={p.dpo_name} onChange={(v) => set({ dpo_name: v })} /></Field>
           <Field label="Kontakt Datenschutz (E-Mail)"><Input value={p.dpo_email} onChange={(v) => set({ dpo_email: v })} /></Field>
@@ -170,7 +169,7 @@ export function LegalWizard() {
           {p.dispute === 'willing' && <Field label="Schlichtungsstelle (Name, Anschrift, Website)"><Input value={p.dispute_body} onChange={(v) => set({ dispute_body: v })} /></Field>}
         </div>
         <p>
-          <button className="btn" onClick={save} data-tour="legal-save">Speichern</button>
+          <button className="btn" onClick={save} data-tour="legal-save">Save</button>
         </p>
       </div>
 
@@ -205,14 +204,14 @@ export function LegalWizard() {
       </div>
 
       <div className="card" data-tour="legal-docs">
-        <h2>Dokumente</h2>
+        <h2>Documents</h2>
         {!ready && <Empty>Trage oben mindestens Firmenname und E-Mail oder Anschrift ein und speichere – dann sind die gehosteten Seiten und die Übernahme in Websites freigeschaltet. Entwürfe kannst du jederzeit ansehen.</Empty>}
         <div className="grid2">
           {DOCS.map((d) => (
             <div className="card" key={d.kind} style={{ margin: 0 }}>
               <strong>{d.label}</strong>
               <p className="muted small">{d.hint}</p>
-              <button className="btn secondary" onClick={() => setOpen(d)} data-tour={`legal-open-${d.kind}`}>Entwurf ansehen</button>
+              <button className="btn secondary" onClick={() => setOpen(d)} data-tour={`legal-open-${d.kind}`}>View draft</button>
             </div>
           ))}
         </div>
@@ -224,12 +223,12 @@ export function LegalWizard() {
         <Check checked={p.external.enabled} onChange={(v) => set({ external: { ...p.external, enabled: v } })} label="Externe Quelle für Impressum und Datenschutz verwenden, sobald verfügbar" />
         {p.external.enabled && (
           <div className="grid2">
-            <Field label="Anbieter"><Select value={p.external.provider} onChange={(v) => set({ external: { ...p.external, provider: v } })} options={[['erecht24', 'eRecht24']]} /></Field>
+            <Field label="Provider"><Select value={p.external.provider} onChange={(v) => set({ external: { ...p.external, provider: v } })} options={[['erecht24', 'eRecht24']]} /></Field>
             <Field label="Projekt-ID"><Input value={p.external.project} onChange={(v) => set({ external: { ...p.external, project: v } })} /></Field>
-            <Field label="API-Schlüssel" hint="Wird verschlüsselt gespeichert und nie wieder angezeigt."><Input type="password" value={p.external.apiKey} onChange={(v) => set({ external: { ...p.external, apiKey: v } })} /></Field>
+            <Field label="API key" hint="Stored encrypted and never shown again."><Input type="password" value={p.external.apiKey} onChange={(v) => set({ external: { ...p.external, apiKey: v } })} /></Field>
           </div>
         )}
-        <p><button className="btn secondary" onClick={save}>Speichern</button></p>
+        <p><button className="btn secondary" onClick={save}>Save</button></p>
       </div>
       {open && <DocDialog doc={open} onClose={() => setOpen(null)} />}
     </>

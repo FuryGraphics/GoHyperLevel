@@ -17,7 +17,7 @@ export function CallNotes({ callId, compact }: { callId: string; compact?: boole
   const add = async () => {
     if (!text.trim()) return;
     setBusy(true);
-    const r = await act(() => api.post(`/api/calls/${encodeURIComponent(callId)}/notes`, { body: text }), 'Notiz gespeichert');
+    const r = await act(() => api.post(`/api/calls/${encodeURIComponent(callId)}/notes`, { body: text }), "Note saved");
     setBusy(false);
     if (r) {
       setText('');
@@ -39,7 +39,7 @@ export function CallNotes({ callId, compact }: { callId: string; compact?: boole
                 </span>
               </span>
               {!compact && (
-                <button className="icon-btn" aria-label="Notiz löschen" onClick={async () => (await act(() => api.del(`/api/calls/${encodeURIComponent(callId)}/notes/${n.id}`), 'Gelöscht')) && list.reload()}>
+                <button className="icon-btn" aria-label="Delete note" onClick={async () => (await act(() => api.del(`/api/calls/${encodeURIComponent(callId)}/notes/${n.id}`), "Deleted")) && list.reload()}>
                   <Icon name="trash" size={14} />
                 </button>
               )}
@@ -50,15 +50,14 @@ export function CallNotes({ callId, compact }: { callId: string; compact?: boole
       {list.loading && !list.data && <Spinner />}
       <Textarea value={text} onChange={setText} rows={compact ? 2 : 3} placeholder="Notiz zum Gespräch (landet auch beim Kontakt) – Strg+Enter speichert" maxLength={4000} onKeyDown={(e) => (e.ctrlKey || e.metaKey) && e.key === 'Enter' && void add()} />
       <button className="btn small" disabled={busy || !text.trim()} onClick={add}>
-        Notiz speichern
-      </button>
+        Save note</button>
     </div>
   );
 }
 
 export function CallNotesModal({ call, onClose }: { call: { id: string; contact_name?: string; from_number?: string; to_number?: string }; onClose: () => void }) {
   return (
-    <Modal title={`Notizen: ${call.contact_name || call.from_number || call.to_number || 'Anruf'}`} onClose={onClose}>
+    <Modal title={`Notizen: ${call.contact_name || call.from_number || call.to_number || "Call"}`} onClose={onClose}>
       <CallNotes callId={call.id} />
     </Modal>
   );
@@ -107,7 +106,7 @@ export function CallActions({ c, onChanged }: { c: any; onChanged: () => void })
         {c.notes_count > 0 && <span className="small"> {c.notes_count}</span>}
       </button>
       {c.intel_id ? (
-        <button className="icon-btn" title={`Auswertung öffnen (${c.intel_status === 'done' ? 'fertig' : c.intel_status === 'failed' ? 'fehlgeschlagen' : 'läuft'})`} aria-label="Auswertung öffnen" onClick={() => navigate(`calls/intel/${c.intel_id}`)}>
+        <button className="icon-btn" title={`Auswertung öffnen (${c.intel_status === 'done' ? 'fertig' : c.intel_status === 'failed' ? 'fehlgeschlagen' : "running"})`} aria-label="Auswertung öffnen" onClick={() => navigate(`calls/intel/${c.intel_id}`)}>
           <Icon name="sparkles" size={16} />
           {c.intel_status !== 'done' && <Badge tone={c.intel_status === 'failed' ? 'red' : 'blue'}>{c.intel_status === 'failed' ? '!' : '…'}</Badge>}
         </button>

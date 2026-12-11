@@ -53,7 +53,7 @@ const SECTIONS: { title: string; rows: [string, string][] }[] = [
 
 export function ShortcutsDialog({ onClose }: DialogProps) {
   return (
-    <Modal title="Tastenkürzel" onClose={onClose} wide>
+    <Modal title="Keyboard shortcuts" onClose={onClose} wide>
       <div className="cv-keys">
         {SECTIONS.map((s) => (
           <section key={s.title}>

@@ -49,7 +49,7 @@ export function BankTab({ accounts, onChange }: { accounts: any[]; onChange: () 
           ))}
         </div>
         <div style={{ width: 200, marginLeft: 'auto' }}>
-          <Input value={q} onChange={setQ} placeholder="Suchen …" />
+          <Input value={q} onChange={setQ} placeholder="Search …" />
         </div>
       </div>
       <p className="muted small">
@@ -62,9 +62,9 @@ export function BankTab({ accounts, onChange }: { accounts: any[]; onChange: () 
           <table className="t">
             <thead>
               <tr>
-                <th>Datum</th>
+                <th>Date</th>
                 <th>Gegenpartei und Zweck</th>
-                <th className="num">Betrag</th>
+                <th className="num">Amount</th>
                 <th>Zuordnung</th>
                 <th />
               </tr>
@@ -84,8 +84,8 @@ export function BankTab({ accounts, onChange }: { accounts: any[]; onChange: () 
                     <Badge tone={T_STATUS[t.status]?.[1]}>{T_STATUS[t.status]?.[0] ?? t.status}</Badge>
                     {t.match && (
                       <div className="small">
-                        {t.match.kind === 'invoice' ? 'Rechnung' : 'Beleg'} <strong>{t.match.ref}</strong> {t.match.party ? `· ${t.match.party}` : ''}
-                        <div className="muted">{t.match.partial ? 'Teilzahlung · ' : ''}{t.match.score} Punkte</div>
+                        {t.match.kind === 'invoice' ? "Invoice" : 'Beleg'} <strong>{t.match.ref}</strong> {t.match.party ? `· ${t.match.party}` : ''}
+                        <div className="muted">{t.match.partial ? 'Teilzahlung · ' : ''}{t.match.score} Points</div>
                       </div>
                     )}
                   </td>
@@ -94,15 +94,13 @@ export function BankTab({ accounts, onChange }: { accounts: any[]; onChange: () 
                       <>
                         {t.match && (
                           <button className="btn small" onClick={() => run(() => api.post(`/api/accounting/bank/txns/${t.id}/confirm`, {}), 'Gebucht')}>
-                            Bestätigen
-                          </button>
+                            Confirm</button>
                         )}{' '}
                         <button className="btn small secondary" onClick={() => setPick(t)}>
                           {t.match ? 'Anderer Beleg' : 'Zuordnen'}
                         </button>{' '}
                         <button className="btn small secondary" onClick={() => setBook(t)}>
-                          Buchen
-                        </button>{' '}
+                          Book</button>{' '}
                         <button className="btn small ghost" onClick={() => run(() => api.post(`/api/accounting/bank/txns/${t.id}/ignore`, {}))}>
                           Ignorieren
                         </button>
@@ -110,8 +108,7 @@ export function BankTab({ accounts, onChange }: { accounts: any[]; onChange: () 
                     )}
                     {t.status === 'ignored' && (
                       <button className="btn small secondary" onClick={() => run(() => api.post(`/api/accounting/bank/txns/${t.id}/reset`, {}))}>
-                        Zurücksetzen
-                      </button>
+                        Reset</button>
                     )}
                   </td>
                 </tr>
@@ -152,7 +149,7 @@ function PickModal({ txn, onClose, onDone }: { txn: any; onClose: () => void; on
                   </td>
                   <td className="num">{money(c.amount_cents)}</td>
                   <td style={{ textAlign: 'right' }}>
-                    <button className="btn small" onClick={async () => (await act(() => api.post(`/api/accounting/bank/txns/${txn.id}/confirm`, { kind: c.kind, id: c.id }), 'Gebucht')) && onDone()}>
+                    <button className="btn small" onClick={async () => (await act(() => api.post(`/api/accounting/bank/txns/${txn.id}/confirm`, { kind: c.kind, id: c.id }), "Booked")) && onDone()}>
                       Zuordnen
                     </button>
                   </td>
@@ -161,7 +158,7 @@ function PickModal({ txn, onClose, onDone }: { txn: any; onClose: () => void; on
             </tbody>
           </table>
         ) : (
-          <Empty>Keine offenen {txn.amount_cents > 0 ? 'Rechnungen' : 'Belege'}.</Empty>
+          <Empty>Keine offenen {txn.amount_cents > 0 ? "Invoices" : 'Belege'}.</Empty>
         )}
       </div>
     </Modal>
@@ -180,10 +177,9 @@ function BookModal({ txn, accounts, onClose, onDone }: { txn: any; accounts: any
       onClose={onClose}
       footer={
         <>
-          <button className="btn secondary" onClick={onClose}>Abbrechen</button>
-          <button className="btn" onClick={async () => (await act(() => api.post(`/api/accounting/bank/txns/${txn.id}/book`, { account, tax_code: tax, text }), 'Gebucht')) && onDone()}>
-            Buchen
-          </button>
+          <button className="btn secondary" onClick={onClose}>Cancel</button>
+          <button className="btn" onClick={async () => (await act(() => api.post(`/api/accounting/bank/txns/${txn.id}/book`, { account, tax_code: tax, text }), "Booked")) && onDone()}>
+            Book</button>
         </>
       }
     >
@@ -195,7 +191,7 @@ function BookModal({ txn, accounts, onClose, onDone }: { txn: any; accounts: any
       <Field label={txn.amount_cents > 0 ? 'Ertragskonto / Gegenkonto' : 'Aufwandskonto / Gegenkonto'} hint={name}>
         <Input list="acc-accounts" value={account} onChange={setAccount} placeholder="z. B. 4970 für Bankgebühren" />
       </Field>
-      <Field label="Steuer" hint="Bei Umsatz-/Vorsteuer-Schlüsseln ist der Bankbetrag brutto; die Steuer wird herausgerechnet.">
+      <Field label="Tax" hint="Bei Umsatz-/Vorsteuer-Schlüsseln ist der Bankbetrag brutto; die Steuer wird herausgerechnet.">
         <Select value={tax} onChange={setTax} options={(codes.data ?? [{ code: 'none', label: 'ohne Steuer' }]).map((c: any) => [c.code, c.label] as [string, string])} />
       </Field>
       <Field label="Buchungstext (optional)">
@@ -225,12 +221,12 @@ export function ReportsTab() {
       {['euer', 'susa', 'bwa'].includes(rep) && (
         <div className="row" style={{ alignItems: 'flex-end' }} data-tour="acc-range">
           <div style={{ width: 150 }}>
-            <Field label="Von">
+            <Field label="From">
               <Input type="date" value={from} onChange={setFrom} />
             </Field>
           </div>
           <div style={{ width: 150 }}>
-            <Field label="Bis">
+            <Field label="To">
               <Input type="date" value={to} onChange={setTo} />
             </Field>
           </div>
@@ -266,7 +262,7 @@ function Euer({ from, to }: { from: string; to: string }) {
           ))}
           <tr className="total">
             <td colSpan={2}>
-              <strong>Summe {title.toLowerCase()}</strong>
+              <strong>Total{title.toLowerCase()}</strong>
             </td>
             <td className="num">
               <strong>{money(b.total_cents)}</strong>
@@ -338,25 +334,25 @@ function Ustva() {
     <div data-tour="acc-ustva">
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ width: 150 }}>
-          <Field label="Zeitraum">
+          <Field label="Period">
             <Select value={kind} onChange={setKind} options={[['month', 'Monat'], ['quarter', 'Quartal'], ['year', 'Jahr']]} />
           </Field>
         </div>
         <div style={{ width: 100 }}>
-          <Field label="Jahr">
+          <Field label="Year">
             <Input type="number" value={year} onChange={setYear} />
           </Field>
         </div>
         {kind === 'month' && (
           <div style={{ width: 150 }}>
-            <Field label="Monat">
+            <Field label="Month">
               <Select value={month} onChange={setMonth} options={Array.from({ length: 12 }, (_, i) => [String(i + 1).padStart(2, '0'), new Date(2000, i, 1).toLocaleDateString('de-DE', { month: 'long' })] as [string, string])} />
             </Field>
           </div>
         )}
         {kind === 'quarter' && (
           <div style={{ width: 120 }}>
-            <Field label="Quartal">
+            <Field label="Quarter">
               <Select value={quarter} onChange={setQuarter} options={['1', '2', '3', '4'].map((q) => [q, `${q}. Quartal`] as [string, string])} />
             </Field>
           </div>
@@ -374,7 +370,7 @@ function Ustva() {
                   <th>Kz.</th>
                   <th>Bezeichnung</th>
                   <th className="num">Bemessungsgrundlage</th>
-                  <th className="num">Steuer</th>
+                  <th className="num">Tax</th>
                 </tr>
               </thead>
               <tbody>
@@ -438,7 +434,7 @@ function Susa({ from, to }: { from: string; to: string }) {
           ))}
           <tr className="total">
             <td>
-              <strong>Summe</strong>
+              <strong>Total</strong>
             </td>
             <td className="num">{money(x.totals.opening_cents)}</td>
             <td className="num">
@@ -498,12 +494,12 @@ function OpenItems() {
     <div data-tour="acc-open-items">
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ width: 200 }}>
-          <Field label="Art">
+          <Field label="Type">
             <Select value={type} onChange={setType} options={[['receivable', 'Forderungen (Kunden)'], ['payable', 'Verbindlichkeiten (Lieferanten)']]} />
           </Field>
         </div>
         <div style={{ width: 150 }}>
-          <Field label="Stand">
+          <Field label="Status">
             <Input type="date" value={asof} onChange={setAsof} />
           </Field>
         </div>
@@ -523,11 +519,11 @@ function OpenItems() {
               <thead>
                 <tr>
                   <th>Beleg</th>
-                  <th>{type === 'receivable' ? 'Kunde' : 'Lieferant'}</th>
-                  <th>Datum</th>
-                  <th>Fällig</th>
-                  <th className="num">Offen</th>
-                  <th className="num">Überfällig</th>
+                  <th>{type === 'receivable' ? "Customer" : 'Lieferant'}</th>
+                  <th>Date</th>
+                  <th>Due</th>
+                  <th className="num">Open</th>
+                  <th className="num">Overdue</th>
                 </tr>
               </thead>
               <tbody>
@@ -538,7 +534,7 @@ function OpenItems() {
                     <td>{germanDate(i.date)}</td>
                     <td>{germanDate(i.due_date)}</td>
                     <td className="num">{money(i.open_cents)}</td>
-                    <td className="num">{i.overdue_days ? <Badge tone="red">{i.overdue_days} Tage</Badge> : '–'}</td>
+                    <td className="num">{i.overdue_days ? <Badge tone="red">{i.overdue_days} Days</Badge> : '–'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -569,12 +565,12 @@ export function ExportTab({ st, onChange }: { st: any; onChange: () => void }) {
         <h2>DATEV-Export für den Steuerberater</h2>
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <div style={{ width: 150 }}>
-            <Field label="Von">
+            <Field label="From">
               <Input type="date" value={from} onChange={setFrom} />
             </Field>
           </div>
           <div style={{ width: 150 }}>
-            <Field label="Bis">
+            <Field label="To">
               <Input type="date" value={to} onChange={setTo} />
             </Field>
           </div>
@@ -613,7 +609,7 @@ export function ExportTab({ st, onChange }: { st: any; onChange: () => void }) {
         </p>
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <div style={{ width: 110 }}>
-            <Field label="Jahr">
+            <Field label="Year">
               <Input type="number" value={year} onChange={(v) => setYear(Number(v) || thisYear())} />
             </Field>
           </div>
@@ -662,19 +658,18 @@ export function AccountsTab({ onChange }: { onChange: () => void }) {
     <>
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ width: 220 }}>
-          <Field label="Suche">
+          <Field label="Search">
             <Input value={q} onChange={setQ} placeholder="Nummer oder Name" />
           </Field>
         </div>
         <div style={{ width: 160 }}>
-          <Field label="Art">
-            <Select value={type} onChange={setType} placeholder="Alle" options={Object.entries(A_TYPE)} />
+          <Field label="Type">
+            <Select value={type} onChange={setType} placeholder="All" options={Object.entries(A_TYPE)} />
           </Field>
         </div>
         <div style={{ marginLeft: 'auto', marginBottom: 12 }}>
           <button className="btn" onClick={() => setAdd(true)}>
-            Konto anlegen
-          </button>
+            Create account</button>
         </div>
       </div>
       {list.loading && !list.data ? (
@@ -686,10 +681,10 @@ export function AccountsTab({ onChange }: { onChange: () => void }) {
               <tr>
                 <th>Konto</th>
                 <th>Name</th>
-                <th>Art</th>
-                <th>Gruppe</th>
-                <th className="num">Buchungen</th>
-                <th>Aktiv</th>
+                <th>Type</th>
+                <th>Group</th>
+                <th className="num">Bookings</th>
+                <th>Active</th>
               </tr>
             </thead>
             <tbody>
@@ -720,12 +715,12 @@ function AddAccount({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   const [f, setF] = useState({ number: '', name: '', type: 'expense', grp: '' });
   return (
     <Modal
-      title="Konto anlegen"
+      title="Create account"
       onClose={onClose}
       footer={
         <>
-          <button className="btn secondary" onClick={onClose}>Abbrechen</button>
-          <button className="btn" onClick={async () => (await act(() => api.post('/api/accounting/accounts', f), 'Konto angelegt')) && onDone()}>Anlegen</button>
+          <button className="btn secondary" onClick={onClose}>Cancel</button>
+          <button className="btn" onClick={async () => (await act(() => api.post('/api/accounting/accounts', f), 'Konto angelegt')) && onDone()}>Create</button>
         </>
       }
     >
@@ -733,7 +728,7 @@ function AddAccount({ onClose, onDone }: { onClose: () => void; onDone: () => vo
         <Field label="Kontonummer (4–8 Ziffern)">
           <Input value={f.number} onChange={(v) => setF({ ...f, number: v })} />
         </Field>
-        <Field label="Art">
+        <Field label="Type">
           <Select value={f.type} onChange={(v) => setF({ ...f, type: v })} options={Object.entries(A_TYPE)} />
         </Field>
       </div>
@@ -763,7 +758,7 @@ export function SettingsTab({ onChange }: { onChange: () => void }) {
   const nest = (k: string, kk: string, v: any) => setF((x: any) => ({ ...x, [k]: { ...x[k], [kk]: v } }));
   const save = async () => {
     const body = { ...f, fy_start_month: Number(f.fy_start_month), datev: { ...f.datev, account_length: Number(f.datev.account_length) }, receipts: { auto_extract: f.receipts.auto_extract, allowed_senders: f.receipts.allowed_senders.split(/[\s,;]+/).filter(Boolean) } };
-    if (await act(() => api.put('/api/accounting/settings', body), 'Gespeichert')) (void s.reload(), onChange());
+    if (await act(() => api.put('/api/accounting/settings', body), "Saved")) (void s.reload(), onChange());
   };
   return (
     <>
@@ -839,8 +834,7 @@ export function SettingsTab({ onChange }: { onChange: () => void }) {
         )}
       </div>
       <button className="btn" onClick={save} data-tour="acc-save">
-        Speichern
-      </button>
+        Save</button>
     </>
   );
 }

@@ -55,20 +55,19 @@ function QuestionEditor({ q, i, n, set, move, remove }: { q: Q; i: number; n: nu
   return (
     <div className="cr-fold open" style={{ padding: 14, marginBottom: 12 }} data-tour={i === 0 ? 'quiz-question' : undefined}>
       <div className="cr-line" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
-        <strong>Frage {i + 1}</strong>
+        <strong>Question{i + 1}</strong>
         <span className="actions">
-          <button className="btn small secondary" disabled={i === 0} onClick={() => move(-1)} aria-label="Nach oben">
+          <button className="btn small secondary" disabled={i === 0} onClick={() => move(-1)} aria-label="Move up">
             ↑
           </button>
-          <button className="btn small secondary" disabled={i === n - 1} onClick={() => move(1)} aria-label="Nach unten">
+          <button className="btn small secondary" disabled={i === n - 1} onClick={() => move(1)} aria-label="Move down">
             ↓
           </button>
           <button className="btn small ghost danger-text" onClick={remove}>
-            Entfernen
-          </button>
+            Remove</button>
         </span>
       </div>
-      <Field label="Art">
+      <Field label="Type">
         <Select value={q.kind} onChange={(v) => set({ kind: v as Q['kind'] })} options={KINDS} />
       </Field>
       <Field label="Frage *">
@@ -83,7 +82,7 @@ function QuestionEditor({ q, i, n, set, move, remove }: { q: Q; i: number; n: nu
               </label>
               <Input value={o.text} className="grow" onChange={(v) => setOpt(k, { text: v })} placeholder={`Antwort ${k + 1}`} maxLength={300} />
               {q.options.length > 2 && (
-                <button className="btn small ghost" aria-label="Antwort entfernen" onClick={() => set({ options: q.options.filter((_, j) => j !== k) })}>
+                <button className="btn small ghost" aria-label="Remove answer" onClick={() => set({ options: q.options.filter((_, j) => j !== k) })}>
                   ✕
                 </button>
               )}
@@ -110,7 +109,7 @@ function QuestionEditor({ q, i, n, set, move, remove }: { q: Q; i: number; n: nu
         </>
       )}
       <MoreFields id="quiz-question" label="Punkte & Erklärung" values={[Number(q.points) !== 1, q.explanation]}>
-        <Field label="Punkte">
+        <Field label="Points">
           <Input type="number" min={1} max={100} value={q.points} onChange={(v) => set({ points: Math.max(1, Number(v) || 1) })} />
         </Field>
         <Field label="Erklärung (wird nach dem Versuch gezeigt)">
@@ -157,11 +156,9 @@ function QuizDialog({ quiz, onClose, onSaved }: { quiz?: any; onClose: () => voi
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" disabled={!!problem} title={problem} onClick={save} data-tour="quiz-save">
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
@@ -175,7 +172,7 @@ function QuizDialog({ quiz, onClose, onSaved }: { quiz?: any; onClose: () => voi
           </Field>
         </div>
       )}
-      <Field label="Titel">
+      <Field label="Title">
         <Input value={title} onChange={setTitle} maxLength={160} placeholder="Wissenstest zu Modul 1" />
       </Field>
       {/* Einfach-Modus: the good defaults (70 %, unlimited attempts, solutions after passing, next lesson locked) behind one toggle */}
@@ -228,8 +225,7 @@ function AttemptsDialog({ quiz, onClose }: { quiz: any; onClose: () => void }) {
                 <>
                   <StatusBadge status={a.status === 'pending' ? 'pending' : a.passed ? 'approved' : 'rejected'} />
                   <button className="btn small secondary" onClick={() => reset(a)}>
-                    Zurücksetzen
-                  </button>
+                    Reset</button>
                 </>
               }
             >
@@ -290,8 +286,7 @@ function QuizzesTab() {
                       setAttempts(q);
                     }}
                   >
-                    Versuche
-                  </button>
+                    Attempts</button>
                   <button
                     className="btn small ghost danger-text"
                     onClick={(e) => {
@@ -299,8 +294,7 @@ function QuizzesTab() {
                       void remove(q);
                     }}
                   >
-                    Löschen
-                  </button>
+                    Delete</button>
                 </>
               }
             >
@@ -330,10 +324,9 @@ export function Quizzes({ tab: tabParam }: { tab?: string }) {
   const pending = (reviews.data?.counts?.quiz_attempts ?? 0) + (reviews.data?.counts?.assignment_submissions ?? 0);
   return (
     <div className="cr cr-quizzes">
-      <PageHead title="Quiz & Zertifikate" sub="Wissen prüfen, Aufgaben abnehmen und Zertifikate ausstellen – direkt in deinen Kursen.">
+      <PageHead title="Quizzes & certificates" sub="Wissen prüfen, Aufgaben abnehmen und Zertifikate ausstellen – direkt in deinen Kursen.">
         <Link to="courses" className="btn secondary">
-          Zu den Kursen
-        </Link>
+          Back to courses</Link>
       </PageHead>
       {pending > 0 && tab !== 'reviews' && (
         <Callout tone="warn" tour="quiz-pending">

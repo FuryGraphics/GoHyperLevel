@@ -251,23 +251,23 @@ function bookingPage(app: App, cal: CalendarRow, embed: boolean) {
   <div class="card">
     <p class="muted" style="margin:0 0 4px">${escapeHtml(loc.name)}</p>
     <h1>${escapeHtml(cal.name)}</h1>
-    <p class="muted">⏱ ${cal.duration} Minuten${s.meeting_location ? ` · 📍 ${escapeHtml(s.meeting_location)}` : ''}</p>
+    <p class="muted">⏱ ${cal.duration} minutes${s.meeting_location ? ` · 📍 ${escapeHtml(s.meeting_location)}` : ''}</p>
     ${cal.description ? `<p>${escapeHtml(cal.description).replace(/\n/g, '<br>')}</p>` : ''}
-    ${noscriptNotice('einen Termin zu buchen')}
+    ${noscriptNotice('book an appointment')}
     <div id="step1">
       <div class="days" id="days"></div>
-      <div class="slots" id="slots" aria-live="polite"><p class="muted">Lade freie Termine…</p></div>
-      <div class="row" style="margin-top:12px"><button class="btn secondary" id="prev" type="button">← Früher</button><button class="btn secondary" id="next" type="button">Später →</button></div>
-      <p class="muted" style="font-size:13px">Zeiten in deiner Zeitzone: <span id="tz"></span></p>
+      <div class="slots" id="slots" aria-live="polite"><p class="muted">Loading open times…</p></div>
+      <div class="row" style="margin-top:12px"><button class="btn secondary" id="prev" type="button">← Earlier</button><button class="btn secondary" id="next" type="button">Later →</button></div>
+      <p class="muted" style="font-size:13px">Times in your time zone: <span id="tz"></span></p>
     </div>
     <form id="step2" hidden>
-      <p><strong id="chosen"></strong> <a href="#" id="back">ändern</a></p>
-      <div class="row"><div><label for="bk-first">Vorname *</label><input id="bk-first" name="first_name" required autocomplete="given-name"></div><div><label for="bk-last">Nachname</label><input id="bk-last" name="last_name" autocomplete="family-name"></div></div>
-      <label for="bk-email">E-Mail *</label><input id="bk-email" name="email" type="email" required autocomplete="email">
-      ${s.ask_phone ? '<label for="bk-phone">Telefon</label><input id="bk-phone" name="phone" type="tel" autocomplete="tel">' : ''}
-      ${s.ask_notes ? '<label for="bk-notes">Worum geht es?</label><textarea id="bk-notes" name="notes"></textarea>' : ''}
-      <label class="check"><input type="checkbox" required> Ich bin einverstanden, dass meine Angaben zur Terminvereinbarung gespeichert werden.</label>
-      <div style="margin-top:16px"><button type="submit">Termin buchen</button></div>
+      <p><strong id="chosen"></strong> <a href="#" id="back">change</a></p>
+      <div class="row"><div><label for="bk-first">First name *</label><input id="bk-first" name="first_name" required autocomplete="given-name"></div><div><label for="bk-last">Last name</label><input id="bk-last" name="last_name" autocomplete="family-name"></div></div>
+      <label for="bk-email">Email *</label><input id="bk-email" name="email" type="email" required autocomplete="email">
+      ${s.ask_phone ? '<label for="bk-phone">Phone</label><input id="bk-phone" name="phone" type="tel" autocomplete="tel">' : ''}
+      ${s.ask_notes ? '<label for="bk-notes">What is this about?</label><textarea id="bk-notes" name="notes"></textarea>' : ''}
+      <label class="check"><input type="checkbox" required> I agree that my details are stored to schedule this appointment.</label>
+      <div style="margin-top:16px"><button type="submit">Book appointment</button></div>
       <div class="error" id="err" role="alert"></div>
     </form>
     <div id="done" hidden class="ok" role="status"></div>
@@ -290,7 +290,7 @@ const localToday = () => { const n = new Date(); return new Date(n.getTime() - n
 let from = localToday(), days = [], sel = null, chosen = null;
 const $ = (id) => document.getElementById(id);
 async function load() {
-  $('slots').innerHTML = '<p class="muted">Lade freie Termine…</p>';
+  $('slots').innerHTML = '<p class="muted">Loading open times…</p>';
   const r = await fetch('/api/public/calendars/' + CFG.slug + '/slots?from=' + from + '&days=7');
   const j = await r.json(); days = j.days || [];
   sel = days.find(d => d.slots.length) || days[0]; draw();
@@ -301,16 +301,16 @@ function draw() {
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'day' + (d === sel ? ' on' : '') + (d.slots.length ? '' : ' none');
     const dt = new Date(d.date + 'T12:00:00');
-    b.innerHTML = dt.toLocaleDateString('de-DE', { weekday: 'short' }) + '<br>' + dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+    b.innerHTML = dt.toLocaleDateString('en-US', { weekday: 'short' }) + '<br>' + dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     b.setAttribute('aria-pressed', String(d === sel));
-    b.setAttribute('aria-label', dt.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) + (d.slots.length ? '' : ' – keine freien Zeiten'));
+    b.setAttribute('aria-label', dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + (d.slots.length ? '' : ', no open times'));
     b.onclick = () => { sel = d; draw(); }; $('days').appendChild(b);
   }
-  $('slots').innerHTML = sel && sel.slots.length ? '' : '<p class="muted">Keine freien Zeiten an diesem Tag.</p>';
+  $('slots').innerHTML = sel && sel.slots.length ? '' : '<p class="muted">No open times on this day.</p>';
   for (const s of (sel ? sel.slots : [])) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'slot';
-    b.textContent = new Date(s).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-    b.onclick = () => { chosen = s; $('chosen').textContent = new Date(s).toLocaleString('de-DE', { weekday:'long', day:'2-digit', month:'long', hour:'2-digit', minute:'2-digit' }) + ' Uhr'; $('step1').hidden = true; $('step2').hidden = false; };
+    b.textContent = new Date(s).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    b.onclick = () => { chosen = s; $('chosen').textContent = new Date(s).toLocaleString('en-US', { weekday:'long', month:'long', day:'numeric', hour:'numeric', minute:'2-digit' }); $('step1').hidden = true; $('step2').hidden = false; };
     $('slots').appendChild(b);
   }
 }
@@ -325,10 +325,10 @@ $('step2').onsubmit = async (e) => {
   data._page = (window.top === window ? location.href : document.referrer) || '';
   const r = await fetch('/api/public/calendars/' + CFG.slug + '/book', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
   const j = await r.json(); btn.disabled = false;
-  if (!r.ok) { $('err').textContent = j.error || 'Fehler'; if (r.status === 409) { $('step2').hidden = true; $('step1').hidden = false; load(); } return; }
+  if (!r.ok) { $('err').textContent = j.error || 'Error'; if (r.status === 409) { $('step2').hidden = true; $('step1').hidden = false; load(); } return; }
   if (CFG.redirect) { location.href = CFG.redirect; return; }
   $('step2').hidden = true; $('done').hidden = false;
-  $('done').innerHTML = '<strong>Termin gebucht! ✅</strong><br>' + $('chosen').textContent + '<br>Eine Bestätigung kommt per E-Mail. <a href="' + j.icsUrl + '">In Kalender eintragen</a>';
+  $('done').innerHTML = '<strong>Appointment booked! ✅</strong><br>' + $('chosen').textContent + '<br>A confirmation is on its way by email. <a href="' + j.icsUrl + '">Add to calendar</a>';
 };
 load();
 </script>`;
@@ -579,7 +579,7 @@ export const calendarsModule: Module = {
         <h1>${escapeHtml(cal.name)}</h1>
         <p>${escapeHtml(formatInTz(a.start_at, cal.timezone))} (${escapeHtml(cal.timezone)})</p>
         <p>Status: <strong>${cancelled ? 'abgesagt' : 'bestätigt'}</strong></p>
-        ${cancelled ? `<a class="btn" href="/book/${escapeHtml(cal.slug)}">Neuen Termin buchen</a>` : `${noscriptNotice('den Termin abzusagen')}<div class="row"><a class="btn secondary" href="/book/ics/${escapeHtml(a.manage_token)}">In Kalender eintragen</a><button id="cancel" class="btn">Termin absagen</button></div>`}
+        ${cancelled ? `<a class="btn" href="/book/${escapeHtml(cal.slug)}">Book a new appointment</a>` : `${noscriptNotice('cancel the appointment')}<div class="row"><a class="btn secondary" href="/book/ics/${escapeHtml(a.manage_token)}">Add to calendar</a><button id="cancel" class="btn">Cancel appointment</button></div>`}
         <p id="msg" class="muted"></p></div></div>
         <script>const b=document.getElementById('cancel'); if (b) b.onclick=async()=>{ if(!confirm('Termin wirklich absagen?'))return; const r=await fetch('/api/public/appointments/${escapeHtml(a.manage_token)}/cancel',{method:'POST'}); if(r.ok) location.reload(); else document.getElementById('msg').textContent='Absagen ging nicht.'; };</script>`;
       return html(publicPage({ title: 'Termin verwalten', body, color: cal.color }));

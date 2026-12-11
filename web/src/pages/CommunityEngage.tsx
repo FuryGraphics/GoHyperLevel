@@ -47,13 +47,12 @@ function Badges({ group }: { group: any }) {
           <Sec key={b.id} title={`${b.emoji || '🏅'} ${b.name}`} lead={b.description || undefined}>
             <div className="cma-chips">
               <Badge tone={b.rule.type === 'manual' ? 'gray' : 'blue'}>{b.rule.type === 'manual' ? 'Von Hand' : `${r.data.rules[b.rule.type]}: ${b.rule.value}`}</Badge>
-              {b.points > 0 && <Badge tone="green">+{b.points} Punkte</Badge>}
+              {b.points > 0 && <Badge tone="green">+{b.points} Points</Badge>}
               <Badge>{b.awarded} vergeben</Badge>
             </div>
             <div className="cma-actions">
               <button className="btn secondary" onClick={() => setEdit(b)}>
-                Bearbeiten
-              </button>
+                Edit</button>
               <button className="btn" onClick={() => setAward(b)}>
                 Vergeben
               </button>
@@ -95,13 +94,11 @@ function BadgeEditor({ group, badge, rules, onClose, onDone }: { group: any; bad
       footer={
         <>
           {badge.id && (
-            <button className="btn danger" onClick={async () => (await confirmAsk(`Abzeichen „${badge.name}“ löschen? Es verschwindet bei allen Mitgliedern.`)) && (await act(() => api.del(`/api/community/badges/${badge.id}`), 'Gelöscht')) && onDone()}>
-              Löschen
-            </button>
+            <button className="btn danger" onClick={async () => (await confirmAsk(`Abzeichen „${badge.name}“ löschen? Es verschwindet bei allen Mitgliedern.`)) && (await act(() => api.del(`/api/community/badges/${badge.id}`), "Deleted")) && onDone()}>
+              Delete</button>
           )}
-          <button className="btn" disabled={!f.name.trim()} onClick={async () => (await act(() => (badge.id ? api.patch(`/api/community/badges/${badge.id}`, body) : api.post(`/api/community/groups/${group.id}/badges`, body)), 'Gespeichert')) && onDone()}>
-            Speichern
-          </button>
+          <button className="btn" disabled={!f.name.trim()} onClick={async () => (await act(() => (badge.id ? api.patch(`/api/community/badges/${badge.id}`, body) : api.post(`/api/community/groups/${group.id}/badges`, body)), "Saved")) && onDone()}>
+            Save</button>
         </>
       }
     >
@@ -114,7 +111,7 @@ function BadgeEditor({ group, badge, rules, onClose, onDone }: { group: any; bad
             <Input value={f.emoji} maxLength={4} onChange={(v) => set({ emoji: v })} />
           </Field>
         </div>
-        <Field label="Beschreibung">
+        <Field label="Description">
           <Input value={f.description} maxLength={300} onChange={(v) => set({ description: v })} placeholder="z. B. Von Anfang an dabei" />
         </Field>
         <div className="cma-two">
@@ -133,7 +130,7 @@ function BadgeEditor({ group, badge, rules, onClose, onDone }: { group: any; bad
               <button className="btn secondary" onClick={showPreview}>
                 Wer erfüllt das schon?
               </button>
-              {preview !== null && <span>{preview} Mitglieder</span>}
+              {preview !== null && <span>{preview} Members</span>}
             </div>
           </>
         )}
@@ -286,7 +283,7 @@ function PerkEditor({ group, perk, levels, onClose, onDone }: { group: any; perk
       const x = await api.patch(`/api/community/perks/${perk.id}`, body);
       if (f.kind === 'file' && file) await api.put(`/api/community/perks/${perk.id}/file`, file);
       return x;
-    }, 'Gespeichert');
+    }, "Saved");
     if (r) onDone();
   };
   return (
@@ -296,26 +293,24 @@ function PerkEditor({ group, perk, levels, onClose, onDone }: { group: any; perk
       footer={
         <>
           {perk.id && (
-            <button className="btn danger" onClick={async () => (await confirmAsk('Vorteil löschen?')) && (await act(() => api.del(`/api/community/perks/${perk.id}`), 'Gelöscht')) && onDone()}>
-              Löschen
-            </button>
+            <button className="btn danger" onClick={async () => (await confirmAsk('Vorteil löschen?')) && (await act(() => api.del(`/api/community/perks/${perk.id}`), "Deleted")) && onDone()}>
+              Delete</button>
           )}
           <button className="btn" disabled={!f.title.trim() || (f.kind !== 'file' && !f.body?.trim() && !perk.id)} onClick={save}>
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
       <div className="cma">
         <div className="cma-two">
-          <Field label="Art">
+          <Field label="Type">
             <Select value={f.kind} onChange={(v) => set({ kind: v })} options={PERK_KINDS} />
           </Field>
           <Field label="Freigeschaltet ab">
             <Select value={String(f.level)} onChange={(v) => set({ level: Number(v) })} options={levels.map((l) => [String(l.level), `Level ${l.level}: ${l.name}`])} />
           </Field>
         </div>
-        <Field label="Titel">
+        <Field label="Title">
           <Input value={f.title} maxLength={120} onChange={(v) => set({ title: v })} autoFocus placeholder="z. B. 20 % auf alle Kurse" />
         </Field>
         {f.kind === 'coupon' && (
@@ -363,18 +358,16 @@ function Challenges({ group }: { group: any }) {
         {list.data.map((c) => (
           <Sec key={c.id} title={`${c.emoji || '🔥'} ${c.title}`} lead={`${d(c.starts_on)} – ${d(c.ends_on)} · ${c.days} Tage · Ziel: ${c.goal_days} Check-ins`}>
             <div className="cma-chips">
-              <Badge tone={c.status === 'active' ? 'green' : c.status === 'draft' ? 'gray' : 'blue'}>{c.status === 'active' ? 'Offen' : c.status === 'draft' ? 'Entwurf' : 'Archiviert'}</Badge>
-              <Badge tone={c.phase === 'running' ? 'yellow' : 'gray'}>{c.phase === 'running' ? 'Läuft' : c.phase === 'upcoming' ? 'Startet bald' : 'Vorbei'}</Badge>
-              <Badge>{c.members} Teilnehmer</Badge>
+              <Badge tone={c.status === 'active' ? 'green' : c.status === 'draft' ? 'gray' : 'blue'}>{c.status === 'active' ? "Open" : c.status === 'draft' ? "draft" : "Archived"}</Badge>
+              <Badge tone={c.phase === 'running' ? 'yellow' : 'gray'}>{c.phase === 'running' ? "Running" : c.phase === 'upcoming' ? 'Startet bald' : 'Vorbei'}</Badge>
+              <Badge>{c.members} Students</Badge>
               <Badge tone="green">{c.done} geschafft</Badge>
             </div>
             <div className="cma-actions">
               <button className="btn secondary" onClick={() => open(c)}>
-                Bearbeiten
-              </button>
+                Edit</button>
               <button className="btn secondary" onClick={() => setView(c)}>
-                Teilnehmer
-              </button>
+                Students</button>
             </div>
           </Sec>
         ))}
@@ -415,7 +408,7 @@ function ChallengeEditor({ group, challenge, badges, onClose, onDone }: { group:
     reminder_hour: f.reminder_hour,
     tasks: f.tasks.filter((t: any) => t.title.trim() && t.day <= days),
   });
-  const save = async () => (await act(() => (challenge.id ? api.patch(`/api/community/challenges/${challenge.id}`, body()) : api.post(`/api/community/groups/${group.id}/challenges`, body())), 'Gespeichert')) && onDone();
+  const save = async () => (await act(() => (challenge.id ? api.patch(`/api/community/challenges/${challenge.id}`, body()) : api.post(`/api/community/groups/${group.id}/challenges`, body())), "Saved")) && onDone();
   return (
     <Modal
       title={challenge.id ? `Challenge „${challenge.title}“` : 'Neue Challenge'}
@@ -424,22 +417,20 @@ function ChallengeEditor({ group, challenge, badges, onClose, onDone }: { group:
       footer={
         <>
           {challenge.id && (
-            <button className="btn danger" onClick={async () => (await confirmAsk(`Challenge „${challenge.title}“ mit allen Check-ins löschen?`)) && (await act(() => api.del(`/api/community/challenges/${challenge.id}`), 'Gelöscht')) && onDone()}>
-              Löschen
-            </button>
+            <button className="btn danger" onClick={async () => (await confirmAsk(`Challenge „${challenge.title}“ mit allen Check-ins löschen?`)) && (await act(() => api.del(`/api/community/challenges/${challenge.id}`), "Deleted")) && onDone()}>
+              Delete</button>
           )}
           <button className="btn" disabled={!f.title.trim()} onClick={save}>
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
       <div className="cma">
         <div className="cma-two">
-          <Field label="Titel">
+          <Field label="Title">
             <Input value={f.title} maxLength={120} onChange={(v) => set({ title: v })} autoFocus />
           </Field>
-          <Field label="Symbol">
+          <Field label="Icon">
             <Input value={f.emoji} maxLength={4} onChange={(v) => set({ emoji: v })} />
           </Field>
         </div>
@@ -447,10 +438,10 @@ function ChallengeEditor({ group, challenge, badges, onClose, onDone }: { group:
           <MarkdownEditor value={f.description} onChange={(v) => set({ description: v })} rows={6} />
         </Field>
         <div className="cma-two">
-          <Field label="Erster Tag">
+          <Field label="First day">
             <Input type="date" value={f.starts_on} onChange={(v) => set({ starts_on: v })} />
           </Field>
-          <Field label="Letzter Tag" hint={`${days} Tage`}>
+          <Field label="Last day" hint={`${days} Tage`}>
             <Input type="date" value={f.ends_on} onChange={(v) => set({ ends_on: v })} />
           </Field>
           <NumberField label="Ziel: so viele Check-ins" min={1} max={days} value={f.goal_days} onChange={(v) => set({ goal_days: v })} hint="Leer = alle Tage" />
@@ -477,7 +468,7 @@ function ChallengeEditor({ group, challenge, badges, onClose, onDone }: { group:
               <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
                 Tag {day} {task(day)?.title ? '✓' : ''}
               </summary>
-              <Input value={task(day)?.title ?? ''} onChange={(v) => setTask(day, { title: v })} placeholder="Aufgabe" aria-label={`Aufgabe Tag ${day}`} />
+              <Input value={task(day)?.title ?? ''} onChange={(v) => setTask(day, { title: v })} placeholder="Task" aria-label={`Aufgabe Tag ${day}`} />
               <Textarea rows={2} value={task(day)?.body ?? ''} onChange={(v) => setTask(day, { body: v })} placeholder="Hinweis (freiwillig)" aria-label={`Hinweis Tag ${day}`} />
             </details>
           ))}
@@ -500,7 +491,7 @@ function Participants({ challenge, onClose }: { challenge: any; onClose: () => v
               <tr>
                 <th>Mitglied</th>
                 <th>Check-ins</th>
-                <th>Serie</th>
+                <th>Series</th>
                 <th>Beste Serie</th>
                 <th>Dabei seit</th>
                 <th />
@@ -558,14 +549,12 @@ function Live({ group, onChange }: { group: any; onChange: () => void }) {
       {e.live ? (
         <>
           <button className="btn small secondary" onClick={() => setAtt(e)}>
-            Teilnehmer
-          </button>
+            Students</button>
           <button className="btn small secondary" onClick={() => setRec(e)}>
             Aufzeichnung
           </button>
           <button className="btn small ghost" onClick={() => toggle(e, false)}>
-            Ausschalten
-          </button>
+            Turn off</button>
         </>
       ) : (
         <button className="btn small" onClick={() => toggle(e, true)}>
@@ -612,16 +601,15 @@ function NewLive({ group, f: init, onClose, onDone }: { group: any; f: any; onCl
             if (ev && (await act(() => api.put(`/api/community/events/${ev.id}/live`, { enabled: true }), 'Live-Call angelegt'))) onDone();
           }}
         >
-          Anlegen
-        </button>
+          Create</button>
       }
     >
       <div className="cma">
-        <Field label="Titel">
+        <Field label="Title">
           <Input value={f.title} onChange={(v) => setF({ ...f, title: v })} autoFocus placeholder="z. B. Fragerunde" />
         </Field>
         <div className="cma-two">
-          <Field label="Beginn">
+          <Field label="Start">
             <Input type="datetime-local" value={f.starts_at} onChange={(v) => setF({ ...f, starts_at: v })} />
           </Field>
           <Field label="Ende (freiwillig, sonst 1 Stunde)">
@@ -655,13 +643,13 @@ function Recording({ group, event, onClose, onDone }: { group: any; event: any; 
         <p className="muted" style={{ marginTop: 0 }}>
           Lade die Aufzeichnung zu YouTube (nicht gelistet), Vimeo oder Loom hoch und füge den Link ein. Sie erscheint als Beitrag in der Community und auf der Live-Seite des Termins.
         </p>
-        <Field label="Video-Link">
+        <Field label="Video link">
           <Input value={f.video_url} onChange={(v) => setF({ ...f, video_url: v })} autoFocus placeholder="https://…" />
         </Field>
         <Field label="Titel des Beitrags">
           <Input value={f.title} onChange={(v) => setF({ ...f, title: v })} />
         </Field>
-        <Field label="Kanal">
+        <Field label="Channel">
           <Select value={f.channel_id} onChange={(v) => setF({ ...f, channel_id: v })} placeholder="Erster freier Kanal" options={(group.channels ?? []).map((c: any) => [c.id, c.name])} />
         </Field>
         <Check checked={f.notify} onChange={(v) => setF({ ...f, notify: v })} label="Alle Mitglieder benachrichtigen" />
@@ -693,15 +681,14 @@ function Points({ group }: { group: any }) {
       <div className="cma-grid">
         <Sec title="Wofür es Punkte gibt" lead="Beiträge, Kommentare und Likes stellst du unter Einstellungen ein. Hier die Punkte für Kurse, Live-Calls und Challenges (0 = keine).">
           <div className="cma-two">
-            <NumberField label="Kurs abgeschlossen" min={0} max={1000} value={f.points.course} onChange={(v) => set('course', v)} />
-            <NumberField label="Live-Call besucht" min={0} max={1000} value={f.points.event} onChange={(v) => set('event', v)} />
+            <NumberField label="Course completed" min={0} max={1000} value={f.points.course} onChange={(v) => set('course', v)} />
+            <NumberField label="Live call attended" min={0} max={1000} value={f.points.event} onChange={(v) => set('event', v)} />
             <NumberField label="Challenge-Check-in" min={0} max={1000} value={f.points.challenge_checkin} onChange={(v) => set('challenge_checkin', v)} />
-            <NumberField label="Challenge geschafft" min={0} max={1000} value={f.points.challenge_complete} onChange={(v) => set('challenge_complete', v)} />
+            <NumberField label="Challenge completed" min={0} max={1000} value={f.points.challenge_complete} onChange={(v) => set('challenge_complete', v)} />
           </div>
           <div className="cma-actions">
             <button className="btn" onClick={() => run(() => api.put(`/api/community/groups/${group.id}/ext`, f), 'Gespeichert')}>
-              Speichern
-            </button>
+              Save</button>
             <button className="btn secondary" onClick={() => setGive({})}>
               Punkte von Hand vergeben
             </button>
@@ -711,20 +698,18 @@ function Points({ group }: { group: any }) {
           <Check checked={f.leaderboard.reset === 'monthly'} onChange={(v) => setF({ ...f, leaderboard: { reset: v ? 'monthly' : 'none' } })} label="Monatliche Rangliste (Kalendermonat)" />
           <div className="cma-actions">
             <button className="btn" onClick={() => run(() => api.put(`/api/community/groups/${group.id}/ext`, f), 'Gespeichert', () => void arch.reload())}>
-              Speichern
-            </button>
+              Save</button>
           </div>
           {arch.data?.length ? (
             <>
-              <h4 style={{ margin: '14px 0 4px' }}>Archiv</h4>
+              <h4 style={{ margin: '14px 0 4px' }}>Archive</h4>
               {arch.data.map((m) => (
                 <details key={m.month}>
                   <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer' }}>{m.month}</summary>
                   <ol>
                     {m.rows.map((r: any) => (
                       <li key={r.contact_id}>
-                        {r.name || 'Mitglied'} – {r.points} Punkte
-                      </li>
+                        {r.name || 'Mitglied'} – {r.points} Points</li>
                     ))}
                   </ol>
                 </details>
@@ -759,7 +744,7 @@ function GivePoints({ group, onClose }: { group: any; onClose: () => void }) {
       ) : (
         <div className="cma">
           <p style={{ marginTop: 0 }}>
-            An <strong>{m.display_name || m.email}</strong> (aktuell {m.points} Punkte)
+            To<strong>{m.display_name || m.email}</strong> (aktuell {m.points} Punkte)
           </p>
           <NumberField label="Punkte (negativ zieht ab)" min={-10000} max={10000} value={pts} onChange={setPts} />
           <Field label="Grund (freiwillig)">

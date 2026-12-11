@@ -1,5 +1,6 @@
 import { JOURNEY, MODULE_TOURS, GROUPS } from './catalog';
 import { HANDBOOK_EN } from './handbook.en';
+import { TOUR_PHRASES } from './phrases-en';
 import { slug } from './slug';
 import type { Tour } from './types';
 
@@ -344,7 +345,7 @@ function chapter(t: Tour, brand: string, lang: HandbookLang): string {
 }
 
 /** German stays as written; English comes from handbook.en.ts (a text without a line falls back to German). */
-const translator = (lang: HandbookLang) => (s: string) => (lang === 'en' ? (HANDBOOK_EN[s] ?? s) : s);
+const translator = (lang: HandbookLang) => (s: string) => (lang === 'en' ? (HANDBOOK_EN[s] ?? TOUR_PHRASES[s] ?? s) : s);
 
 /** A tour text (title, summary, group, chapter step) in the UI language – what the handbook translates; the rest stays German. */
 export const tourText = (s: string, lang: HandbookLang): string => translator(lang)(s);

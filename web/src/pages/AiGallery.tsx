@@ -43,7 +43,7 @@ export function Gallery({ presets, capLabels, onPick, onSubscription }: { preset
         ))}
       </div>
       <div className="aig-chips" role="group" aria-label="Art des Anbieters">
-        <span className="lbl">Art</span>
+        <span className="lbl">Type</span>
         {KINDS.map(([k, l]) => (
           <button key={k} type="button" className="aig-chip" aria-pressed={kind === k} onClick={() => setKind(k)}>
             {l}
@@ -159,7 +159,7 @@ export function ModelsModal({ conn, preset, onClose, onChanged }: { conn: any; p
       <div className="aim-bar">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Modell suchen …" aria-label="Modell suchen" />
         <button className="btn secondary aisub-btn" onClick={() => void load(true)} disabled={loading}>
-          {loading ? 'Lade …' : 'Neu laden'}
+          {loading ? 'Lade …' : "Reload"}
         </button>
       </div>
       {r?.error && <p className="aisub-err">Liste nicht verfügbar: {r.error}</p>}
@@ -173,7 +173,7 @@ export function ModelsModal({ conn, preset, onClose, onChanged }: { conn: any; p
             <table className="aim-table">
               <thead>
                 <tr>
-                  <th>Modell</th>
+                  <th>Model</th>
                   <th className="num">Kontext</th>
                   <th className="num">Eingabe je 1 Mio.</th>
                   <th className="num">Ausgabe je 1 Mio.</th>
@@ -192,10 +192,10 @@ export function ModelsModal({ conn, preset, onClose, onChanged }: { conn: any; p
                     <td className="num">{m.free ? 'kostenlos' : usd(m.in)}</td>
                     <td className="num">{m.free ? 'kostenlos' : usd(m.out)}</td>
                     <td>
-                      {m.vision && <Badge tone="blue">Bilder</Badge>} {m.tools && <Badge tone="green">Werkzeuge</Badge>}
+                      {m.vision && <Badge tone="blue">Images</Badge>} {m.tools && <Badge tone="green">Werkzeuge</Badge>}
                     </td>
                     <td className="num">
-                      {conn.editable && (m.id === current ? <Badge tone="green">Standard</Badge> : <button className="btn secondary aisub-btn" onClick={() => void use(m.id)}>Als Standard</button>)}
+                      {conn.editable && (m.id === current ? <Badge tone="green">Default</Badge> : <button className="btn secondary aisub-btn" onClick={() => void use(m.id)}>Als Standard</button>)}
                     </td>
                   </tr>
                 ))}

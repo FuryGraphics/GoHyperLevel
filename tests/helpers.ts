@@ -53,6 +53,8 @@ export async function startTestApp(overrides: Partial<Config> = {}) {
       headers: {
         'content-type': 'application/json',
         'x-pghl': '1',
+        // The API answers in English unless a caller asks for the German source text.
+        'x-pghl-lang': 'de',
         ...(cookie ? { cookie } : {}),
         ...(locationId ? { 'x-location-id': locationId } : {}),
         ...headers,

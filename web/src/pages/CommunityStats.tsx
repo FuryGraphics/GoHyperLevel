@@ -44,7 +44,7 @@ export function StatsTab({ group }: { group: any }) {
       ) : (
         <>
           <SortableGrid id="community-stats" className="cma-kpis" data-tour="community-stats">
-            <Kpi label="Mitglieder" value={a.totals.members} note={`${a.totals.new_in_range} neu · ${a.totals.left_in_range} gegangen`} />
+            <Kpi label="Members" value={a.totals.members} note={`${a.totals.new_in_range} neu · ${a.totals.left_in_range} gegangen`} />
             <Kpi label="Aktiv heute" value={a.totals.dau_today} note={`Ø ${String(a.totals.dau_avg).replace('.', ',')} pro Tag`} />
             <Kpi label="Engagement" value={pct(a.totals.engagement_rate)} note={`${a.totals.mau} von ${a.totals.members} in 30 Tagen aktiv`} />
             <Kpi label="MRR (netto)" value={euro(a.revenue.mrr_cents, a.revenue.currency)} note={`${euro(a.revenue.arr_cents, a.revenue.currency)} im Jahr`} />
@@ -59,7 +59,7 @@ export function StatsTab({ group }: { group: any }) {
             </div>
           )}
           <SortableGrid id="community.stats" className="cma-grid">
-            <Sec title="Mitglieder" lead="Alle, die zum Ende des Tages dabei waren.">
+            <Sec title="Members" lead="Alle, die zum Ende des Tages dabei waren.">
               <LineChart area height={240} data={shaped(a.members, [{ key: 'total', label: 'Mitglieder', values: a.members.map((x: any) => x.total) }])} />
             </Sec>
             <Sec title="Neu und gegangen" lead="Wer pro Tag dazukam und wer ging (Kündigung, Zahlung fehlgeschlagen, Entfernung).">
@@ -77,8 +77,8 @@ export function StatsTab({ group }: { group: any }) {
                   <table className="t cma-table">
                     <thead>
                       <tr>
-                        <th>Stufe</th>
-                        <th>Mitglieder</th>
+                        <th>Stage</th>
+                        <th>Members</th>
                         <th>MRR</th>
                       </tr>
                     </thead>
@@ -109,8 +109,7 @@ export function StatsTab({ group }: { group: any }) {
                           <strong>{c.name}</strong>
                         </div>
                         <div className="muted small">
-                          {c.posts} Beiträge · {c.comments} Kommentare
-                        </div>
+                          {c.posts} Beiträge · {c.comments} Comments</div>
                       </div>
                       <b>{c.points}</b>
                     </li>

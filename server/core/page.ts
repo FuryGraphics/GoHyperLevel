@@ -47,7 +47,7 @@ export function messagePage(title: string, message: string): string {
 
 /** For public pages that only work with JavaScript (booking, webinar, review): a short hint for visitors without it, like the forms have. */
 export function noscriptNotice(what: string): string {
-  return `<noscript><p class="error">Bitte JavaScript einschalten, um ${escapeHtml(what)}.</p></noscript>`;
+  return `<noscript><p class="error">Please turn on JavaScript to ${escapeHtml(what)}.</p></noscript>`;
 }
 
 /** Serializes data for a <script> block without letting it close the tag. */

@@ -143,10 +143,9 @@ export default function XrViewer({ kind, id, name, onClose }: { kind: 'board' | 
             </button>
           )}
           <button type="button" className="btn secondary" onClick={() => runtime.current?.orbit.reset()}>
-            <Icon name="reset" size={16} /> Ansicht
-          </button>
+            <Icon name="reset" size={16} /> View</button>
         </div>
-        <button type="button" className="icon-btn xr-close" onClick={onClose} aria-label="Schließen">
+        <button type="button" className="icon-btn xr-close" onClick={onClose} aria-label="Close">
           ✕
         </button>
       </header>

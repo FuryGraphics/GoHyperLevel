@@ -58,8 +58,7 @@ function CommentBox({ label, button, required, onCancel, onGo }: { label: string
           {button}
         </button>
         <button type="button" className="btn secondary" onClick={onCancel}>
-          Abbrechen
-        </button>
+          Cancel</button>
       </div>
     </div>
   );
@@ -91,12 +90,12 @@ export function QuoteApprovalPanel({ quoteId, version, onChanged }: { quoteId: s
       )}
       {cur && (
         <p className="small" style={{ margin: 0 }}>
-          Angefragt von {cur.requested_by_name || 'API-Schlüssel'} am {dateText(cur.requested_at)}
+          Angefragt von {cur.requested_by_name || "API key"} am {dateText(cur.requested_at)}
           {cur.request_comment && <> – „{cur.request_comment}“</>}
           {cur.decided_by_name && (
             <>
               <br />
-              {cur.status === 'approved' ? 'Genehmigt' : 'Abgelehnt'} von {cur.decided_by_name}
+              {cur.status === 'approved' ? 'Genehmigt' : "Rejected"} von {cur.decided_by_name}
               {cur.decision_comment && <> – „{cur.decision_comment}“</>}
             </>
           )}
@@ -120,8 +119,7 @@ export function QuoteApprovalPanel({ quoteId, version, onChanged }: { quoteId: s
                 Genehmigen
               </button>
               <button type="button" className="btn danger" onClick={() => setDialog('reject')}>
-                Ablehnen
-              </button>
+                Reject</button>
             </>
           )}
           {pendingOk && !st.may_decide && (
@@ -165,7 +163,7 @@ export function QuoteApprovalPanel({ quoteId, version, onChanged }: { quoteId: s
       )}
       {dialog === 'reject' && (
         <CommentBox
-          label="Ablehnen"
+          label="Reject"
           button="Ablehnen"
           required
           onCancel={() => setDialog(null)}
@@ -175,7 +173,7 @@ export function QuoteApprovalPanel({ quoteId, version, onChanged }: { quoteId: s
                 api.post(`/api/quote-approvals/${cur!.id}/reject`, {
                   comment: c,
                 }),
-              'Abgelehnt',
+              "Rejected",
             )) && done()
           }
         />
@@ -230,8 +228,7 @@ function RuleDialog({ s, onClose, onSaved }: { s: Settings; onClose: () => void;
       onClose={onClose}
       footer={
         <button type="button" className="btn" onClick={save} data-tour="quote-approval-rule-save">
-          Speichern
-        </button>
+          Save</button>
       }
     >
       <Check checked={f.enabled} onChange={(v) => setF({ ...f, enabled: v })} label="Angebote über einer Grenze brauchen eine Genehmigung" />
@@ -295,12 +292,11 @@ export function QuoteApprovalInbox({ onOpen }: { onOpen: (quoteId: string) => vo
             <div className="grow">
               <b>{a.quote?.title}</b> <span className="muted small">Deal „{a.quote?.deal_name}“</span>
               <div className="muted small">
-                {a.requested_by_name || 'API-Schlüssel'}, {dateText(a.requested_at)}: {a.reasons.join(', ')}
+                {a.requested_by_name || "API key"}, {dateText(a.requested_at)}: {a.reasons.join(', ')}
               </div>
             </div>
             <button type="button" className="btn" onClick={() => a.quote && onOpen(a.quote.id)}>
-              Prüfen
-            </button>
+              Check</button>
           </div>
         ))
       )}

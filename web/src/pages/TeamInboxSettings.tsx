@@ -42,7 +42,7 @@ const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6
 
 export function TeamInboxModal({ tab, onClose }: { tab?: string; onClose: () => void }) {
   return (
-    <Modal title="Team-Posteingang" wide onClose={onClose}>
+    <Modal title="Team inbox" wide onClose={onClose}>
       <TeamInboxSettings tab={tab} embedded />
     </Modal>
   );
@@ -90,7 +90,7 @@ function Rules({ tab }: { tab: string }) {
   };
   const a = draft.assignment;
   const save = async () => {
-    const r = await act(() => api.put('/api/inbox/settings', draft), 'Gespeichert');
+    const r = await act(() => api.put('/api/inbox/settings', draft), "Saved");
     if (r) loaded.setData(r), setDirty(false);
   };
   return (
@@ -125,14 +125,14 @@ function Rules({ tab }: { tab: string }) {
             <Check checked={a.assign_on_reply} onChange={(v) => edit((d) => (d.assignment.assign_on_reply = v))} label="Wer eine nicht zugewiesene Konversation beantwortet, bekommt sie" />
           </div>
           </MoreFields>
-          <h3 className="tx-h">Regeln</h3>
+          <h3 className="tx-h">Rules</h3>
           <p className="muted small">Von oben nach unten: die erste passende Regel gewinnt. Ohne passende Regel gilt der Topf oben.</p>
           {a.rules.length === 0 && <Empty>Noch keine Regeln – zum Beispiel „WhatsApp → Anna“ oder „Tag VIP → Team Vertrieb“.</Empty>}
           {a.rules.map((r: any, i: number) => (
             <div key={r.id || i} className={`tx-rule${r.enabled ? '' : ' off'}`} data-tour="inbox-rule">
               <div className="tx-rule-head">
                 <Input value={r.name} aria-label="Name der Regel" onChange={(v) => edit((d) => (d.assignment.rules[i].name = v))} />
-                <Check checked={r.enabled} onChange={(v) => edit((d) => (d.assignment.rules[i].enabled = v))} label="Aktiv" />
+                <Check checked={r.enabled} onChange={(v) => edit((d) => (d.assignment.rules[i].enabled = v))} label="Active" />
                 <button type="button" className="tx-btn" aria-label="Regel nach oben" disabled={i === 0} onClick={() => edit((d) => d.assignment.rules.splice(i - 1, 0, ...d.assignment.rules.splice(i, 1)))}>
                   <Icon name="up" size={16} />
                 </button>
@@ -146,7 +146,7 @@ function Rules({ tab }: { tab: string }) {
               <div className="tx-rule-body">
                 <div>
                   <div className="tx-label">Kanäle (leer = alle)</div>
-                  <div className="tx-chips" role="group" aria-label="Kanäle">
+                  <div className="tx-chips" role="group" aria-label="Channels">
                     {CHANNELS.map(([k, l]) => (
                       <button key={k} type="button" className={`tx-toggle${r.channels.includes(k) ? ' on' : ''}`} aria-pressed={r.channels.includes(k)} onClick={() => edit((d) => (d.assignment.rules[i].channels = r.channels.includes(k) ? r.channels.filter((x: string) => x !== k) : [...r.channels, k]))}>
                         {l}
@@ -158,15 +158,15 @@ function Rules({ tab }: { tab: string }) {
                   <TagInput value={r.tags} onChange={(v) => edit((d) => (d.assignment.rules[i].tags = v))} suggestions={tags} />
                 </Field>
                 <div className="grid3">
-                  <Field label="Zuweisen an">
+                  <Field label="Assign to">
                     <Select value={r.target.type} onChange={(v) => edit((d) => (d.assignment.rules[i].target = { type: v, id: '' }))} options={[['user', 'Eine Person'], ['team', 'Ein Team'], ['pool', 'Den Topf (reihum)']]} />
                   </Field>
                   {r.target.type !== 'pool' && (
                     <Field label={r.target.type === 'user' ? 'Person' : 'Team'}>
-                      <Select value={r.target.id} onChange={(v) => edit((d) => (d.assignment.rules[i].target.id = v))} placeholder="– wählen –" options={(r.target.type === 'user' ? people : teams).map((x) => [x.id, x.name])} />
+                      <Select value={r.target.id} onChange={(v) => edit((d) => (d.assignment.rules[i].target.id = v))} placeholder="– choose –" options={(r.target.type === 'user' ? people : teams).map((x) => [x.id, x.name])} />
                     </Field>
                   )}
-                  <Field label="Priorität setzen">
+                  <Field label="Set priority">
                     <Select value={r.priority} onChange={(v) => edit((d) => (d.assignment.rules[i].priority = v))} options={[['', 'Unverändert'], ['low', 'Niedrig'], ['normal', 'Normal'], ['high', 'Hoch'], ['urgent', 'Dringend']]} />
                   </Field>
                 </div>
@@ -176,7 +176,7 @@ function Rules({ tab }: { tab: string }) {
           <button type="button" className="tx-btn" onClick={() => edit((d) => d.assignment.rules.push({ id: '', name: `Regel ${a.rules.length + 1}`, enabled: true, channels: [], tags: [], target: { type: 'pool', id: '' }, priority: '' }))}>
             + Regel hinzufügen
           </button>
-          <MoreFields id="inbox-notifications" label="Benachrichtigungen" values={[draft.notifications.assign_email, draft.notifications.mention_email]}>
+          <MoreFields id="inbox-notifications" label="Notifications" values={[draft.notifications.assign_email, draft.notifications.mention_email]}>
           <div className="tx-checks">
             <Check checked={draft.notifications.assign_push} onChange={(v) => edit((d) => (d.notifications.assign_push = v))} label="Zuweisung per Push und in der App melden" />
             <Check checked={draft.notifications.assign_email} onChange={(v) => edit((d) => (d.notifications.assign_email = v))} label="Zuweisung zusätzlich per E-Mail" />
@@ -190,7 +190,7 @@ function Rules({ tab }: { tab: string }) {
           <Check checked={draft.sla.enabled} onChange={(v) => edit((d) => (d.sla.enabled = v))} label="Antwortfristen überwachen" tour="inbox-sla-on" />
           <p className="muted small">Die Frist startet, wenn ein Kontakt schreibt, und endet mit der ersten menschlichen Antwort.</p>
           <div className={`grid2${draft.sla.enabled ? '' : ' tx-dim'}`}>
-            <Field label="Erste Antwort (Minuten)" hint={fmtMin(draft.sla.first_response_min)}>
+            <Field label="First response (minutes)" hint={fmtMin(draft.sla.first_response_min)}>
               <Input type="number" min={1} value={draft.sla.first_response_min} onChange={(v) => edit((d) => (d.sla.first_response_min = Number(v)))} />
             </Field>
             <Field label="Weitere Antworten (Minuten)" hint={fmtMin(draft.sla.next_response_min)}>
@@ -214,7 +214,7 @@ function Rules({ tab }: { tab: string }) {
       )}
       {tab === 'hours' && (
         <>
-          <h3 className="tx-h">Geschäftszeiten</h3>
+          <h3 className="tx-h">Business hours</h3>
           <div className="tx-hours">
             {DAYS.map(([k, l]) => {
               const h = draft.business_hours[k];
@@ -240,8 +240,7 @@ function Rules({ tab }: { tab: string }) {
       )}
       <div className="tx-savebar">
         <button type="button" className="tx-btn primary" disabled={!dirty} onClick={save} data-tour="inbox-save">
-          Speichern
-        </button>
+          Save</button>
         {dirty && <span className="muted small">Ungespeicherte Änderungen</span>}
       </div>
     </>
@@ -267,8 +266,7 @@ function Holidays({ list, onChange }: { list: string[]; onChange: (v: string[]) 
       <div className="tx-inline">
         <input type="date" aria-label="Freier Tag" value={day} onChange={(e) => setDay(e.target.value)} />
         <button type="button" className="tx-btn" disabled={!day || list.includes(day)} onClick={() => (onChange([...list, day].sort()), setDay(''))}>
-          Hinzufügen
-        </button>
+          Add</button>
       </div>
     </>
   );
@@ -288,7 +286,7 @@ function People() {
     <>
       <p className="muted small">Pausierte oder abwesende Personen bekommen keine neuen Konversationen und keine Round-Robin-Termine. Genehmigte Urlaube aus dem Personal-Bereich zählen automatisch.</p>
       <div className="tx-mine card">
-        <h3>Meine Verfügbarkeit</h3>
+        <h3>My availability</h3>
         <Availability userId="me" onChanged={list.reload} />
       </div>
       <h3 className="tx-h">Team</h3>
@@ -308,8 +306,7 @@ function People() {
                 <Badge tone={tone}>{text}</Badge>
                 {!p.me && mayEditOthers && (
                   <button type="button" className="tx-btn" onClick={() => setEdit(p.id)}>
-                    Bearbeiten
-                  </button>
+                    Edit</button>
                 )}
               </div>
             );
@@ -375,38 +372,33 @@ function Availability({ userId, onChanged }: { userId: string; onChanged: () => 
                 if (await act(() => api.del(`/api/team-people/away/${a.id}`))) (av.reload(), onChanged());
               }}
             >
-              Entfernen
-            </button>
+              Remove</button>
           )}
         </div>
       ))}
       <div className="tx-chips">
         <button type="button" className="tx-toggle" onClick={() => addAway(new Date(), dayAt(0, 23), 'Heute abwesend')}>
-          Heute
-        </button>
+          Today</button>
         <button type="button" className="tx-toggle" onClick={() => addAway(dayAt(1, 0), dayAt(1, 23), 'Morgen abwesend')}>
-          Morgen
-        </button>
+          Tomorrow</button>
         <button type="button" className="tx-toggle" onClick={() => addAway(new Date(), dayAt(7, 0), 'Eine Woche abwesend')}>
-          7 Tage
-        </button>
+          7 days</button>
       </div>
       <div className="tx-away-form">
         <label>
-          <span className="small muted">Von</span>
+          <span className="small muted">From</span>
           <input type="datetime-local" value={from} onChange={(e) => setFrom(e.target.value)} />
         </label>
         <label>
-          <span className="small muted">Bis</span>
+          <span className="small muted">To</span>
           <input type="datetime-local" value={to} min={from || localInput(new Date())} onChange={(e) => setTo(e.target.value)} />
         </label>
         <label>
-          <span className="small muted">Notiz (optional)</span>
-          <input value={note} maxLength={200} placeholder="z. B. Urlaub" onChange={(e) => setNote(e.target.value)} />
+          <span className="small muted">Note (optional)</span>
+          <input value={note} maxLength={200} placeholder="e.g. Holiday" onChange={(e) => setNote(e.target.value)} />
         </label>
         <button type="button" className="tx-btn primary" disabled={!from || !to || new Date(to) <= new Date(from)} onClick={() => addAway(new Date(from), new Date(to))}>
-          Eintragen
-        </button>
+          Log</button>
       </div>
       <div className="tx-label">Arbeitszeiten</div>
       <Check
@@ -460,8 +452,7 @@ function Stats() {
     <div data-tour="inbox-stats">
       <div className="tx-inline">
         <label htmlFor="tx-range" className="small muted">
-          Zeitraum
-        </label>
+          Period</label>
         <select id="tx-range" value={range} onChange={(e) => setRange(e.target.value)}>
           {[['last_7_days', 'Letzte 7 Tage'], ['last_30_days', 'Letzte 30 Tage'], ['last_90_days', 'Letzte 90 Tage'], ['this_month', 'Dieser Monat'], ['last_month', 'Letzter Monat'], ['all', 'Gesamter Zeitraum']].map(([k, l]) => (
             <option key={k} value={k}>
@@ -476,11 +467,11 @@ function Stats() {
         <>
           <SortableGrid id="team-inbox.stats" className="tx-stats">
             <div className="tx-stat">
-              <span className="muted">Beantwortet</span>
+              <span className="muted">Answered</span>
               <strong>{d.all.totals.v[0] ?? 0}</strong>
             </div>
             <div className="tx-stat">
-              <span className="muted">Ø Antwortzeit</span>
+              <span className="muted">Avg. response time</span>
               <strong>{fmtMin(d.all.totals.v[1])}</strong>
               <span className="muted small">in Geschäftszeiten, wenn Fristen laufen</span>
             </div>
@@ -489,7 +480,7 @@ function Stats() {
               <strong>{pct(d.all.totals.v[2])}</strong>
             </div>
             <div className="tx-stat">
-              <span className="muted">Konversationen</span>
+              <span className="muted">Conversations</span>
               <strong>{d.status.totals.v[0] ?? 0}</strong>
               <span className="muted small">{d.status.rows.map((r: any) => `${r.l[0]}: ${r.v[0]}`).join(' · ')}</span>
             </div>
@@ -503,8 +494,8 @@ function Stats() {
                 <thead>
                   <tr>
                     <th>Person</th>
-                    <th>Antworten</th>
-                    <th>Ø Antwortzeit</th>
+                    <th>Reply</th>
+                    <th>Avg. response time</th>
                     <th>Fristen eingehalten</th>
                   </tr>
                 </thead>
@@ -534,7 +525,7 @@ function Stats() {
             ))}
           </div>
           <p className="muted small">
-            Mehr in <a href="/app/reports">Berichte</a>: Quellen „Team-Posteingang: Konversationen“ und „Team-Posteingang: Antworten“.
+            Mehr in <a href="/app/reports">Reports</a>: Quellen „Team-Posteingang: Konversationen“ und „Team-Posteingang: Antworten“.
           </p>
         </>
       )}

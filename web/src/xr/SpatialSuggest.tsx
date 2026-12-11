@@ -54,9 +54,8 @@ export function SpatialSuggest() {
         Raum-Modus einschalten
       </button>
       <button type="button" className="btn secondary small" onClick={close}>
-        Nein danke
-      </button>
-      <button type="button" className="icon-btn" onClick={close} aria-label="Schließen">
+        No, thanks</button>
+      <button type="button" className="icon-btn" onClick={close} aria-label="Close">
         ✕
       </button>
     </div>

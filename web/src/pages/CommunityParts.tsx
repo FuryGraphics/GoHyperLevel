@@ -70,7 +70,7 @@ export function CopyField({ value, label }: { value: string; label?: string }) {
             }
           }}
         >
-          {done ? 'Kopiert ✓' : 'Kopieren'}
+          {done ? "Copied ✓" : "Copy"}
         </button>
       </div>
     </Field>

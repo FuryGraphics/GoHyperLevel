@@ -54,7 +54,7 @@ export function LockBar({ inv }: { inv: any }) {
           {inv.status === 'void' && inv.storno_id && (
             <>
               {' '}
-              Storniert durch <Link to={`invoices/${inv.storno_id}`}>Stornorechnung</Link>.
+              Storniert durch <Link to={`invoices/${inv.storno_id}`}>Cancellation invoice</Link>.
             </>
           )}
           {inv.state === 'credited' && ' Vollständig gutgeschrieben – die Rechnung ist geschlossen, die Gutschriften stehen daneben.'}
@@ -91,13 +91,12 @@ export function FinaliseModal({ inv, onClose, onDone, send, email }: { inv: any;
   };
   return (
     <Modal
-      title={`${inv.kind === 'credit_note' ? 'Gutschrift' : 'Rechnung'} ${send ? 'festschreiben und senden' : 'festschreiben'}`}
+      title={`${inv.kind === 'credit_note' ? "Credit note" : "Invoice"} ${send ? 'festschreiben und senden' : 'festschreiben'}`}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" data-tour="invoice-finalise-go" disabled={busy || !p || blocked} onClick={go}>
             <Icon name={send ? 'send' : 'lock'} /> {send ? 'Festschreiben und senden' : 'Jetzt festschreiben'}
           </button>
@@ -109,7 +108,7 @@ export function FinaliseModal({ inv, onClose, onDone, send, email }: { inv: any;
       ) : (
         <>
           <p style={{ marginTop: 0 }}>
-            Beim Festschreiben bekommt die {inv.kind === 'credit_note' ? 'Gutschrift' : 'Rechnung'} ihre endgültige Nummer
+            Beim Festschreiben bekommt die {inv.kind === 'credit_note' ? "Credit note" : "Invoice"} ihre endgültige Nummer
             {p.next_number ? (
               <>
                 {' '}
@@ -125,7 +124,7 @@ export function FinaliseModal({ inv, onClose, onDone, send, email }: { inv: any;
           </ul>
           {p.errors.length > 0 && (
             <div className="notice-warn">
-              <strong>Das fehlt noch:</strong>
+              <strong>Still missing:</strong>
               <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
                 {p.errors.map((e: string) => (
                   <li key={e}>{e}</li>
@@ -172,8 +171,7 @@ export function StornoModal({ inv, onClose, onDone }: { inv: any; onClose: () =>
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn danger" disabled={busy} onClick={go}>
             Stornorechnung erstellen
           </button>
@@ -181,7 +179,7 @@ export function StornoModal({ inv, onClose, onDone }: { inv: any; onClose: () =>
       }
     >
       <p style={{ marginTop: 0 }}>
-        Es entsteht eine <strong>Stornorechnung</strong> mit eigener Nummer, Verweis auf {inv.number} und den Beträgen mit umgekehrtem Vorzeichen ({money(-inv.total_cents, inv.currency)}). Die Rechnung gilt danach als storniert, die Buchhaltung wird gegengebucht. Das lässt sich nicht rückgängig machen.
+        Es entsteht eine <strong>Cancellation invoice</strong> mit eigener Nummer, Verweis auf {inv.number} und den Beträgen mit umgekehrtem Vorzeichen ({money(-inv.total_cents, inv.currency)}). Die Rechnung gilt danach als storniert, die Buchhaltung wird gegengebucht. Das lässt sich nicht rückgängig machen.
       </p>
       <Field label="Grund (steht auf dem Beleg)">
         <Textarea value={reason} onChange={setReason} placeholder="z. B. Falscher Empfänger, Leistung nicht erbracht" />
@@ -228,8 +226,7 @@ export function CreditNoteModal({ inv, onClose }: { inv: any; onClose: () => voi
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           {(inv.credited_cents ?? 0) > 0 && left > 0 && (
             <button className="btn secondary" disabled={busy} onClick={rest}>
               Restbetrag gutschreiben
@@ -248,10 +245,10 @@ export function CreditNoteModal({ inv, onClose }: { inv: any; onClose: () => voi
         <thead>
           <tr>
             <th style={{ width: 36 }}></th>
-            <th>Position</th>
-            <th style={{ width: 90 }}>Menge</th>
-            <th style={{ width: 120 }}>Preis netto (€)</th>
-            <th style={{ width: 100, textAlign: 'right' }}>Netto</th>
+            <th>Item</th>
+            <th style={{ width: 90 }}>Quantity</th>
+            <th style={{ width: 120 }}>Net price (€)</th>
+            <th style={{ width: 100, textAlign: 'right' }}>Net</th>
           </tr>
         </thead>
         <tbody>
@@ -301,13 +298,12 @@ export function PaymentModal({ inv, onClose, onDone }: { inv: any; onClose: () =
   };
   return (
     <Modal
-      title="Zahlung erfassen"
+      title="Record payment"
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" disabled={busy || toCents(amount) <= 0} onClick={go}>
             ✓ Zahlung speichern
           </button>
@@ -315,19 +311,19 @@ export function PaymentModal({ inv, onClose, onDone }: { inv: any; onClose: () =
       }
     >
       <p className="muted small" style={{ marginTop: 0 }}>
-        Offen: <strong>{money(inv.open_cents, inv.currency)}</strong>. Ein kleinerer Betrag ist eine Teilzahlung – die Rechnung bleibt dann „teilweise bezahlt“.
+        Open:<strong>{money(inv.open_cents, inv.currency)}</strong>. Ein kleinerer Betrag ist eine Teilzahlung – die Rechnung bleibt dann „teilweise bezahlt“.
       </p>
       <div className="grid2">
-        <Field label="Betrag (€)">
+        <Field label="Amount (€)">
           <Input value={amount} onChange={setAmount} inputMode="decimal" />
         </Field>
         <Field label="Zahlungsdatum">
           <Input type="date" value={date} onChange={setDate} />
         </Field>
-        <Field label="Art">
+        <Field label="Type">
           <Select value={method} onChange={setMethod} options={['Überweisung', 'Lastschrift', 'Bar', 'PayPal', 'Karte', 'Verrechnung']} />
         </Field>
-        <Field label="Notiz">
+        <Field label="Note">
           <Input value={note} onChange={setNote} />
         </Field>
       </div>
@@ -345,14 +341,14 @@ export function PaymentsBox({ inv, onChanged }: { inv: any; onChanged: (r: any) 
       <strong>
         <Icon name="card" /> Zahlungen
       </strong>
-      {rows.length === 0 && <p>Bezahlt am {d(inv.paid_at)}.</p>}
+      {rows.length === 0 && <p>Paid on{d(inv.paid_at)}.</p>}
       <table className="t" style={{ marginTop: 6 }}>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id} style={reverted.has(r.id) ? { opacity: 0.55 } : undefined}>
               <td>{d(r.paid_at)}</td>
               <td>
-                {r.kind === 'skonto' ? 'Skonto' : r.kind === 'reversal' ? 'zurückgenommen' : r.method || 'Zahlung'}
+                {r.kind === 'skonto' ? 'Skonto' : r.kind === 'reversal' ? 'zurückgenommen' : r.method || "Payment"}
                 {r.note && r.kind !== 'reversal' ? <span className="muted"> · {r.note}</span> : null}
               </td>
               <td style={{ textAlign: 'right' }}>{money(r.amount_cents, inv.currency)}</td>
@@ -394,7 +390,7 @@ export function LegalFields({ inv, set, frozen, settings }: { inv: any; set: (pa
       <h3 style={{ marginBottom: 8 }}>Rechnungsangaben</h3>
       <fieldset disabled={frozen} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       {isInvoice && (
-        <Field label="Art">
+        <Field label="Type">
           <Select value={inv.inv_type ?? 'standard'} onChange={(v) => set({ inv_type: v, ...(v !== 'final' ? { deduct_ids: [] } : {}) })} options={[['standard', 'Rechnung'], ['partial', 'Abschlagsrechnung'], ['final', 'Schlussrechnung (zieht Abschläge ab)']]} />
         </Field>
       )}
@@ -458,8 +454,7 @@ export function LegalFields({ inv, set, frozen, settings }: { inv: any; set: (pa
             <Input value={inv.buyer_vat_id} onChange={(v) => set({ buyer_vat_id: v })} disabled={frozen} placeholder="DE123456789" />
             {!frozen && inv.buyer_vat_id && (
               <button className="btn small secondary" type="button" onClick={checkVat}>
-                Prüfen
-              </button>
+                Check</button>
             )}
           </div>
         </Field>
@@ -496,7 +491,7 @@ export function LegalFields({ inv, set, frozen, settings }: { inv: any; set: (pa
             </>
           ) : (
             <>
-              <Badge tone="red">ungültig</Badge> {vat.reason}
+              <Badge tone="red">invalid</Badge> {vat.reason}
             </>
           )}
         </p>
@@ -519,8 +514,7 @@ export function DocsBox({ inv }: { inv: any }) {
   return (
     <div className="stripe-box" data-tour="invoice-docs">
       <strong>
-        <Icon name="download" /> Dokumente
-      </strong>
+        <Icon name="download" /> Documents</strong>
       <div className="actions" style={{ marginTop: 8 }}>
         <a className="btn small secondary" href={`${base}/pdf?download=1&locationId=${loc()}`} target="_blank" rel="noreferrer">
           PDF
@@ -607,7 +601,7 @@ export function AuditBox({ inv }: { inv: any }) {
           setOpen(!open);
         }}
       >
-        <strong>{open ? '▾' : '▸'} Protokoll</strong>
+        <strong>{open ? '▾' : '▸'} Log</strong>
       </a>
       {open && (
         <table className="t" style={{ marginTop: 6 }}>

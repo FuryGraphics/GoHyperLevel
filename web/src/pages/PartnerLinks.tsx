@@ -122,7 +122,7 @@ export function PartnerLinks() {
           <Icon name="link" size={18} /> Partner-Links
         </h2>
         <p>
-          Wo {brand} nach einem Schlüssel oder Konto bei einem Anbieter fragt, steht ein Link <b>„Konto anlegen ↗“</b>. Ist für den Anbieter ein <b>Partner-Link</b> hinterlegt, führt er über dessen Partnerprogramm und trägt das Kennzeichen <span className="partner-chip">Partner-Link</span>. Für dich und deine Kunden ändert sich dadurch nichts.
+          Wo {brand} nach einem Schlüssel oder Konto bei einem Anbieter fragt, steht ein Link <b>„Konto anlegen ↗“</b>. Ist für den Anbieter ein <b>Partner link</b> hinterlegt, führt er über dessen Partnerprogramm und trägt das Kennzeichen <span className="partner-chip">Partner link</span>. Für dich und deine Kunden ändert sich dadurch nichts.
         </p>
         <p className="muted small">
           Voreingestellt sind die Partner-Links des HyperLevel-Maintainers; die Kennzeichnung erklärt: „{PARTNER_HINT}“ Du kannst jeden durch einen eigenen Link ersetzen, einzeln oder ganz abschalten – dann erscheint die normale Anmelde-Seite. Gezählt werden nur Klicks je Anbieter über <code>/go/…</code>, keine Personen, IP-Adressen oder Browser-Daten. Server-weit abschalten: <code>PGHL_REFERRALS_DISABLED=1</code>; eigene Links per Umgebung: <code>PGHL_REFERRALS</code> (JSON). Anleitung: <code>docs/referrals.md</code>.
@@ -141,8 +141,7 @@ export function PartnerLinks() {
         <input type="search" placeholder="Anbieter suchen …" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Anbieter suchen" />
         <div className="chips">
           <button className={`chip${cat === '' ? ' on' : ''}`} onClick={() => setCat('')}>
-            Alle
-          </button>
+            All</button>
           {v.categories.map((c) => (
             <button key={c} className={`chip${cat === c ? ' on' : ''}`} onClick={() => setCat(cat === c ? '' : c)}>
               {c}
@@ -156,12 +155,12 @@ export function PartnerLinks() {
           <table className="t pl-table">
             <thead>
               <tr>
-                <th>Anbieter</th>
-                <th>Standard</th>
+                <th>Provider</th>
+                <th>Default</th>
                 <th>Eigener Link</th>
-                <th>Partner-Link</th>
+                <th>Partner link</th>
                 <th>Ziel jetzt</th>
-                <th className="num">Klicks</th>
+                <th className="num">Clicks</th>
               </tr>
             </thead>
             <tbody>
@@ -195,7 +194,7 @@ export function PartnerLinks() {
                     <td data-label="Ziel jetzt" className="pl-target">
                       {r.url ? (
                         <>
-                          {r.is_referral ? <span className="partner-chip">Partner-Link</span> : <Badge>{SOURCE[r.source ?? 'signup']}</Badge>}
+                          {r.is_referral ? <span className="partner-chip">Partner link</span> : <Badge>{SOURCE[r.source ?? 'signup']}</Badge>}
                           {r.is_referral && <span className="muted small"> {BY[r.source!]}</span>}
                         </>
                       ) : (
@@ -219,12 +218,10 @@ export function PartnerLinks() {
 
       <div className="row pl-actions" data-tour="partner-links-save">
         <button className="btn" disabled={!dirty || busy} onClick={() => put({ links }, 'Partner-Links gespeichert')}>
-          Speichern
-        </button>
+          Save</button>
         {dirty && (
           <button className="btn secondary" onClick={() => setLinks(saved)}>
-            Verwerfen
-          </button>
+            Discard</button>
         )}
         <span className="grow" />
         <button className="btn ghost" disabled={!v.total_clicks || busy} onClick={async () => confirmAsk('Alle Klick-Zähler auf 0 setzen?') && (await act(() => api.del<Overview>('/api/agency/referrals/clicks'), 'Zähler zurückgesetzt').then((r) => r && s.setData(r)))}>

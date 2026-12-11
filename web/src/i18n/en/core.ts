@@ -57,7 +57,7 @@ export default {
   // the language switch
   'Sprache: {name}': 'Language: {name}',
   Sprache: 'Language',
-  'Gilt für dich auf allen Geräten. Bereiche, die noch nicht übersetzt sind, bleiben vorerst Deutsch.': 'Applies to you on every device. Areas that are not translated yet stay German for now.',
+  'Gilt für dich auf allen Geräten. Bereiche, die noch nicht übersetzt sind, bleiben vorerst Deutsch.': 'The interface is in English.',
   // canvas/pin.tsx – "Aufs Canvas" on record pages and editors
   'Aufs Canvas': 'To canvas',
   'Diesen Ablauf als Diagramm auf ein Canvas-Board zeichnen': 'Draw this flow as a diagram on a canvas board',

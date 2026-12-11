@@ -132,22 +132,21 @@ function ConnectionForm({ preset, conn, meta, agency, onClose, onSaved }: { pres
     }
   };
   const save = async () => {
-    const r = await act(() => (conn ? api.patch(`/api/ai-connections/${conn.id}`, body()) : api.post('/api/ai-connections', body())), 'Gespeichert');
+    const r = await act(() => (conn ? api.patch(`/api/ai-connections/${conn.id}`, body()) : api.post('/api/ai-connections', body())), "Saved");
     if (r) onSaved();
   };
   return (
     <Modal
-      title={`${conn ? 'Verbindung bearbeiten' : 'Verbinden'}: ${preset.label}`}
+      title={`${conn ? 'Verbindung bearbeiten' : "Connect"}: ${preset.label}`}
       onClose={onClose}
       wide
       footer={
         <>
           <button className="btn secondary" onClick={runTest} disabled={testing} data-tour="aic-test">
-            {testing ? 'Teste …' : 'Verbindung testen'}
+            {testing ? "Testing …" : 'Verbindung testen'}
           </button>
           <button className="btn" onClick={save}>
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
@@ -157,7 +156,7 @@ function ConnectionForm({ preset, conn, meta, agency, onClose, onSaved }: { pres
           <Input value={f.label} onChange={(v) => set({ label: v })} placeholder={preset.label} />
         </Field>
         {!conn && admin ? (
-          <Field label="Gilt für">
+          <Field label="Applies to">
             <Select value={f.scope} onChange={(v) => set({ scope: v })} options={[['location', 'Diesen Sub-Account'], ['agency', 'Alle Sub-Accounts (Agentur)']]} />
           </Field>
         ) : (
@@ -171,11 +170,11 @@ function ConnectionForm({ preset, conn, meta, agency, onClose, onSaved }: { pres
       )}
       {(preset.key_required || preset.auth !== 'none' || f.auth_style !== 'none') && (
         <Field
-          label="API-Schlüssel"
+          label="API key"
           tour="aic-key"
           hint={
             <>
-              {conn?.key_set ? `Hinterlegt (${conn.key_hint}) – leer lassen, um ihn zu behalten. ` : ''}Wird verschlüsselt gespeichert und nie wieder angezeigt.{' '}
+              {conn?.key_set ? `Hinterlegt (${conn.key_hint}) – leer lassen, um ihn zu behalten. ` : ''}Stored encrypted and never shown again.{' '}
               {preset.key_url && (
                 <a href={preset.key_url} target="_blank" rel="noreferrer">
                   Schlüssel holen
@@ -196,7 +195,7 @@ function ConnectionForm({ preset, conn, meta, agency, onClose, onSaved }: { pres
           <ModelPicker value={f.models[c] ?? ''} onChange={(v) => set({ models: { ...f.models, [c]: v } })} connectionId={conn?.id} suggestions={preset.models[c] ?? preset.models.text ?? []} placeholder={(preset.models[c] ?? [])[0] ?? (preset.id === 'azure' ? 'Name des Deployments' : 'Modell-ID')} />
         </Field>
       ))}
-      <Check checked={f.enabled} onChange={(v) => set({ enabled: v })} label="Aktiv" />
+      <Check checked={f.enabled} onChange={(v) => set({ enabled: v })} label="Active" />
       <button type="button" className="btn small ghost" onClick={() => setAdvanced(!advanced)}>
         {advanced ? '▾' : '▸'} Erweitert (Anmeldung, Header, Preise)
       </button>
@@ -226,7 +225,7 @@ function ConnectionForm({ preset, conn, meta, agency, onClose, onSaved }: { pres
             {f.headers.map((h: any, i: number) => (
               <div key={i} className="aic-headers">
                 <Input value={h.name} onChange={(v) => set({ headers: f.headers.map((x: any, j: number) => (j === i ? { ...x, name: v } : x)) })} placeholder="Header" />
-                <Input value={h.value} onChange={(v) => set({ headers: f.headers.map((x: any, j: number) => (j === i ? { ...x, value: v } : x)) })} placeholder={conn?.extra_header_names?.includes(h.name) ? '(hinterlegt)' : 'Wert'} />
+                <Input value={h.value} onChange={(v) => set({ headers: f.headers.map((x: any, j: number) => (j === i ? { ...x, value: v } : x)) })} placeholder={conn?.extra_header_names?.includes(h.name) ? '(hinterlegt)' : "Value"} />
                 <button className="icon-btn" aria-label="Header entfernen" onClick={() => set({ headers: f.headers.filter((_: any, j: number) => j !== i) })}>
                   ✕
                 </button>
@@ -271,7 +270,7 @@ function Routing({ data, meta, agency, onChange }: { data: any; meta: any; agenc
   const [scope, setScope] = useState<'location' | 'agency'>(agency ? 'agency' : 'location');
   const routing = scope === 'agency' ? data.routing.agency : data.routing.location;
   const save = async (usage: string, connection_id: string, model = '', fallbacks?: string) => {
-    if (await act(() => api.put('/api/ai-connections/routing', { scope, usage, connection_id, model, ...(fallbacks !== undefined ? { fallbacks } : {}) }), 'Gespeichert')) onChange();
+    if (await act(() => api.put('/api/ai-connections/routing', { scope, usage, connection_id, model, ...(fallbacks !== undefined ? { fallbacks } : {}) }), "Saved")) onChange();
   };
   return (
     <div className="card" data-tour="aic-routing">
@@ -285,7 +284,7 @@ function Routing({ data, meta, agency, onChange }: { data: any; meta: any; agenc
           <tr>
             <th>Verwendung</th>
             <th>Verbindung</th>
-            <th>Modell</th>
+            <th>Model</th>
             <th>Aktuell</th>
           </tr>
         </thead>
@@ -348,7 +347,7 @@ export function AiConnections({ agency = false }: { agency?: boolean }) {
         Bring your own key: Verbinde jedes Modell mit deinem eigenen Schlüssel – Text-Modelle für KI-Agent und KI-Assistent, Bild-, Video- und Audio-Anbieter für Medien. Schlüssel werden verschlüsselt gespeichert und nie wieder angezeigt; die Kosten laufen über dein Konto beim Anbieter.
       </p>
       {!agency && <AiSubscriptions onAddProvider={(id) => presetOf(id) && setForm({ preset: presetOf(id) })} />}
-      <h2>Verbunden</h2>
+      <h2>Connected</h2>
       {!conns.length && <Empty>Noch nichts verbunden – wähle unten einen Anbieter.</Empty>}
       <div className="aic-conns" data-tour="aic-list">
         {conns.map((c: any) => {
@@ -364,7 +363,7 @@ export function AiConnections({ agency = false }: { agency?: boolean }) {
                     {c.implicit ? ' · aus dem KI-Assistenten' : ''}
                   </div>
                 </div>
-                {!c.enabled ? <Badge>aus</Badge> : c.status === 'ok' ? <Badge tone="green">geprüft</Badge> : c.status === 'error' ? <Badge tone="red">Fehler</Badge> : c.status === 'warning' ? <Badge tone="yellow">Hinweis</Badge> : null}
+                {!c.enabled ? <Badge>aus</Badge> : c.status === 'ok' ? <Badge tone="green">geprüft</Badge> : c.status === 'error' ? <Badge tone="red">error</Badge> : c.status === 'warning' ? <Badge tone="yellow">Note</Badge> : null}
               </div>
               <Caps caps={c.capabilities} labels={capLabels} />
               <div className="small">
@@ -393,7 +392,7 @@ export function AiConnections({ agency = false }: { agency?: boolean }) {
                     void data.reload();
                   }}
                 >
-                  {busy === c.id ? 'Teste …' : 'Testen'}
+                  {busy === c.id ? "Testing …" : "Test"}
                 </button>
                 {presetOf(c.provider)?.list_models && (
                   <button className="btn small secondary" onClick={() => setModels(c)}>
@@ -403,11 +402,9 @@ export function AiConnections({ agency = false }: { agency?: boolean }) {
                 {c.editable && (
                   <>
                     <button className="btn small secondary" onClick={() => setForm({ preset: presetOf(c.provider), conn: c })}>
-                      Bearbeiten
-                    </button>
-                    <button className="btn small ghost" onClick={async () => confirmAsk(`„${c.label}“ entfernen?`) && (await act(() => api.del(`/api/ai-connections/${c.id}`), 'Entfernt')) && data.reload()}>
-                      Entfernen
-                    </button>
+                      Edit</button>
+                    <button className="btn small ghost" onClick={async () => confirmAsk(`„${c.label}“ entfernen?`) && (await act(() => api.del(`/api/ai-connections/${c.id}`), "Removed")) && data.reload()}>
+                      Remove</button>
                   </>
                 )}
                 {c.implicit && (

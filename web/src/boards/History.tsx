@@ -28,7 +28,7 @@ export function History({ board, catalogue, canEdit, onRestore, onClose }: { boa
   const [open, setOpen] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <Modal title="Verlauf" onClose={onClose} wide>
+    <Modal title="History" onClose={onClose} wide>
       <div className="bd-hist" data-tour="board-history">
         <p className="muted small">Jede Änderung ist eine Version – auch die per Sprache oder durch den Agenten. Zurückholen legt den alten Stand als neue Version an.</p>
         {error && <p className="bd-error">{error}</p>}
@@ -53,7 +53,7 @@ export function History({ board, catalogue, canEdit, onRestore, onClose }: { boa
                   ) : (
                     <>
                       <button type="button" className="btn ghost small" onClick={() => setOpen(open === v.n ? null : v.n)} aria-expanded={open === v.n}>
-                        <Icon name="eye" size={14} /> {open === v.n ? 'Verbergen' : 'Ansehen'}
+                        <Icon name="eye" size={14} /> {open === v.n ? 'Verbergen' : "View"}
                       </button>
                       {canEdit && (
                         <button

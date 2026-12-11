@@ -104,7 +104,7 @@ export function LinesEditor({ lines, onChange, products, currency = 'EUR', defau
           </div>
           <div className="line-nums">
             <label>
-              <span>Menge</span>
+              <span>Quantity</span>
               <input inputMode="decimal" value={l.qty} onChange={(e) => set(i, { qty: e.target.value })} />
             </label>
             <label>
@@ -112,22 +112,22 @@ export function LinesEditor({ lines, onChange, products, currency = 'EUR', defau
               <input inputMode="decimal" value={l.price} onChange={(e) => set(i, { price: e.target.value })} />
             </label>
             <label>
-              <span>Rabatt</span>
+              <span>Discount</span>
               <span className="line-disc">
                 <select aria-label="Rabattart" value={l.discount_type} onChange={(e) => set(i, { discount_type: e.target.value as LineDraft['discount_type'], discount_value: '0' })}>
                   <option value="none">–</option>
                   <option value="percent">%</option>
                   <option value="amount">{currency}</option>
                 </select>
-                {l.discount_type !== 'none' && <input aria-label="Rabatt" inputMode="decimal" value={l.discount_value} onChange={(e) => set(i, { discount_value: e.target.value })} />}
+                {l.discount_type !== 'none' && <input aria-label="Discount" inputMode="decimal" value={l.discount_value} onChange={(e) => set(i, { discount_value: e.target.value })} />}
               </span>
             </label>
             <label>
-              <span>USt %</span>
+              <span>VAT %</span>
               <input inputMode="decimal" value={l.tax_rate} onChange={(e) => set(i, { tax_rate: e.target.value })} />
             </label>
             <div className="line-net" title="Netto nach Rabatt">
-              <span>Netto</span>
+              <span>Net</span>
               <b>{eur(rowNet(l), currency)}</b>
             </div>
           </div>
@@ -138,12 +138,12 @@ export function LinesEditor({ lines, onChange, products, currency = 'EUR', defau
                 {l.optional && <Check checked={l.selected !== false} onChange={(v) => set(i, { selected: v })} label="Vorangekreuzt" />}
               </>
             )}
-            <input className="line-desc" aria-label="Beschreibung" placeholder="Beschreibung (optional)" value={l.description} onChange={(e) => set(i, { description: e.target.value })} />
+            <input className="line-desc" aria-label="Description" placeholder="Description (optional)" value={l.description} onChange={(e) => set(i, { description: e.target.value })} />
             <span className="line-tools">
-              <button type="button" className="icon-btn" disabled={!i} onClick={() => move(i, -1)} aria-label="Nach oben">
+              <button type="button" className="icon-btn" disabled={!i} onClick={() => move(i, -1)} aria-label="Move up">
                 ↑
               </button>
-              <button type="button" className="icon-btn" disabled={i === lines.length - 1} onClick={() => move(i, 1)} aria-label="Nach unten">
+              <button type="button" className="icon-btn" disabled={i === lines.length - 1} onClick={() => move(i, 1)} aria-label="Move down">
                 ↓
               </button>
               <button type="button" className="icon-btn" onClick={() => onChange(lines.filter((_, j) => j !== i))} aria-label={`${label} entfernen`}>

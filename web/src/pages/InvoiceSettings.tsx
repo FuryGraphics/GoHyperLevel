@@ -40,7 +40,7 @@ export function InvoiceSettings() {
         }),
       ),
     };
-    const r = await act(() => api.put<any>('/api/invoice-settings', body), 'Gespeichert');
+    const r = await act(() => api.put<any>('/api/invoice-settings', body), "Saved");
     if (r) cfg.setData(r);
   };
 
@@ -55,13 +55,13 @@ export function InvoiceSettings() {
           <Input value={s.street} onChange={(v) => set({ street: v })} />
         </Field>
         <div className="grid3">
-          <Field label="PLZ">
+          <Field label="Postcode">
             <Input value={s.postal_code} onChange={(v) => set({ postal_code: v })} />
           </Field>
-          <Field label="Ort">
+          <Field label="City">
             <Input value={s.city} onChange={(v) => set({ city: v })} />
           </Field>
-          <Field label="Land" hint="Name oder Kürzel, z. B. DE">
+          <Field label="Country" hint="Name oder Kürzel, z. B. DE">
             <Input value={s.country} onChange={(v) => set({ country: v })} placeholder="DE" />
           </Field>
         </div>
@@ -85,7 +85,7 @@ export function InvoiceSettings() {
             <Input value={s.contact_phone} onChange={(v) => set({ contact_phone: v })} />
           </Field>
         </div>
-        <Field label="Fußzeile">
+        <Field label="Footer">
           <Input value={s.footer} onChange={(v) => set({ footer: v })} placeholder="Geschäftsführer, Registergericht, Handelsregisternummer …" />
         </Field>
         </MoreFields>
@@ -200,8 +200,7 @@ export function InvoiceSettings() {
             void save();
           }}
         >
-          Speichern
-        </button>
+          Save</button>
       </div>
     </div>
   );

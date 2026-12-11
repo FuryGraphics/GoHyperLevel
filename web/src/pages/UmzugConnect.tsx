@@ -109,8 +109,7 @@ export function UmzugConnect({
                     Anderen Schlüssel eintragen
                   </button>
                   <button className="btn ghost" onClick={disconnect}>
-                    Trennen
-                  </button>
+                    Disconnect</button>
                 </div>
               </>
             ) : (
@@ -127,12 +126,11 @@ export function UmzugConnect({
                 ))}
                 <div className="um-actions">
                   <button className="btn" type="submit" disabled={!ready || !!busy}>
-                    {busy === 'connect' ? 'Prüfe …' : 'Verbinden und prüfen'}
+                    {busy === 'connect' ? "Checking …" : 'Verbinden und prüfen'}
                   </button>
                   {reconnect && (
                     <button className="btn ghost" type="button" onClick={() => setReconnect(false)}>
-                      Abbrechen
-                    </button>
+                      Cancel</button>
                   )}
                 </div>
               </form>
@@ -150,8 +148,8 @@ export function UmzugConnect({
       ) : (
         <div className="um-two">
           <div className="card" data-tour="um-upload">
-            <h3>Dateien hochladen</h3>
-            <p className="muted small">Bis {maxMb} MB je Datei. Die Dateien liegen nur auf deinem Server und werden nach dem Import gelöscht.</p>
+            <h3>Upload files</h3>
+            <p className="muted small">To{maxMb} MB je Datei. Die Dateien liegen nur auf deinem Server und werden nach dem Import gelöscht.</p>
             <div className="um-exports">
               {src.exports.map((x) => (
                 <div key={x.key} className="um-export">
@@ -160,7 +158,7 @@ export function UmzugConnect({
                     <div className="muted small">{x.describe}</div>
                   </div>
                   <label className={`btn secondary${busy ? ' disabled' : ''}`}>
-                    {busy === `up-${x.key}` ? 'Lädt hoch …' : 'Datei wählen'}
+                    {busy === `up-${x.key}` ? "Uploading …" : 'Datei wählen'}
                     <input type="file" hidden multiple disabled={!!busy} accept={x.accept.join(',')} onChange={(e) => {
                       const picked = Array.from(e.target.files ?? []);
                       e.target.value = '';
@@ -191,8 +189,7 @@ export function UmzugConnect({
                       ))}
                     </select>
                     <button className="btn small ghost" onClick={() => void remove(f)} aria-label={`${f.name} löschen`}>
-                      Löschen
-                    </button>
+                      Delete</button>
                   </div>
                 ))}
               </div>

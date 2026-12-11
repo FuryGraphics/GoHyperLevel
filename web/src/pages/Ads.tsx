@@ -15,20 +15,20 @@ export function RangePicker({ from, to, onChange, children }: { from: string; to
   return (
     <div className="row attr-filters" data-tour="range-picker">
       <div style={{ width: 150 }}>
-        <Field label="Von">
+        <Field label="From">
           <Input type="date" value={from} onChange={(v) => v && onChange(v, to)} />
         </Field>
       </div>
       <div style={{ width: 150 }}>
-        <Field label="Bis">
+        <Field label="To">
           <Input type="date" value={to} onChange={(v) => v && onChange(from, v)} />
         </Field>
       </div>
       <div className="actions attr-presets">
-        <button className="btn small secondary" onClick={() => preset(7)}>7 Tage</button>
-        <button className="btn small secondary" onClick={() => preset(30)}>30 Tage</button>
-        <button className="btn small secondary" onClick={() => preset(90)}>90 Tage</button>
-        <button className="btn small secondary" onClick={() => onChange(`${new Date().getFullYear()}-01-01`, ymd(new Date()))}>Jahr</button>
+        <button className="btn small secondary" onClick={() => preset(7)}>7 days</button>
+        <button className="btn small secondary" onClick={() => preset(30)}>30 days</button>
+        <button className="btn small secondary" onClick={() => preset(90)}>90 days</button>
+        <button className="btn small secondary" onClick={() => onChange(`${new Date().getFullYear()}-01-01`, ymd(new Date()))}>Year</button>
       </div>
       {children}
     </div>
@@ -149,7 +149,7 @@ export function AdsReport({ range, setRange }: { range: { from: string; to: stri
             <Stat label="Ausgaben" value={money(tot.spend_cents)} sub={`${int(tot.impressions)} Impressionen · ${int(tot.clicks)} Klicks`} />
             <Stat label="Leads im CRM" value={tot.crm_leads} sub={`laut Werbeplattform: ${int(tot.platform_leads)}`} />
             <Stat label="Kosten pro Lead" value={tot.cpl_cents === null ? '–' : money(tot.cpl_cents)} sub="Ausgaben ÷ Leads im CRM" />
-            <Stat label="Umsatz" value={money(tot.revenue_cents)} sub="bezahlte Rechnungen dieser Leads" />
+            <Stat label="Revenue" value={money(tot.revenue_cents)} sub="bezahlte Rechnungen dieser Leads" />
             <Stat label="ROAS" value={roas(tot.roas)} sub="Umsatz ÷ Ausgaben" />
           </SortableGrid>
           <SpendChart days={data.days} />
@@ -157,14 +157,14 @@ export function AdsReport({ range, setRange }: { range: { from: string; to: stri
             <table className="t attr-table">
               <thead>
                 <tr>
-                  <th>Kampagne</th>
+                  <th>Campaign</th>
                   <th className="num">Ausgaben</th>
-                  <th className="num">Klicks</th>
+                  <th className="num">Clicks</th>
                   <th className="num">CTR</th>
                   <th className="num">Leads (Plattform)</th>
                   <th className="num">Leads (CRM)</th>
                   <th className="num">CPL</th>
-                  <th className="num">Umsatz</th>
+                  <th className="num">Revenue</th>
                   <th className="num">ROAS</th>
                 </tr>
               </thead>
@@ -228,7 +228,7 @@ function AccountCard({ a, onChange }: { a: any; onChange: () => void }) {
     <div className="card" data-tour="ads-account">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 style={{ margin: 0 }}>{a.platform === 'meta' ? 'Meta Ads (Facebook & Instagram)' : 'Google Ads'} {a.platform === 'meta' && <SignupLink id="meta" />}</h2>
-        {a.connected ? <Badge tone={a.last_error ? 'red' : 'green'}>{a.last_error ? 'Fehler' : 'verbunden'}</Badge> : <Badge>nicht verbunden</Badge>}
+        {a.connected ? <Badge tone={a.last_error ? 'red' : 'green'}>{a.last_error ? "error" : 'verbunden'}</Badge> : <Badge>nicht verbunden</Badge>}
       </div>
       <p className="muted small">
         {a.last_sync_at ? `Zuletzt abgerufen ${dt(a.last_sync_at)} · ${a.campaigns} Kampagnen` : 'Nur lesender Zugriff: Ausgaben, Impressionen, Klicks und Leads je Kampagne, täglich.'}
@@ -266,8 +266,7 @@ function AccountCard({ a, onChange }: { a: any; onChange: () => void }) {
       )}
       <div className="actions" style={{ marginTop: 12 }}>
         <button className="btn" disabled={busy} onClick={() => run(() => api.put(`/api/ads/accounts/${a.platform}`, f), 'Gespeichert')}>
-          Speichern
-        </button>
+          Save</button>
         {a.connected && (
           <>
             <button className="btn secondary" disabled={busy} onClick={() => run(() => api.post(`/api/ads/accounts/${a.platform}/test`, {}).then((r) => (r ? { ...r, ok: true } : r)), 'Verbindung klappt')}>
@@ -277,8 +276,7 @@ function AccountCard({ a, onChange }: { a: any; onChange: () => void }) {
               <Icon name="refresh" /> 30 Tage abrufen
             </button>
             <button className="btn ghost" disabled={busy} onClick={() => confirmAsk('Verbindung trennen und gespeicherte Werbezahlen löschen?') && run(() => api.del(`/api/ads/accounts/${a.platform}`), 'Getrennt')}>
-              Trennen
-            </button>
+              Disconnect</button>
           </>
         )}
       </div>
@@ -302,8 +300,8 @@ export function AdsAccounts() {
             <table className="t">
               <thead>
                 <tr>
-                  <th>Zeit</th>
-                  <th>Ereignis</th>
+                  <th>Time</th>
+                  <th>Event</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -313,7 +311,7 @@ export function AdsAccounts() {
                     <td className="muted">{dt(l.created_at)}</td>
                     <td>{l.event_name}</td>
                     <td>
-                      <Badge tone={l.status === 'sent' ? 'green' : l.status === 'failed' ? 'red' : l.status === 'blocked' ? 'yellow' : 'gray'}>{l.status === 'sent' ? 'gesendet' : l.status === 'failed' ? 'Fehler' : l.status === 'blocked' ? 'blockiert' : 'läuft'}</Badge> <span className="muted small">{l.error}</span>
+                      <Badge tone={l.status === 'sent' ? 'green' : l.status === 'failed' ? 'red' : l.status === 'blocked' ? 'yellow' : 'gray'}>{l.status === 'sent' ? 'gesendet' : l.status === 'failed' ? "error" : l.status === 'blocked' ? 'blockiert' : "running"}</Badge> <span className="muted small">{l.error}</span>
                     </td>
                   </tr>
                 ))}

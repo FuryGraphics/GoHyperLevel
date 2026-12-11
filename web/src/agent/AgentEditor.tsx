@@ -99,7 +99,7 @@ export function AgentEditor({ agent, onClose, onSaved }: { agent: any; onClose: 
     const body = { ...a, starters: (a.starters as string[]).filter((s) => s.trim()) };
     for (const k of ['id', 'owner', 'owner_id', 'location_id', 'can_edit', 'created_at', 'updated_at', 'template']) delete body[k];
     if (!admin) delete body.confirm_sensitive;
-    const r = await act(() => (agent?.id ? api.patch(`/api/agents/${agent.id}`, body) : api.post('/api/agents', body)), 'Gespeichert');
+    const r = await act(() => (agent?.id ? api.patch(`/api/agents/${agent.id}`, body) : api.post('/api/agents', body)), "Saved");
     if (r) onSaved(r);
   };
 
@@ -111,11 +111,9 @@ export function AgentEditor({ agent, onClose, onSaved }: { agent: any; onClose: 
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" onClick={save} disabled={!a.name.trim()} data-tour="agent-save">
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
@@ -139,20 +137,20 @@ export function AgentEditor({ agent, onClose, onSaved }: { agent: any; onClose: 
             <Field label="Emoji">
               <Select value={a.emoji} onChange={(v) => set({ emoji: v })} options={EMOJIS} />
             </Field>
-            <Field label="Farbe">
+            <Field label="Colour">
               <input type="color" value={a.color || '#2563eb'} onChange={(e) => set({ color: e.target.value })} />
             </Field>
           </div>
           <Field label="Rolle (kurz)" hint="Was macht der Agent? Steht auch auf der Karte.">
             <Input value={a.description} onChange={(v) => set({ description: v })} placeholder="Behält Leads und Deals im Blick …" />
           </Field>
-          <Field label="Anweisungen" hint="Wie soll er arbeiten? Tonfall, Regeln, was er nie tun soll.">
+          <Field label="Instructions" hint="Wie soll er arbeiten? Tonfall, Regeln, was er nie tun soll.">
             <Textarea value={a.instructions} onChange={(v) => set({ instructions: v })} rows={7} placeholder="Du hilfst dem Vertriebsteam. Priorisiere …" />
           </Field>
           <Field label="Startfragen" hint="Eine pro Zeile – erscheinen als Knöpfe im Chat.">
             <Textarea value={(a.starters as string[]).join('\n')} onChange={(v) => set({ starters: v.split('\n').slice(0, 8) })} rows={4} />
           </Field>
-          <Field label="Sichtbar für">
+          <Field label="Visible to">
             <Select
               value={a.visibility}
               onChange={(v) => set({ visibility: v })}
@@ -199,7 +197,7 @@ export function AgentEditor({ agent, onClose, onSaved }: { agent: any; onClose: 
                       label={
                         <span title={t.description}>
                           {t.title}
-                          {t.klass === 'write' && <span className="agent-klass k-write">ändert</span>}
+                          {t.klass === 'write' && <span className="agent-klass k-write">changes</span>}
                           {t.klass === 'sensitive' && <span className="agent-klass k-sensitive">versendet</span>}
                         </span>
                       }
@@ -254,7 +252,7 @@ export function AgentEditor({ agent, onClose, onSaved }: { agent: any; onClose: 
               {memory.data.map((n: any) => (
                 <div key={n.id} className="row" style={{ alignItems: 'center' }}>
                   <span className="grow small">{n.text}</span>
-                  <button className="icon-btn" aria-label="Notiz löschen" onClick={async () => (await act(() => api.del(`/api/agent/memory/${n.id}?agent_id=${agent.id}`))) && memory.reload()}>
+                  <button className="icon-btn" aria-label="Delete note" onClick={async () => (await act(() => api.del(`/api/agent/memory/${n.id}?agent_id=${agent.id}`))) && memory.reload()}>
                     ✕
                   </button>
                 </div>
@@ -265,7 +263,7 @@ export function AgentEditor({ agent, onClose, onSaved }: { agent: any; onClose: 
       )}
       {tab === 'auto' && (
         <>
-          <h3>Zeitpläne</h3>
+          <h3>Schedules</h3>
           <p className="muted small">Der Agent läuft zur gewählten Zeit mit deinen Rechten in diesem Sub-Account und liefert das Ergebnis. Aktionen, die eine Bestätigung brauchen, landen unter „Freigaben“.</p>
           {(a.schedules as any[]).map((s, i) => {
             const up = (patch: any) => set({ schedules: a.schedules.map((x: any, j: number) => (j === i ? { ...x, ...patch } : x)) });
@@ -274,10 +272,10 @@ export function AgentEditor({ agent, onClose, onSaved }: { agent: any; onClose: 
                 <Field label="Auftrag">
                   <Input value={s.prompt} onChange={(v) => up({ prompt: v })} placeholder="Was ist heute wichtig?" />
                 </Field>
-                <Field label="Wann">
+                <Field label="When">
                   <Select value={s.cadence} onChange={(v) => up({ cadence: v })} options={CADENCE} />
                 </Field>
-                <Field label="Uhrzeit">
+                <Field label="Time">
                   <Input type="time" value={s.time} onChange={(v) => up({ time: v })} />
                 </Field>
                 {s.cadence === 'weekly' ? (
@@ -310,7 +308,7 @@ export function AgentEditor({ agent, onClose, onSaved }: { agent: any; onClose: 
           <hr />
           <h3>Auto-Antwort im Posteingang</h3>
           <p className="muted small">
-            Der Agent beantwortet neue Nachrichten – als <strong>Entwurf</strong> zum Prüfen, oder im Modus „Autonom“ direkt. Er liest dabei nur (keine Änderungen) – in den Modi „Termin buchen“ und „Autonom“ bucht er außerdem freie Termine – und lässt Gespräche in Ruhe, die das Team übernommen hat. Kanäle, die der KI-Assistent schon bedient (Chat-Bot, E-Mail-Entwürfe), bleiben beim KI-Assistenten.
+            Der Agent beantwortet neue Nachrichten – als <strong>draft</strong> zum Prüfen, oder im Modus „Autonom“ direkt. Er liest dabei nur (keine Änderungen) – in den Modi „Termin buchen“ und „Autonom“ bucht er außerdem freie Termine – und lässt Gespräche in Ruhe, die das Team übernommen hat. Kanäle, die der KI-Assistent schon bedient (Chat-Bot, E-Mail-Entwürfe), bleiben beim KI-Assistenten.
           </p>
           <Check checked={!!a.responder.enabled} onChange={(v) => set({ responder: { ...a.responder, enabled: v } })} label="Auto-Antwort einschalten" />
           {a.responder.enabled && (

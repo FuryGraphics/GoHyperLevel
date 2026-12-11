@@ -157,7 +157,7 @@ export function TornadoChart({ t, title, caption }: { t: Tornado; title: string;
         <svg width={w} height={H} role="img" aria-label={`${title}. Basis ${eur(t.base)} pro Jahr. ${alt}`}>
           <title>{title}</title>
           <text x={x(t.base)} y={11} textAnchor="middle" fontSize={11} fill="var(--viz-ink2)">
-            Basis {eur(t.base)}
+            Basic{eur(t.base)}
           </text>
           <line x1={x(t.base)} x2={x(t.base)} y1={16} y2={H - 2} stroke="var(--viz-axis)" strokeWidth={1.5} />
           {spans.map(({ b, lo: l, hi: h, lowIsMinus }, i) => {

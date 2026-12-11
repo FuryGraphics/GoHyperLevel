@@ -16,7 +16,7 @@ const mod = () => modKey(navigator.platform ?? '', navigator.userAgent);
 function ShortcutSheet({ onClose }: { onClose: () => void }) {
   const m = mod();
   return (
-    <Modal title="Tastaturkürzel" onClose={onClose} className="kb-sheet">
+    <Modal title="Keyboard shortcuts" onClose={onClose} className="kb-sheet">
       <table className="kb-table" data-tour="shortcuts-sheet">
         <tbody>
           {shortcutRows(m).map((g) => (
@@ -161,7 +161,7 @@ function PullToRefresh() {
   }, []);
   if (!pull && !busy) return null;
   return (
-    <div className={`ptr${busy ? ' spin' : ''}`} style={{ opacity: busy ? 1 : Math.min(1, pull / 40), transform: busy ? undefined : `translateY(${pull - 40}px) rotate(${pull * 4}deg)` }} role="status" aria-label="Aktualisieren">
+    <div className={`ptr${busy ? ' spin' : ''}`} style={{ opacity: busy ? 1 : Math.min(1, pull / 40), transform: busy ? undefined : `translateY(${pull - 40}px) rotate(${pull * 4}deg)` }} role="status" aria-label="Update">
       <RefreshCw size={18} />
     </div>
   );

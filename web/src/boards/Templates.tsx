@@ -79,14 +79,13 @@ export function NewBoard({ catalogue, onClose, initial }: { catalogue: Catalogue
   const cur = picks.find((p) => p.key === key) ?? blank;
   return (
     <Modal
-      title="Neues Board"
+      title="New board"
       onClose={onClose}
       wide
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button
             className="btn"
             disabled={busy}
@@ -114,8 +113,7 @@ export function NewBoard({ catalogue, onClose, initial }: { catalogue: Catalogue
           <span>Wer sieht es?</span>
           <div className="chips" role="radiogroup" aria-label="Wer sieht es?">
             <button type="button" role="radio" aria-checked={scope === 'personal'} className={`chip${scope === 'personal' ? ' on' : ''}`} onClick={() => setScope('personal')}>
-              Nur ich
-            </button>
+              Only me</button>
             <button type="button" role="radio" aria-checked={scope === 'shared'} className={`chip${scope === 'shared' ? ' on' : ''}`} onClick={() => setScope('shared')}>
               Das Team
             </button>
@@ -166,8 +164,7 @@ function Detail({ p, catalogue, onClose, onChanged }: { p: Pick; catalogue: Cata
                   }
                 }}
               >
-                <Icon name="trash" size={14} /> Löschen
-              </button>
+                <Icon name="trash" size={14} /> Delete</button>
               {t.scope === 'marketplace' && (
                 <button
                   className="btn secondary"
@@ -235,15 +232,14 @@ function Detail({ p, catalogue, onClose, onChanged }: { p: Pick; catalogue: Cata
         </div>
       </div>
       <div className="grid2">
-        <Field label="Name des neuen Boards">
+        <Field label="Name of the new board">
           <Input value={name} onChange={setName} maxLength={80} />
         </Field>
         <div className="field">
           <span>Wer sieht es?</span>
           <div className="chips" role="radiogroup" aria-label="Wer sieht es?">
             <button type="button" role="radio" aria-checked={scope === 'personal'} className={`chip${scope === 'personal' ? ' on' : ''}`} onClick={() => setScope('personal')}>
-              Nur ich
-            </button>
+              Only me</button>
             <button type="button" role="radio" aria-checked={scope === 'shared'} className={`chip${scope === 'shared' ? ' on' : ''}`} onClick={() => setScope('shared')}>
               Das Team
             </button>
@@ -253,7 +249,7 @@ function Detail({ p, catalogue, onClose, onChanged }: { p: Pick; catalogue: Cata
       {detail.loading && !p.starter && <Spinner />}
       {review && (
         <>
-          <h4 className="bd-h4">{foreign ? 'Das macht diese Vorlage' : 'Prüfung'}</h4>
+          <h4 className="bd-h4">{foreign ? 'Das macht diese Vorlage' : "Check"}</h4>
           <ReviewList review={review} />
           {foreign && needs.length > 0 && (
             <div className="bd-consent">
@@ -301,12 +297,11 @@ export function Gallery({ catalogue }: { catalogue: Catalogue | null }) {
       <div className="bd-picker-bar">
         <label className="bd-search">
           <Icon name="search" size={15} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Vorlagen suchen" aria-label="Vorlagen suchen" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search templates" aria-label="Search templates" />
         </label>
-        <div className="chips" role="group" aria-label="Kategorie">
+        <div className="chips" role="group" aria-label="Category">
           <button type="button" className={`chip${cat === '' ? ' on' : ''}`} onClick={() => setCat('')}>
-            Alle
-          </button>
+            All</button>
           {data?.categories.map((c) => (
             <button key={c.key} type="button" className={`chip${cat === c.key ? ' on' : ''}`} onClick={() => setCat(cat === c.key ? '' : c.key)}>
               {c.label}

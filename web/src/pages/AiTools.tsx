@@ -96,7 +96,7 @@ function SetupGuide({ mcpUrl, apiKey, agency, tour }: { mcpUrl: string; apiKey?:
         <>
           <Snippet label="Im Terminal" text={`claude mcp add --transport http gohigh ${mcpUrl} --header "Authorization: Bearer ${key}"`} />
           <p className="muted small">
-            Mit <code>--scope project</code> landet die Verbindung in <code>.mcp.json</code> des Repos – dann den Schlüssel nicht einchecken. Ohne <code>--header</code> meldet sich Claude Code per OAuth an (<code>/mcp</code> → „Authenticate“).
+            With<code>--scope project</code> landet die Verbindung in <code>.mcp.json</code> des Repos – dann den Schlüssel nicht einchecken. Ohne <code>--header</code> meldet sich Claude Code per OAuth an (<code>/mcp</code> → „Authenticate“).
           </p>
         </>
       )}
@@ -112,7 +112,7 @@ function SetupGuide({ mcpUrl, apiKey, agency, tour }: { mcpUrl: string; apiKey?:
           <li>
             „Erstellen“ (Konnektor/App): Name <strong>{brand}</strong>, MCP-Server-URL <code>{mcpUrl}</code>, Authentifizierung <strong>OAuth</strong>.
           </li>
-          <li>ChatGPT öffnet die {brand}-Anmeldung: einloggen, {agency ? 'Agentur oder Sub-Account' : 'Sub-Account'} wählen, „Zulassen“.</li>
+          <li>ChatGPT öffnet die {brand}-Anmeldung: einloggen, {agency ? 'Agentur oder Sub-Account' : "Sub-account"} wählen, „Zulassen“.</li>
           <li>Im Chat über „+“ → Entwicklermodus den Konnektor auswählen. Getrennt wird hier unter „Verbundene Apps“.</li>
         </ol>
       )}
@@ -122,7 +122,7 @@ function SetupGuide({ mcpUrl, apiKey, agency, tour }: { mcpUrl: string; apiKey?:
           <li>
             Name <strong>{brand}</strong>, URL <code>{mcpUrl}</code> – ohne Client-ID/Secret (die App registriert sich selbst).
           </li>
-          <li>„Verbinden“ → {brand}-Anmeldung → {agency ? 'Agentur oder Sub-Account' : 'Sub-Account'} wählen → „Zulassen“.</li>
+          <li>„Verbinden“ → {brand}-Anmeldung → {agency ? 'Agentur oder Sub-Account' : "Sub-account"} wählen → „Zulassen“.</li>
           <li>Im Chat unter „Suchen und Werkzeuge“ den Konnektor einschalten.</li>
         </ol>
       )}
@@ -170,8 +170,7 @@ function TestConnection({ agency }: { agency: boolean }) {
             setBusy(false);
           }}
         >
-          Testen
-        </button>
+          Test</button>
       </div>
       <TestResult r={res} />
     </div>
@@ -283,7 +282,7 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
 
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <div className="card" style={{ flex: '1 1 380px' }} data-tour="ai-tools-keys">
-          <h2>Schlüssel</h2>
+          <h2>Key</h2>
           {d.keys.length ? (
             <div className="table-wrap">
               <table className="t">
@@ -297,9 +296,8 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
                         </div>
                       </td>
                       <td className="actions">
-                        <button className="btn small ghost" onClick={async () => confirmAsk(`Schlüssel „${k.name}“ widerrufen? Werkzeuge mit diesem Schlüssel verlieren sofort den Zugang.`) && (await act(() => api.del(`${base}/keys/${k.id}`), 'Widerrufen')) && data.reload()}>
-                          Widerrufen
-                        </button>
+                        <button className="btn small ghost" onClick={async () => confirmAsk(`Schlüssel „${k.name}“ widerrufen? Werkzeuge mit diesem Schlüssel verlieren sofort den Zugang.`) && (await act(() => api.del(`${base}/keys/${k.id}`), "Revoke")) && data.reload()}>
+                          Revoke</button>
                       </td>
                     </tr>
                   ))}
@@ -319,15 +317,14 @@ export function AiTools({ agency = false }: { agency?: boolean }) {
                   {d.apps.map((a: any) => (
                     <tr key={a.id}>
                       <td>
-                        <strong>{a.client_name}</strong> <Badge tone={a.access === 'read' ? 'gray' : 'purple'}>{a.access === 'read' ? 'nur lesen' : 'lesen & schreiben'}</Badge>
+                        <strong>{a.client_name}</strong> <Badge tone={a.access === 'read' ? 'gray' : 'purple'}>{a.access === 'read' ? "read only" : 'lesen & schreiben'}</Badge>
                         <div className="muted small">
                           {a.known ?? a.redirect_host} · freigegeben von {a.user_name} {ago(a.created_at)} · zuletzt benutzt {a.last_used_at ? ago(a.last_used_at) : 'nie'}
                         </div>
                       </td>
                       <td className="actions">
-                        <button className="btn small ghost" onClick={async () => confirmAsk(`„${a.client_name}“ trennen? Die App verliert sofort den Zugang.`) && (await act(() => api.del(`${base}/apps/${a.id}`), 'Getrennt')) && data.reload()}>
-                          Trennen
-                        </button>
+                        <button className="btn small ghost" onClick={async () => confirmAsk(`„${a.client_name}“ trennen? Die App verliert sofort den Zugang.`) && (await act(() => api.del(`${base}/apps/${a.id}`), "Disconnected")) && data.reload()}>
+                          Disconnect</button>
                       </td>
                     </tr>
                   ))}
@@ -359,7 +356,7 @@ export function GithubCodex() {
   const [repo, setRepo] = useState<string | null>(null);
   if (!s.data) return s.error ? <Empty>{s.error}</Empty> : <Spinner />;
   const save = async (patch: any) => {
-    const r = await act(() => api.put('/api/github-codex/settings', patch), 'Gespeichert');
+    const r = await act(() => api.put('/api/github-codex/settings', patch), "Saved");
     if (r) (s.setData(r), setToken(''), setRepo(null));
   };
   return (
@@ -378,8 +375,7 @@ export function GithubCodex() {
               Ersetzen
             </button>
             <button className="btn small secondary" onClick={() => confirmAsk('Token entfernen?') && save({ token: null })}>
-              Entfernen
-            </button>
+              Remove</button>
           </div>
         ) : (
           <Input type="password" autoComplete="off" value={token.trim()} onChange={setToken} placeholder="github_pat_…" />
@@ -390,8 +386,7 @@ export function GithubCodex() {
       </Field>
       <div className="row">
         <button className="btn" onClick={() => save({ ...(token.trim() ? { token: token.trim() } : {}), ...(repo !== null ? { default_repo: repo } : {}) })}>
-          Speichern
-        </button>
+          Save</button>
         <button
           className="btn secondary"
           disabled={!s.data.token_set}
@@ -416,10 +411,10 @@ export function GithubIssueStep({ step, set }: { step: any; set: (p: any) => voi
       <Field label="Repository" hint={`besitzer/name – leer = Standard${s.data?.default_repo ? ` (${s.data.default_repo})` : ''}. Codex muss dort per GitHub-Integration aktiv sein.`}>
         <Input value={step.repo} onChange={(v) => set({ repo: v })} placeholder={s.data?.default_repo || 'acme/website'} />
       </Field>
-      <Field label="Titel">
+      <Field label="Title">
         <Input value={step.title} onChange={(v) => set({ title: v })} placeholder="Fehler gemeldet von {{contact.first_name}}" />
       </Field>
-      <Field label="Beschreibung (optional)" hint="Kontakt, E-Mail, Firma und ein Link zum Kontakt werden automatisch angehängt.">
+      <Field label="Description (optional)" hint="Kontakt, E-Mail, Firma und ein Link zum Kontakt werden automatisch angehängt.">
         <Textarea value={step.body} onChange={(v) => set({ body: v })} rows={4} />
       </Field>
       <Field label="Coding-Agent">

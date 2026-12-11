@@ -196,13 +196,13 @@ export function Calc({ id }: { id?: string }) {
   return (
     <CalcContext.Provider value={ctx}>
       <div className="calc" data-pane={pane}>
-        <PageHead title="Gewinnrechner" sub="Was bleibt bei welchem Preis und wie vielen Kunden nach Steuern, Gebühren und Kosten übrig? Werte ändern – die Tabelle rechnet sofort.">
+        <PageHead title="Profit calculator" sub="Was bleibt bei welchem Preis und wie vielen Kunden nach Steuern, Gebühren und Kosten übrig? Werte ändern – die Tabelle rechnet sofort.">
           <div className="calc-actions">
             <button type="button" className="btn secondary small" onClick={() => setModal('scenarios')} data-tour="calc-scenarios">
               Szenarien{list.data?.length ? ` (${list.data.length})` : ''}
             </button>
             <button type="button" className="btn small" onClick={() => setModal('save')} data-tour="calc-save">
-              {scenario ? (dirty ? 'Speichern *' : 'Speichern') : 'Als Szenario speichern'}
+              {scenario ? (dirty ? 'Speichern *' : "Save") : 'Als Szenario speichern'}
             </button>
             <button type="button" className="btn secondary small" onClick={exportCsv} disabled={!res} data-tour="calc-export">
               CSV
@@ -217,7 +217,7 @@ export function Calc({ id }: { id?: string }) {
           <strong>{DISCLAIMER}.</strong> Die Zahlen sind eine Rechenhilfe mit vereinfachten Annahmen; die Steuern ersetzen keine Beratung.
         </p>
 
-        <div className="calc-presets" data-tour="calc-presets" role="group" aria-label="Vorlagen">
+        <div className="calc-presets" data-tour="calc-presets" role="group" aria-label="Templates">
           <span className="muted small">Vorlage:</span>
           {PRESETS.map((p) => (
             <button key={p.key} type="button" className={`chip${presetKey === p.key ? ' on' : ''}`} onClick={() => loadPreset(p.key)} title={p.description} aria-pressed={presetKey === p.key}>
@@ -232,22 +232,19 @@ export function Calc({ id }: { id?: string }) {
           </p>
         )}
 
-        <div className="calc-pane-switch seg" role="group" aria-label="Ansicht">
+        <div className="calc-pane-switch seg" role="group" aria-label="View">
           <button type="button" className={pane === 'inputs' ? 'on' : ''} onClick={() => setPane('inputs')} aria-pressed={pane === 'inputs'}>
-            Eingaben
-          </button>
+            Input</button>
           <button type="button" className={pane === 'results' ? 'on' : ''} onClick={() => setPane('results')} aria-pressed={pane === 'results'}>
-            Ergebnis
-          </button>
+            Result</button>
         </div>
 
         <div className="calc-grid">
-          <aside className="calc-inputs card" aria-label="Eingaben">
+          <aside className="calc-inputs card" aria-label="Input">
             <div className="calc-inputs-head">
-              <h3>Eingaben</h3>
+              <h3>Input</h3>
               <button type="button" className="btn ghost small" onClick={reset}>
-                Zurücksetzen
-              </button>
+                Reset</button>
             </div>
             <CalcInputs />
           </aside>
@@ -352,10 +349,9 @@ function SaveModal({ input, presetKey, scenario, onClose, onSaved }: { input: Ca
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" onClick={save} disabled={busy || !name.trim()}>
-            {update ? 'Aktualisieren' : 'Speichern'}
+            {update ? "Update" : "Save"}
           </button>
         </>
       }
@@ -373,7 +369,7 @@ function SaveModal({ input, presetKey, scenario, onClose, onSaved }: { input: Ca
       <Field label="Name">
         <Input value={name} onChange={setName} maxLength={80} placeholder="z. B. Standort-Modell, 300 Kunden" autoFocus />
       </Field>
-      <Field label="Notiz (optional)" hint="Wofür ist das Szenario? Wer hat es geprüft?">
+      <Field label="Note (optional)" hint="Wofür ist das Szenario? Wer hat es geprüft?">
         <Textarea value={note} onChange={setNote} rows={3} maxLength={500} />
       </Field>
       <p className="muted small">Gespeichert wird die komplette Eingabe für diesen Sub-Account. Der Agent und die API finden das Szenario unter diesem Namen.</p>
@@ -400,7 +396,7 @@ function ScenariosModal({ items, loading, currentId, onClose, onChanged, onOpen,
     }
   };
   return (
-    <CalcModal title={cmp ? 'Szenarien im Vergleich' : 'Gespeicherte Szenarien'} onClose={onClose} wide footer={cmp ? <button className="btn secondary" onClick={() => setCmp(null)}>Zurück zur Liste</button> : undefined}>
+    <CalcModal title={cmp ? 'Szenarien im Vergleich' : 'Gespeicherte Szenarien'} onClose={onClose} wide footer={cmp ? <button className="btn secondary" onClick={() => setCmp(null)}>Back to the list</button> : undefined}>
       {cmp ? (
         <CompareTable cmp={cmp} />
       ) : loading && !items ? (
@@ -415,11 +411,11 @@ function ScenariosModal({ items, loading, currentId, onClose, onChanged, onOpen,
                 <tr>
                   <th aria-label="Zum Vergleich wählen" />
                   <th>Name</th>
-                  <th className="num">Kunden</th>
+                  <th className="num">Customers</th>
                   <th className="num">Nettogewinn/Monat</th>
                   <th className="num">Break-even</th>
-                  <th>Geändert</th>
-                  <th aria-label="Aktionen" />
+                  <th>Changed</th>
+                  <th aria-label="Actions" />
                 </tr>
               </thead>
               <tbody>
@@ -441,9 +437,8 @@ function ScenariosModal({ items, loading, currentId, onClose, onChanged, onOpen,
                     </td>
                     <td className="calc-scn-actions">
                       <button className="btn secondary small" onClick={() => onOpen(s.id)}>
-                        Öffnen
-                      </button>
-                      <button className="icon-btn" onClick={() => remove(s)} aria-label={`${s.name} löschen`} title="Löschen">
+                        Open</button>
+                      <button className="icon-btn" onClick={() => remove(s)} aria-label={`${s.name} löschen`} title="Delete">
                         ✕
                       </button>
                     </td>
@@ -472,7 +467,7 @@ function CompareTable({ cmp }: { cmp: Comparison }) {
         <table className="t calc-cmp">
           <thead>
             <tr>
-              <th>Kennzahl</th>
+              <th>Number</th>
               {cmp.scenarios.map((s) => (
                 <th key={s.id} className="num">
                   {s.name}

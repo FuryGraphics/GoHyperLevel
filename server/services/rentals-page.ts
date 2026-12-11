@@ -34,7 +34,7 @@ export function rentalBookingPage(app: App, cal: CalendarRow, r: RentalRow, embe
   <h1>${escapeHtml(cal.name)}</h1>
   <p class="muted">${r.price_cents ? `${escapeHtml(centsToMoney(r.price_cents, r.currency))} ${per}` : 'kostenlos'}${r.deposit_cents ? ` · Kaution ${escapeHtml(centsToMoney(r.deposit_cents, r.currency))}${r.quantity > 1 ? ' je Stück' : ''}` : ''}${r.min_units > 1 ? ` · mindestens ${r.min_units} ${r.unit === 'night' ? 'Nächte' : 'Tage'}` : ''}</p>
   ${cal.description ? `<p>${escapeHtml(cal.description).replace(/\n/g, '<br>')}</p>` : ''}
-  ${noscriptNotice('zu buchen')}
+  ${noscriptNotice('book')}
   <div class="row">
     <div><label for="rg-from">${r.unit === 'night' ? 'Anreise' : 'Erster Tag'}</label><input id="rg-from" type="date"></div>
     <div><label for="rg-to">${r.unit === 'night' ? 'Abreise' : 'Letzter Tag'}</label><input id="rg-to" type="date"></div>
@@ -127,7 +127,7 @@ export function rentalManagePage(app: App, a: any, cal: CalendarRow, r: RentalRo
   <p>${what}</p>
   ${b?.total_cents ? `<p class="muted">${b.paid_at ? 'Bezahlt' : 'Betrag'}: ${escapeHtml(centsToMoney(b.total_cents, b.currency))}${b.deposit_cents ? ` (davon Kaution ${escapeHtml(centsToMoney(b.deposit_cents, b.currency))})` : ''}</p>` : ''}
   <p>Status: <strong>${cancelled ? 'abgesagt' : 'bestätigt'}</strong></p>
-  ${cancelled ? `<a class="btn" href="/book/rent/${escapeHtml(cal.slug)}">Neu buchen</a>` : `${noscriptNotice('die Buchung abzusagen')}<div class="row"><a class="btn secondary" href="/book/ics/${escapeHtml(a.manage_token)}">In den Kalender</a>${started ? '' : '<button id="cancel" class="btn" type="button">Buchung absagen</button>'}</div>${b?.paid_at && !started ? '<p class="muted" style="font-size:13px">Bei einer Absage meldet sich das Team wegen der Erstattung.</p>' : ''}`}
+  ${cancelled ? `<a class="btn" href="/book/rent/${escapeHtml(cal.slug)}">Book again</a>` : `${noscriptNotice('cancel the booking')}<div class="row"><a class="btn secondary" href="/book/ics/${escapeHtml(a.manage_token)}">Add to calendar</a>${started ? '' : '<button id="cancel" class="btn" type="button">Cancel booking</button>'}</div>${b?.paid_at && !started ? '<p class="muted" style="font-size:13px">If you cancel, the team will contact you about a refund.</p>' : ''}`}
   <p id="msg" class="muted" role="status"></p></div></div>
   <script>var b=document.getElementById('cancel');if(b)b.onclick=function(){if(!confirm('Buchung wirklich absagen?'))return;fetch('/api/public/appointments/${escapeHtml(a.manage_token)}/cancel',{method:'POST'}).then(function(r){if(r.ok)location.reload();else r.json().then(function(j){document.getElementById('msg').textContent=j.error||'Absagen ging nicht.'})})};</script>`;
   return publicPage({ title: 'Buchung verwalten', body, color: cal.color });

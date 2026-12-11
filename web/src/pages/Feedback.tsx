@@ -72,7 +72,7 @@ const fileToDataUrl = (f: Blob) =>
   new Promise<string>((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result));
-    r.onerror = () => reject(new Error('Datei konnte nicht gelesen werden'));
+    r.onerror = () => reject(new Error("The file could not be read"));
     r.readAsDataURL(f);
   });
 const sizeOf = (dataUrl: string) => Math.floor(((dataUrl.length - dataUrl.indexOf(',') - 1) * 3) / 4);
@@ -165,7 +165,7 @@ export function ScreenshotPicker({ value, onChange, compact }: { value: string; 
     <div className={`fb-drop${compact ? ' compact' : ''}`} data-tour="fb-screenshot">
       {!compact && (
         <span className="muted small">
-          <Icon name="image" size={14} /> Screenshot einfügen (<kbd>Strg</kbd>+<kbd>V</kbd>), Datei wählen{canCaptureScreen() ? ' oder Bildschirm aufnehmen' : ''} – optional
+          <Icon name="image" size={14} /> Screenshot einfügen (<kbd>Ctrl</kbd>+<kbd>V</kbd>), Datei wählen{canCaptureScreen() ? ' oder Bildschirm aufnehmen' : ''} – optional
         </span>
       )}
       <span className="actions">
@@ -239,13 +239,12 @@ function DiagnosticsView({ d, removed, setRemoved, accountName, role }: { d: Dia
         <span className="actions">
           {keys.length > 0 && (
             <button type="button" className="btn small ghost" onClick={() => setOpen(!open)} aria-expanded={open}>
-              {open ? 'Ausblenden' : 'Ansehen'}
+              {open ? "Hide" : "View"}
             </button>
           )}
           {removed.size > 0 ? (
             <button type="button" className="btn small ghost" onClick={() => setRemoved(new Set())}>
-              Wiederherstellen
-            </button>
+              Restore</button>
           ) : (
             <button type="button" className="btn small ghost" onClick={() => setRemoved(new Set(Object.keys(DIAG_LABEL) as DiagKey[]))}>
               Alle entfernen
@@ -318,7 +317,7 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
       <Modal title="Danke!" onClose={onClose}>
         <div className="fb-done" data-tour="fb-done">
           <Icon name="ok" size={36} />
-          <h2>{done.kind === 'wish' ? 'Dein Wunsch steht in der Wunschliste' : `Deine ${done.kind === 'question' ? 'Frage' : 'Meldung'} ist angekommen`}</h2>
+          <h2>{done.kind === 'wish' ? 'Dein Wunsch steht in der Wunschliste' : `Deine ${done.kind === 'question' ? "Question" : "Notice"} ist angekommen`}</h2>
           <p>
             {done.kind === 'wish' ? 'Andere können jetzt dafür stimmen.' : 'Ticketnummer'} <strong>#{done.number}</strong>
             {done.kind !== 'wish' && <> – du bekommst Bescheid, sobald das Team antwortet oder sich der Status ändert.</>}
@@ -335,8 +334,7 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
             </button>
             {done.kind === 'wish' && <BuildHint wishId={done.id} onBefore={onClose} />}
             <button className="btn secondary" onClick={onClose}>
-              Schließen
-            </button>
+              Close</button>
           </div>
         </div>
       </Modal>
@@ -344,20 +342,19 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
 
   return (
     <Modal
-      title={category === 'wish' ? 'Wunsch einreichen' : category === 'question' ? 'Frage stellen' : 'Fehler melden'}
+      title={category === 'wish' ? "Submit a wish" : category === 'question' ? "Ask a question" : "Report a bug"}
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" data-tour="fb-send" disabled={busy} onClick={send}>
-            <Icon name="send" size={14} /> {busy ? 'Wird gesendet…' : 'Senden'}
+            <Icon name="send" size={14} /> {busy ? 'Wird gesendet…' : "Send"}
           </button>
         </>
       }
     >
-      <div className="fb-seg" role="radiogroup" aria-label="Art" data-tour="fb-category">
+      <div className="fb-seg" role="radiogroup" aria-label="Type" data-tour="fb-category">
         {(
           me?.categories ?? [
             ['bug', 'Fehler'],
@@ -372,13 +369,13 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
       </div>
       {category === 'wish' ? (
         <>
-          <Field label="Titel" tour="fb-title">
+          <Field label="Title" tour="fb-title">
             <Input value={f.title} onChange={set('title')} placeholder="z. B. Termine direkt aus der Rechnung buchen" maxLength={200} autoFocus />
           </Field>
-          <Field label="Beschreibung" hint="Was möchtest du erreichen? Wie oft brauchst du das?">
+          <Field label="Description" hint="Was möchtest du erreichen? Wie oft brauchst du das?">
             <Textarea value={f.what} onChange={set('what')} rows={4} />
           </Field>
-          <Field label="Bereich">
+          <Field label="Scope">
             <Select value={f.area} onChange={set('area')} options={me?.areas ?? ['Sonstiges']} />
           </Field>
           <p className="muted small fb-hint">
@@ -387,7 +384,7 @@ export function ReportModal({ initial = 'bug', onClose }: { initial?: 'bug' | 'w
         </>
       ) : (
         <>
-          <Field label={category === 'question' ? 'Deine Frage' : 'Was ist passiert?'} tour="fb-what">
+          <Field label={category === 'question' ? "Your question" : 'Was ist passiert?'} tour="fb-what">
             <Textarea
               value={f.what}
               onChange={set('what')}
@@ -551,11 +548,11 @@ function Prefs() {
   const me = useFeedbackMe();
   if (!me) return null;
   const save = async (p: Record<string, unknown>) => {
-    if (await act(() => api.put('/api/feedback/prefs', p), 'Gespeichert')) void refreshFeedback();
+    if (await act(() => api.put('/api/feedback/prefs', p), "Saved")) void refreshFeedback();
   };
   return (
     <div className="card" data-tour="fb-prefs">
-      <h2>Einstellungen</h2>
+      <h2>Settings</h2>
       <Check
         checked={me.prefs.auto_capture}
         onChange={(v) => save({ auto_capture: v })}
@@ -579,13 +576,11 @@ export function MyReports() {
   const list = (data ?? []).filter((r) => (filter === 'all' ? true : filter === 'open' ? !r.status.done : r.status.done));
   return (
     <>
-      <PageHead title="Meine Meldungen" sub="Deine Fehlermeldungen, Fragen und Wünsche – mit Status und Antworten des Teams.">
+      <PageHead title="My reports" sub="Deine Fehlermeldungen, Fragen und Wünsche – mit Status und Antworten des Teams.">
         <button className="btn secondary" onClick={() => navigate('wishes')}>
-          <Icon name="vote" size={14} /> Wunschliste
-        </button>
+          <Icon name="vote" size={14} /> Wish list</button>
         <button className="btn" data-tour="fb-new" onClick={() => openReport('bug')}>
-          <Icon name="bug" size={14} /> Fehler melden
-        </button>
+          <Icon name="bug" size={14} /> Report a bug</button>
       </PageHead>
       <div className="chips" style={{ marginBottom: 12 }} data-tour="fb-filter">
         {(
@@ -615,12 +610,12 @@ export function MyReports() {
                   {r.title}
                 </strong>
                 <small className="muted">
-                  {KIND[r.kind]?.[0]} · aktualisiert {ago(r.updated_at)}
+                  {KIND[r.kind]?.[0]} · updated{ago(r.updated_at)}
                   {r.version ? ` · Version ${r.version}` : ''}
                   {r.duplicate_of ? ` · zusammengeführt mit #${r.duplicate_of.number}` : ''}
                 </small>
               </span>
-              {r.unread && <span className="fb-dot" aria-label="Neu" />}
+              {r.unread && <span className="fb-dot" aria-label="New" />}
               <StatusPill s={r.status} />
             </a>
           ))}
@@ -630,8 +625,7 @@ export function MyReports() {
           tour="fb-list"
           action={
             <button className="btn" onClick={() => openReport('bug')}>
-              Fehler melden
-            </button>
+              Report a bug</button>
           }
         >
           {filter === 'all' ? 'Noch keine Meldungen. Fällt dir etwas auf, das nicht klappt? Melde es mit einem Klick – mit Screenshot.' : 'Hier ist gerade nichts.'}
@@ -692,13 +686,12 @@ function ReplyBox({ id, onDone, placeholder = 'Weitere Infos für das Team…' }
           disabled={busy || (!text.trim() && !shot)}
           onClick={async () => {
             setBusy(true);
-            const r = await act(() => api.post(`/api/feedback/reports/${id}/messages`, { body: text, screenshot: shot || undefined }), 'Gesendet');
+            const r = await act(() => api.post(`/api/feedback/reports/${id}/messages`, { body: text, screenshot: shot || undefined }), "Sent");
             setBusy(false);
             if (r) (setText(''), setShot(''), onDone(r));
           }}
         >
-          <Icon name="send" size={14} /> Senden
-        </button>
+          <Icon name="send" size={14} /> Send</button>
       </div>
     </div>
   );
@@ -741,8 +734,7 @@ export function ReportDetail({ id }: { id: string }) {
       >
         {data.can_reopen && (
           <button className="btn secondary" data-tour="fb-reopen" onClick={() => setReopen(true)}>
-            <Icon name="refresh" size={14} /> Wieder öffnen
-          </button>
+            <Icon name="refresh" size={14} /> Reopen</button>
         )}
       </PageHead>
       {r.duplicate_of && (
@@ -756,7 +748,7 @@ export function ReportDetail({ id }: { id: string }) {
       )}
       {r.version && (
         <div className="card notice-card ok">
-          <Icon name="ok" size={15} /> {r.kind === 'wish' ? 'Umgesetzt' : 'Behoben'} in Version <strong>{r.version}</strong>
+          <Icon name="ok" size={15} /> {r.kind === 'wish' ? 'Umgesetzt' : "Resolved"} in Version <strong>{r.version}</strong>
           {r.note ? ` – ${r.note}` : ''}
         </div>
       )}
@@ -764,7 +756,7 @@ export function ReportDetail({ id }: { id: string }) {
       <div className="fb-detail">
         <div>
           <div className="card">
-            <h2>{r.kind === 'question' ? 'Deine Frage' : r.kind === 'auto' ? 'Fehler' : 'Deine Meldung'}</h2>
+            <h2>{r.kind === 'question' ? "Your question" : r.kind === 'auto' ? "error" : 'Deine Meldung'}</h2>
             {data.body ? <p className="fb-text">{data.body}</p> : <p className="muted">Automatisch erfasst – Details sieht das Team.</p>}
             {data.expected && (
               <>
@@ -774,14 +766,14 @@ export function ReportDetail({ id }: { id: string }) {
             )}
             {data.steps && (
               <>
-                <h3>Schritte</h3>
+                <h3>Steps</h3>
                 <p className="fb-text">{data.steps}</p>
               </>
             )}
             <Shots files={data.files} />
           </div>
           <div className="card" data-tour="fb-thread">
-            <h2>Verlauf</h2>
+            <h2>History</h2>
             <Thread items={data.thread} />
           </div>
           {data.can_reply && <ReplyBox id={id} onDone={setData} />}
@@ -798,12 +790,11 @@ export function ReportDetail({ id }: { id: string }) {
             <button
               className="btn"
               onClick={async () => {
-                const d = await act(() => api.post(`/api/feedback/reports/${id}/reopen`, { reason }), 'Wieder geöffnet');
+                const d = await act(() => api.post(`/api/feedback/reports/${id}/reopen`, { reason }), "Reopened");
                 if (d) (setData(d), setReopen(false));
               }}
             >
-              Wieder öffnen
-            </button>
+              Reopen</button>
           }
         >
           <Field label="Was klappt noch nicht?">

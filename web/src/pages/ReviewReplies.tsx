@@ -39,7 +39,7 @@ export function SuggestBar({ review, cfg, hasText, onText, label = 'KI-Antwort v
   return (
     <span className="suggest-bar" data-tour="review-suggest">
       <button className="btn small secondary" disabled={busy || !!off} onClick={run} title={off ?? 'Die KI schreibt einen Entwurf im Ton deines Unternehmens – du prüfst und veröffentlichst selbst.'}>
-        {busy ? 'Schreibt …' : label}
+        {busy ? "Writing …" : label}
       </button>
       <select value={tone || cfg.tone} onChange={(e) => setTone(e.target.value)} aria-label="Tonfall des Vorschlags" title="Tonfall dieses Vorschlags">
         {cfg.tones.map((t) => (
@@ -50,7 +50,7 @@ export function SuggestBar({ review, cfg, hasText, onText, label = 'KI-Antwort v
       </select>
       {off && (
         <span className="muted small">
-          {off} <Link to="settings/ai">Einstellungen</Link>
+          {off} <Link to="settings/ai">Settings</Link>
         </span>
       )}
     </span>
@@ -66,7 +66,7 @@ export function DraftOnly({ review, cfg, onSaved }: { review: any; cfg: ReplyCfg
   const dirty = text.trim() !== (review.reply_draft ?? '').trim();
   const save = async () => {
     setBusy(true);
-    const r = await act(() => api.put(`/api/google-reviews/${review.id}/reply-draft`, { text }), 'Entwurf gespeichert');
+    const r = await act(() => api.put(`/api/google-reviews/${review.id}/reply-draft`, { text }), "Draft saved");
     setBusy(false);
     if (r) onSaved(r);
   };
@@ -87,7 +87,7 @@ export function DraftOnly({ review, cfg, onSaved }: { review: any; cfg: ReplyCfg
   return (
     <div className="g-reply g-draft">
       <div className="muted small">
-        {isAiDraft(review, text) ? <Badge tone="purple">KI-Entwurf – bitte prüfen</Badge> : <Badge>Entwurf</Badge>} Wird nicht veröffentlicht: Text kopieren und bei Google einfügen.
+        {isAiDraft(review, text) ? <Badge tone="purple">KI-Entwurf – bitte prüfen</Badge> : <Badge>draft</Badge>} Wird nicht veröffentlicht: Text kopieren und bei Google einfügen.
       </div>
       <Textarea value={text} onChange={setText} rows={4} aria-label="Entwurf der Antwort" />
       <div className="actions" style={{ marginTop: 6 }}>
@@ -96,12 +96,10 @@ export function DraftOnly({ review, cfg, onSaved }: { review: any; cfg: ReplyCfg
           Auf Google antworten
         </a>
         <button className="btn small" disabled={busy || !dirty || !text.trim()} onClick={save}>
-          Entwurf speichern
-        </button>
+          Save draft</button>
         <SuggestBar review={review} cfg={cfg} hasText={!!text.trim()} label="Neuer Vorschlag" onText={(t, r) => (setText(t), onSaved(r))} />
         <button className="btn small ghost" onClick={remove}>
-          Verwerfen
-        </button>
+          Discard</button>
       </div>
     </div>
   );
@@ -116,7 +114,7 @@ export function ReplySettingsPanel({ cfg, onSaved }: { cfg: ReplyCfg | null | un
   const set = (patch: Partial<ReplyCfg>) => setS({ ...(s ?? {}), ...patch });
   const save = async () => {
     setBusy(true);
-    const r = await act(() => api.put('/api/google-reviews/reply-settings', { tone: v.tone, formality: v.formality, instructions: v.instructions, signature: v.signature, auto_draft: v.auto_draft }), 'Gespeichert');
+    const r = await act(() => api.put('/api/google-reviews/reply-settings', { tone: v.tone, formality: v.formality, instructions: v.instructions, signature: v.signature, auto_draft: v.auto_draft }), "Saved");
     setBusy(false);
     if (r) {
       setS(null);
@@ -127,13 +125,13 @@ export function ReplySettingsPanel({ cfg, onSaved }: { cfg: ReplyCfg | null | un
     <details className="reply-settings" data-tour="review-reply-settings">
       <summary>KI-Antworten: Tonfall und Stil</summary>
       <p className="muted small" style={{ marginTop: 6 }}>
-        Die KI schreibt Antwort-Entwürfe im Stil deines Unternehmens (Persona und Fakten aus <Link to="settings/ai">Einstellungen → KI-Assistent</Link>). Sie veröffentlicht nie von selbst: du prüfst, änderst und sendest jede Antwort.
+        Die KI schreibt Antwort-Entwürfe im Stil deines Unternehmens (Persona und Fakten aus <Link to="settings/ai">Settings → AI assistant</Link>). Sie veröffentlicht nie von selbst: du prüfst, änderst und sendest jede Antwort.
       </p>
       <div className="grid2">
         <Field label="Tonfall">
           <Select value={v.tone} onChange={(x) => set({ tone: x })} options={cfg.tones.map((t) => [t.id, `${t.label} – ${t.hint}`] as [string, string])} />
         </Field>
-        <Field label="Anrede">
+        <Field label="Form of address">
           <Select value={v.formality} onChange={(x) => set({ formality: x as 'sie' | 'du' })} options={[['sie', 'Sie (förmlich)'], ['du', 'du (persönlich)']]} />
         </Field>
       </div>
@@ -146,8 +144,7 @@ export function ReplySettingsPanel({ cfg, onSaved }: { cfg: ReplyCfg | null | un
       <Check checked={!!v.auto_draft} onChange={(x) => set({ auto_draft: x })} label="Für neue Google-Bewertungen automatisch einen Entwurf schreiben (wird nie veröffentlicht)" />
       <div className="actions" style={{ marginTop: 8 }}>
         <button className="btn small" disabled={busy || !s} onClick={save}>
-          Speichern
-        </button>
+          Save</button>
       </div>
     </details>
   );

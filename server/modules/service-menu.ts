@@ -283,7 +283,7 @@ export const serviceMenuModule: Module = {
       const body = `<div class="wrap" style="max-width:760px"><div class="card">
   <h1>${escapeHtml(m.name)}</h1>
   ${m.intro ? `<p class="muted">${escapeHtml(m.intro)}</p>` : ''}
-  ${noscriptNotice('einen Termin zu buchen')}
+  ${noscriptNotice('book an appointment')}
   <div id="steps" aria-live="polite"></div>
   <p class="error" id="err" role="alert"></p>
 </div></div>

@@ -105,7 +105,7 @@ export function CloudSettingsForm() {
   const flag = (k: keyof Form) => (v: boolean) => set({ [k]: v } as Partial<Form>);
   const save = async () => {
     setBusy(true);
-    const r = await act(() => api.put<any>('/api/cloud/console/settings', body(f)), 'Gespeichert');
+    const r = await act(() => api.put<any>('/api/cloud/console/settings', body(f)), "Saved");
     setBusy(false);
     if (r) {
       setDirty(false);
@@ -121,7 +121,7 @@ export function CloudSettingsForm() {
     return `${euro(m)} € im Monat · ${y.toLocaleString('de-DE')} € im Jahr (${euro(Math.round((y * 100) / 12))} € je Monat)`;
   };
   const copy = (t: string) => {
-    void navigator.clipboard?.writeText(t).then(() => toast('Kopiert'), () => undefined);
+    void navigator.clipboard?.writeText(t).then(() => toast("Copied"), () => undefined);
   };
 
   return (
@@ -254,8 +254,7 @@ export function CloudSettingsForm() {
           <div className="row" style={{ flexWrap: 'nowrap' }}>
             <code className="cloud-url grow">{der.webhook_url}</code>
             <button className="btn secondary small" onClick={() => copy(der.webhook_url)}>
-              <Icon name="copy" /> Kopieren
-            </button>
+              <Icon name="copy" /> Copy</button>
           </div>
         </Field>
         <p className="muted small">
@@ -287,8 +286,7 @@ export function CloudSettingsForm() {
           <div className="row" style={{ flexWrap: 'nowrap' }}>
             <code className="cloud-url grow">{der.google_redirect_uri}</code>
             <button className="btn secondary small" onClick={() => copy(der.google_redirect_uri)}>
-              <Icon name="copy" /> Kopieren
-            </button>
+              <Icon name="copy" /> Copy</button>
           </div>
         </Field>
       </div>
@@ -305,7 +303,7 @@ export function CloudSettingsForm() {
           <Field label="Startinhalte neuer Konten" hint="Ein Snapshot mit deinen Vorlagen. Leer = Standard-Pipeline und -Vorlagen.">
             <Select value={f.default_snapshot_id} onChange={text('default_snapshot_id')} options={[['', 'Standard'], ...(der.snapshots as { id: string; name: string }[]).map((l) => [l.id, l.name] as [string, string])]} />
           </Field>
-          <Field label="Support-E-Mail">
+          <Field label="Support email">
             <Input value={f.support_email} onChange={text('support_email')} type="email" />
           </Field>
           <Field label="Status-Seite">
@@ -318,7 +316,7 @@ export function CloudSettingsForm() {
       </div>
 
       <div className="card" data-tour="cloud-operator">
-        <h3 style={{ marginTop: 0 }}>Anbieter</h3>
+        <h3 style={{ marginTop: 0 }}>Provider</h3>
         <p className="muted small">Diese Angaben füllen die Platzhalter in AGB, AVV, Datenschutzerklärung und Impressum (Reiter Rechtliches).</p>
         <div className="grid2">
           {OPERATOR.map(([k, label]) => (
@@ -332,8 +330,7 @@ export function CloudSettingsForm() {
       <div className="cloud-savebar">
         <span className="muted small">{dirty ? 'Ungespeicherte Änderungen' : 'Alles gespeichert'}</span>
         <button className="btn" disabled={!dirty || busy} onClick={save}>
-          Speichern
-        </button>
+          Save</button>
       </div>
     </div>
   );

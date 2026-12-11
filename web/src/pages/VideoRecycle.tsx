@@ -128,7 +128,7 @@ export function Recycling({ job }: { job: any }) {
           <Icon name="sparkles" /> Aus diesem Video machen …
         </h2>
         <p className="muted small">
-          Der KI-Assistent schreibt aus dem Transkript und den besten Clips. Nichts wird veröffentlicht, bevor du bei einem Inhalt auf <strong>Übernehmen</strong> klickst. Jeder Inhalt zählt als ein KI-Aufruf.
+          Der KI-Assistent schreibt aus dem Transkript und den besten Clips. Nichts wird veröffentlicht, bevor du bei einem Inhalt auf <strong>Apply</strong> klickst. Jeder Inhalt zählt als ein KI-Aufruf.
         </p>
         {d.ai && <AiHint text={d.ai} />}
         <div className="vr-kinds">
@@ -175,7 +175,7 @@ function RecycleItem({ item, data, focus, onEdit, onChange, onRegenerate }: { it
     onRegenerate();
   };
   const del = async () => {
-    if (confirmAsk(`„${item.label}“ aus dem Recycling entfernen? Bereits Übernommenes bleibt bestehen.`) && (await act(() => api.del(`/api/video-studio/recycle/${item.id}`), 'Entfernt'))) onChange();
+    if (confirmAsk(`„${item.label}“ aus dem Recycling entfernen? Bereits Übernommenes bleibt bestehen.`) && (await act(() => api.del(`/api/video-studio/recycle/${item.id}`), "Removed"))) onChange();
   };
   return (
     <div className={`card vr-item${focus ? ' focus' : ''}`} id={`item-${item.id}`}>
@@ -204,13 +204,12 @@ function RecycleItem({ item, data, focus, onEdit, onChange, onRegenerate }: { it
       {(item.status === 'ready' || item.status === 'applied') && <Apply item={item} data={data} onDone={onChange} />}
       <div className="vr-item-actions">
         <button className="btn small secondary" onClick={onEdit} disabled={busy}>
-          <Icon name="edit" /> Bearbeiten
-        </button>
+          <Icon name="edit" /> Edit</button>
         {item.text && <Copy text={item.text} />}
         <button className="btn small ghost" onClick={regen} disabled={busy || !!data.ai}>
           <Icon name="refresh" /> Neu erzeugen
         </button>
-        <button className="btn small ghost" onClick={del} disabled={busy} title="Entfernen" aria-label="Entfernen">
+        <button className="btn small ghost" onClick={del} disabled={busy} title="Remove" aria-label="Remove">
           <Icon name="trash" />
         </button>
       </div>
@@ -263,7 +262,7 @@ function Apply({ item, data, onDone }: { item: Item; data: RecycleData; onDone: 
     const r = await act(() => api.post<Item>(`/api/video-studio/recycle/${item.id}/apply`, body));
     setBusy(false);
     if (r) {
-      toast(r.applied_label ?? 'Übernommen');
+      toast(r.applied_label ?? "Adopted");
       setMore(false);
       onDone();
     }
@@ -346,7 +345,7 @@ function Apply({ item, data, onDone }: { item: Item; data: RecycleData; onDone: 
       {again && (
         <p className="vr-done">
           <Icon name="ok" /> {item.applied_label} · {ago(item.applied_at)}
-          {item.applied_url && <Link to={item.applied_url}>Öffnen</Link>}
+          {item.applied_url && <Link to={item.applied_url}>Open</Link>}
           {!more && (
             <button type="button" className="btn small ghost vr-again" onClick={() => setMore(true)}>
               Nochmal übernehmen
@@ -443,7 +442,7 @@ function EditItem({ item, onClose, onSaved }: { item: Item; onClose: () => void;
             <Field key={i} label={`Post ${i + 1}`} hint={<span className={t.length > 280 ? 'vs-error-text' : undefined}>{t.length}/280</span>}>
               <div className="vr-tweet">
                 <Textarea value={t} onChange={(v) => set({ tweets: c.tweets.map((x: string, j: number) => (j === i ? v : x)) })} rows={3} />
-                <button type="button" className="btn small ghost" aria-label="Post entfernen" onClick={() => set({ tweets: c.tweets.filter((_: string, j: number) => j !== i) })}>
+                <button type="button" className="btn small ghost" aria-label="Remove post" onClick={() => set({ tweets: c.tweets.filter((_: string, j: number) => j !== i) })}>
                   <Icon name="trash" />
                 </button>
               </div>
@@ -503,7 +502,7 @@ function EditItem({ item, onClose, onSaved }: { item: Item; onClose: () => void;
   }
   const save = async () => {
     const content = Object.fromEntries(Object.entries(c).filter(([k]) => !k.startsWith('_')));
-    if (await act(() => api.patch(`/api/video-studio/recycle/${item.id}`, { content }), 'Gespeichert')) onSaved();
+    if (await act(() => api.patch(`/api/video-studio/recycle/${item.id}`, { content }), "Saved")) onSaved();
   };
   return (
     <Modal
@@ -512,8 +511,7 @@ function EditItem({ item, onClose, onSaved }: { item: Item; onClose: () => void;
       onClose={onClose}
       footer={
         <button className="btn" onClick={save}>
-          Speichern
-        </button>
+          Save</button>
       }
     >
       <div className="vr-edit">{form}</div>
@@ -597,7 +595,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
   const websites = (funnels.data ?? []).filter((f: any) => f.kind === 'website');
   const save = async (patch: any = {}) => {
     setBusy(true);
-    const r = await act(() => api.put<any>('/api/video-studio/autopilot', { ...s, ...patch }), 'Gespeichert');
+    const r = await act(() => api.put<any>('/api/video-studio/autopilot', { ...s, ...patch }), "Saved");
     setBusy(false);
     if (r) {
       setS(r.settings);
@@ -624,7 +622,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
           <h2>
             <Icon name="rss" /> Autopilot
           </h2>
-          <Check checked={s.enabled} onChange={(v) => set({ enabled: v })} label={<strong>{s.enabled ? 'Aktiv' : 'Aus'}</strong>} />
+          <Check checked={s.enabled} onChange={(v) => set({ enabled: v })} label={<strong>{s.enabled ? "Active" : "Off"}</strong>} />
         </div>
         <p className="muted small">Neue Videos eines YouTube-Kanals oder Podcasts werden automatisch zu Shorts. Die besten Clips und die Recycling-Inhalte landen im Social Planner – verteilt auf die nächsten Tage.</p>
         {ap.data.ai && <AiHint text={ap.data.ai} />}
@@ -649,7 +647,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
           YouTube: die Kanal-ID steht unter „Teilen → Kanal-ID kopieren“ (@Namen gehen nicht). Podcasts brauchen Video-Folgen oder einen YouTube-Link – reine Audio-Folgen werden übersprungen. Beim ersten Abruf merkt sich der Autopilot die vorhandenen Videos; verarbeitet werden nur neue.
         </p>
 
-        <h3>Freigabe</h3>
+        <h3>Approval</h3>
         <div className="vr-modes">
           <label className={`vr-mode${s.mode !== 'auto' ? ' on' : ''}`}>
             <input type="radio" name="ap-mode" checked={s.mode !== 'auto'} onChange={() => setMode('approve')} />
@@ -680,7 +678,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
           <Field label="Clips je Job (OpenShorts)">
             <Select value={String(s.options?.clips ?? '')} onChange={(v) => set({ options: { ...s.options, clips: v ? Number(v) : undefined } })} options={[['', 'KI entscheidet'], ...Array.from({ length: 10 }, (_, i) => [String(i + 1), String(i + 1)] as [string, string])]} />
           </Field>
-          <Field label="Untertitel">
+          <Field label="Captions">
             <Select value={s.options?.subtitles ?? 'default'} onChange={(v) => set({ options: { ...s.options, subtitles: v } })} options={subtitles} />
           </Field>
           <Field label="Layout">
@@ -690,7 +688,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
             <Input value={s._times ?? (s.times ?? []).join(', ')} onChange={(v) => set({ _times: v, times: v.split(/[\s,;]+/).filter(Boolean) })} />
           </Field>
         </div>
-        <Field label="Wochentage">
+        <Field label="Weekdays">
           <div className="vr-days">
             {DAYS.map(([k, l]) => {
               const on = (s.days ?? []).includes(k);
@@ -702,7 +700,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
             })}
           </div>
         </Field>
-        <Field label="Kanäle" hint="Clips gehen an Kanäle mit Video (YouTube Shorts, TikTok, Instagram …), Texte an die passende Plattform">
+        <Field label="Channels" hint="Clips gehen an Kanäle mit Video (YouTube Shorts, TikTok, Instagram …), Texte an die passende Plattform">
           {channels.length ? (
             <div className="social-pick">
               {channels.map((c) => {
@@ -737,22 +735,21 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
           <Select value={s.funnel_id ?? ''} onChange={(v) => set({ funnel_id: v || null })} placeholder="– Blog nicht übernehmen –" options={websites.map((f: any) => [f.id, f.name] as [string, string])} />
         </Field>
 
-        <h3>Benachrichtigen</h3>
+        <h3>Notify</h3>
         <div className="vs-inline">
           <Check checked={s.notify_push} onChange={(v) => set({ notify_push: v })} label="Push ans Team" />
           <Check checked={s.notify_email} onChange={(v) => set({ notify_email: v })} label="E-Mail an die Firmenadresse" />
         </div>
         <div className="vs-inline vr-ap-actions">
           <button className="btn" disabled={busy} onClick={() => save()}>
-            Speichern
-          </button>
+            Save</button>
           <button className="btn secondary" disabled={busy || !ap.data.settings.enabled} onClick={check}>
             <Icon name="refresh" /> Jetzt prüfen
           </button>
         </div>
       </div>
       <div className="card vr-ap-state">
-        <h2>Stand</h2>
+        <h2>Status</h2>
         <p className="muted small">{state.last_run ? `Zuletzt geprüft ${ago(state.last_run)} · alle 10 Minuten` : 'Noch nicht geprüft.'}</p>
         {(ap.data.settings.feeds ?? []).map((f: any) => {
           const fs = state.feeds?.[f.id] ?? {};
@@ -762,7 +759,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
               <span>
                 <strong>{f.label}</strong>
                 <span className="muted small">
-                  {fs.last_checked ? `geprüft ${ago(fs.last_checked)}` : 'noch nicht geprüft'}
+                  {fs.last_checked ? `geprüft ${ago(fs.last_checked)}` : "not checked yet"}
                   {fs.last_item ? ` · zuletzt „${fs.last_item}“` : ''}
                 </span>
                 {fs.last_error && <span className="small vs-error-text">{fs.last_error}</span>}
@@ -770,7 +767,7 @@ export function Autopilot({ publicBase, layouts, subtitles }: { publicBase: bool
             </div>
           );
         })}
-        <h3>Protokoll</h3>
+        <h3>Log</h3>
         {state.log?.length ? (
           <ul className="vr-log">
             {state.log.map((l: any, i: number) => (
@@ -799,7 +796,7 @@ export function RecycleStep({ step, set }: { step: any; set: (patch: any) => voi
       <Field label="… oder Video-Link (Platzhalter erlaubt)" hint="Ohne fertigen Job: erst Shorts, dann Recycling">
         <Input value={step.url} onChange={(v) => set({ url: v })} placeholder="{{contact.custom.video_url}}" />
       </Field>
-      <Field label="Inhalte" hint="Nichts gewählt = alles, was im Sub-Account passt">
+      <Field label="Content" hint="Nichts gewählt = alles, was im Sub-Account passt">
         <div className="vr-kinds">
           {RECYCLE_KINDS.map(([k, l, icon]) => (
             <label key={k} className={`vr-kind${kinds.includes(k) ? ' on' : ''}`}>

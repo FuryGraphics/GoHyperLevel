@@ -61,7 +61,7 @@ export function AiBar({ api: ed, open, setOpen }: { api: EditorApi; open: boolea
               disabled={!!busy}
               data-tour="canvas-ai-input"
             />
-            <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Art" disabled={!!busy}>
+            <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Type" disabled={!!busy}>
               {KINDS.map(([k, l]) => (
                 <option key={k} value={k}>
                   {l}
@@ -71,7 +71,7 @@ export function AiBar({ api: ed, open, setOpen }: { api: EditorApi; open: boolea
             <button className="btn small" onClick={() => void run('draw')} disabled={!!busy || !prompt.trim()}>
               {busy || 'Zeichnen'}
             </button>
-            <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Schließen">
+            <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">
               ✕
             </button>
           </div>

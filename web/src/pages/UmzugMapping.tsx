@@ -32,11 +32,9 @@ function NewFieldModal({ field, initial, onSave, onClose }: { field: SourceField
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" disabled={!ok} onClick={() => onSave({ label: label.trim().replace(/:/g, ' ').slice(0, 100), type })} data-tour="um-newfield-save">
-            Übernehmen
-          </button>
+            Apply</button>
         </>
       }
     >
@@ -94,7 +92,7 @@ export function UmzugMapping({ fields, mapping, custom, onChange, disabled }: { 
                         else set(f.ref, e.target.value);
                       }}
                     >
-                      <option value="">Überspringen</option>
+                      <option value="">Skip</option>
                       <optgroup label="Standardfelder">
                         {STD_FIELDS.map(([k, l]) => (
                           <option key={k} value={k}>
@@ -120,8 +118,7 @@ export function UmzugMapping({ fields, mapping, custom, onChange, disabled }: { 
                     </select>
                     {isNew && !disabled && (
                       <button className="btn small ghost" onClick={() => setEditing(f)}>
-                        Bearbeiten
-                      </button>
+                        Edit</button>
                     )}
                   </td>
                 </tr>

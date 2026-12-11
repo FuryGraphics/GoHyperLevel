@@ -52,7 +52,7 @@ export function HelpButton() {
         <div className="help-pop" role="dialog" aria-label="Hilfe">
           <div className="help-head">
             <strong>Hilfe zu dieser Seite</strong>
-            <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Schließen">
+            <button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close">
               ✕
             </button>
           </div>
@@ -61,7 +61,7 @@ export function HelpButton() {
               <Icon name="play" size={15} />
               <span className="grow">
                 Weitermachen: {active.title}
-                <small>Schritt {academy!.active!.step + 1}</small>
+                <small>Step{academy!.active!.step + 1}</small>
               </span>
             </button>
           )}
@@ -70,7 +70,7 @@ export function HelpButton() {
               <Icon name="academy" size={15} />
               <span className="grow">
                 Lernen: In 10 Minuten startklar
-                <small>Geführte Tour „{first.title}“ · ca. {first.minutes} Min.</small>
+                <small>Geführte Tour „{first.title}“ · ca. {first.minutes} min</small>
               </span>
               <Icon name="play" size={14} className="ico muted" />
             </button>
@@ -82,7 +82,7 @@ export function HelpButton() {
                 <span className="grow">
                   {t.title}
                   <small>
-                    {t.steps.length} Schritte · ca. {t.minutes} Min.{progress[t.id]?.done ? ' · ✓ erledigt' : resumeStep(t) ? ' · angefangen' : ''}
+                    {t.steps.length} Schritte · ca. {t.minutes} min{progress[t.id]?.done ? ' · ✓ erledigt' : resumeStep(t) ? ' · angefangen' : ''}
                   </small>
                 </span>
                 <Icon name="play" size={14} className="ico muted" />

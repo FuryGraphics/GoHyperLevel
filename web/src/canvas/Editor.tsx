@@ -1300,7 +1300,7 @@ export function Editor({ store, board: initial, onBack }: { store: BoardStore; b
     const ids = selected.filter((x) => (x.text ?? '').trim() && x.type !== 'card').map((x) => x.id);
     if (!ids.length) return;
     await store.flush();
-    const r = await act(() => api.post(`/api/canvas/${board.id}/convert`, { element_ids: ids, to, clientId: store.clientId }), `${ids.length === 1 ? 'Aufgabe' : `${ids.length} Aufgaben`} angelegt – als Live-Karte auf dem Board`);
+    const r = await act(() => api.post(`/api/canvas/${board.id}/convert`, { element_ids: ids, to, clientId: store.clientId }), `${ids.length === 1 ? "Task" : `${ids.length} Aufgaben`} angelegt – als Live-Karte auf dem Board`);
     if (r) await catchUpCreated();
   };
 
@@ -1316,23 +1316,23 @@ export function Editor({ store, board: initial, onBack }: { store: BoardStore; b
         </button>
         <input className="cv-title" value={board.name} readOnly={readOnly} onChange={(e) => setBoard({ ...board, name: e.target.value })} onBlur={() => !readOnly && board.name.trim() && saveBoard({ name: board.name.trim() })} aria-label="Name des Boards" />
         {readOnly && <span className="badge gray">Nur ansehen</span>}
-        <span className={`cv-status ${store.status}`} title={store.status === 'offline' ? 'Keine Verbindung – Änderungen werden gesendet, sobald sie wieder da ist' : store.status === 'saving' ? 'Speichert …' : 'Gespeichert, live verbunden'}>
-          {store.status === 'offline' ? 'Offline' : store.status === 'saving' ? 'Speichert …' : 'Live'}
+        <span className={`cv-status ${store.status}`} title={store.status === 'offline' ? 'Keine Verbindung – Änderungen werden gesendet, sobald sie wieder da ist' : store.status === 'saving' ? "Saving …" : 'Gespeichert, live verbunden'}>
+          {store.status === 'offline' ? 'Offline' : store.status === 'saving' ? "Saving …" : 'Live'}
         </span>
         <CanvasPeople people={people} following={following} onFollow={setFollowing} />
         <div className="cv-head-actions">
-          <button className={`btn small secondary${panels.comments ? ' on' : ''}`} onClick={() => setPanels((p) => ({ ...p, comments: !p.comments }))} data-tour="canvas-comments" title="Kommentare">
+          <button className={`btn small secondary${panels.comments ? ' on' : ''}`} onClick={() => setPanels((p) => ({ ...p, comments: !p.comments }))} data-tour="canvas-comments" title="Comments">
             <Icon name="chat" /> <span className="cv-hide-sm">{store.comments.filter((c) => !c.resolved_at && !c.parent_id).length || ''}</span>
           </button>
-          <button className="btn small secondary" onClick={() => setDialog({ kind: 'history' })} title="Versionen" data-tour="canvas-history">
+          <button className="btn small secondary" onClick={() => setDialog({ kind: 'history' })} title="Versions" data-tour="canvas-history">
             <Icon name="schedule" />
           </button>
           <XrButton kind="canvas" id={board.id} name={board.name} />
           <button className="btn small secondary" onClick={() => setDialog({ kind: 'export' })} aria-label="Export" data-tour="canvas-export">
             <Icon name="download" /> <span className="cv-hide-sm">Export</span>
           </button>
-          <button className="btn small" onClick={() => setDialog({ kind: 'share' })} aria-label="Teilen" data-tour="canvas-share">
-            <Icon name="link" /> <span className="cv-hide-sm">Teilen</span>
+          <button className="btn small" onClick={() => setDialog({ kind: 'share' })} aria-label="Share" data-tour="canvas-share">
+            <Icon name="link" /> <span className="cv-hide-sm">Share</span>
           </button>
         </div>
       </header>
@@ -1393,8 +1393,7 @@ export function Editor({ store, board: initial, onBack }: { store: BoardStore; b
             <p>Zeichne los (Werkzeuge oben), wähle eine Vorlage oder lass die KI etwas zeichnen.</p>
             <div className="cv-empty-actions">
               <button className="btn" onClick={() => setDialog({ kind: 'templates' })}>
-                Vorlage wählen
-              </button>
+                Choose template</button>
               <button className="btn secondary" onClick={() => setAiOpen(true)}>
                 <Icon name="ai" /> KI zeichnen lassen
               </button>
@@ -1404,24 +1403,24 @@ export function Editor({ store, board: initial, onBack }: { store: BoardStore; b
       </div>
       {!readOnly && <Toolbar api={apiObj} />}
       <div className="cv-bottom-left cv-panel" data-tour="canvas-zoom">
-        <button className="icon-btn" onClick={() => store.undo()} disabled={!store.canUndo() || readOnly} title="Rückgängig (Strg Z)" aria-label="Rückgängig">
+        <button className="icon-btn" onClick={() => store.undo()} disabled={!store.canUndo() || readOnly} title="Rückgängig (Strg Z)" aria-label="Undo">
           <Icon name="undo" />
         </button>
-        <button className="icon-btn" onClick={() => store.redo()} disabled={!store.canRedo() || readOnly} title="Wiederholen (Strg Y)" aria-label="Wiederholen">
+        <button className="icon-btn" onClick={() => store.redo()} disabled={!store.canRedo() || readOnly} title="Wiederholen (Strg Y)" aria-label="Redo">
           <Icon name="redo" />
         </button>
         <span className="cv-sep" />
-        <button className="icon-btn" onClick={() => zoomAt(1 / 1.25, size.w / 2, size.h / 2)} aria-label="Verkleinern">
+        <button className="icon-btn" onClick={() => zoomAt(1 / 1.25, size.w / 2, size.h / 2)} aria-label="Zoom out">
           −
         </button>
         <button className="cv-zoom" onClick={() => zoomTo()} title="Alles einpassen (⇧ 1)">
           {Math.round(view.z * 100)} %
         </button>
-        <button className="icon-btn" onClick={() => zoomAt(1.25, size.w / 2, size.h / 2)} aria-label="Vergrößern">
+        <button className="icon-btn" onClick={() => zoomAt(1.25, size.w / 2, size.h / 2)} aria-label="Zoom in">
           +
         </button>
         <span className="cv-sep" />
-        <button className={`icon-btn${panels.layers ? ' on' : ''}`} onClick={() => setPanels((p) => ({ ...p, layers: !p.layers }))} title="Ebenen" aria-label="Ebenen" data-tour="canvas-layers">
+        <button className={`icon-btn${panels.layers ? ' on' : ''}`} onClick={() => setPanels((p) => ({ ...p, layers: !p.layers }))} title="Layers" aria-label="Layers" data-tour="canvas-layers">
           <Icon name="layers" />
         </button>
         <button className={`icon-btn cv-hide-sm${panels.minimap ? ' on' : ''}`} onClick={() => setPanels((p) => ({ ...p, minimap: !p.minimap }))} title="Übersichtskarte" aria-label="Übersichtskarte">

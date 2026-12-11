@@ -268,7 +268,7 @@ function ToolkitCard({ t }: { t: Toolkit }) {
       <p className="cx-tk-desc small">{clip(t.description, 120)}</p>
       <div className="cx-tk-foot">
         <span className="muted small">
-          {t.tools_count} Aktionen{t.triggers_count ? ` · ${t.triggers_count} Ereignisse` : ''}
+          {t.tools_count} Actions{t.triggers_count ? ` · ${t.triggers_count} Ereignisse` : ''}
         </span>
         {t.no_auth ? (
           <Badge tone="blue">ohne Anmeldung</Badge>
@@ -276,7 +276,7 @@ function ToolkitCard({ t }: { t: Toolkit }) {
           <Badge tone={st[1]}>{st[0]}</Badge>
         ) : (
           <button className="btn small" onClick={() => void connectApp(t.slug)}>
-            {t.connection ? 'Neu verbinden' : 'Verbinden'}
+            {t.connection ? "Reconnect" : "Connect"}
           </button>
         )}
       </div>
@@ -308,7 +308,7 @@ function ComposioKeyCard({ v, onChange }: { v: Json; onChange: () => void }) {
     <div className="card" data-tour="apps-composio-status">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 style={{ margin: 0 }}>Composio</h2>
-        {v.configured ? <Badge tone="green">eingerichtet</Badge> : <Badge>nicht eingerichtet</Badge>}
+        {v.configured ? <Badge tone="green">eingerichtet</Badge> : <Badge>not set up</Badge>}
       </div>
       <p className="muted small">
         Composio verbindet 250+ Apps mit verwalteter Anmeldung (OAuth, API-Schlüssel). Dieser Sub-Account ist bei Composio der Nutzer <code>{v.user_id}</code> – seine Verbindungen sind von anderen Sub-Accounts getrennt.
@@ -330,7 +330,7 @@ function ComposioKeyCard({ v, onChange }: { v: Json; onChange: () => void }) {
           {v.override ? 'Eigenen Schlüssel ändern' : 'Eigenen Schlüssel für diesen Sub-Account'}
         </button>
         {v.override && (
-          <button className="btn small ghost" onClick={async () => confirmAsk('Eigenen Composio-Schlüssel entfernen? Apps, die damit verbunden wurden, funktionieren dann nicht mehr.') && (await act(() => api.put('/api/composio/settings', { api_key: null }), 'Entfernt')) && onChange()}>
+          <button className="btn small ghost" onClick={async () => confirmAsk('Eigenen Composio-Schlüssel entfernen? Apps, die damit verbunden wurden, funktionieren dann nicht mehr.') && (await act(() => api.put('/api/composio/settings', { api_key: null }), "Removed")) && onChange()}>
             Eigenen Schlüssel entfernen
           </button>
         )}
@@ -353,11 +353,10 @@ function ComposioKeyCard({ v, onChange }: { v: Json; onChange: () => void }) {
             style={{ marginBottom: 12 }}
             disabled={!key}
             onClick={async () => {
-              if (await act(() => api.put('/api/composio/settings', { api_key: key }), 'Gespeichert')) (setKey(''), setOpen(false), onChange());
+              if (await act(() => api.put('/api/composio/settings', { api_key: key }), "Saved")) (setKey(''), setOpen(false), onChange());
             }}
           >
-            Speichern
-          </button>
+            Save</button>
         </div>
       )}
     </div>
@@ -379,8 +378,7 @@ function Connections({ conns, onChange }: { conns: Conn[]; onChange: () => void 
             setBusy(false);
           }}
         >
-          <Icon name="refresh" size={13} /> Aktualisieren
-        </button>
+          <Icon name="refresh" size={13} /> Update</button>
       </div>
       {conns.length ? (
         <div className="cx-conns">
@@ -399,12 +397,10 @@ function Connections({ conns, onChange }: { conns: Conn[]; onChange: () => void 
                 <Badge tone={s[1]}>{s[0]}</Badge>
                 {c.status !== 'active' && c.status !== 'pending' && (
                   <button className="btn small" onClick={() => void connectApp(c.toolkit)}>
-                    Neu verbinden
-                  </button>
+                    Reconnect</button>
                 )}
-                <button className="btn small ghost" onClick={async () => confirmAsk(`${c.toolkit_name} trennen? Auch bei Composio wird die Verbindung gelöscht; Workflows mit dieser App schlagen dann fehl.`) && (await act(() => api.del(`/api/composio/connections/${c.id}`), 'Getrennt')) && onChange()}>
-                  Trennen
-                </button>
+                <button className="btn small ghost" onClick={async () => confirmAsk(`${c.toolkit_name} trennen? Auch bei Composio wird die Verbindung gelöscht; Workflows mit dieser App schlagen dann fehl.`) && (await act(() => api.del(`/api/composio/connections/${c.id}`), "Disconnected")) && onChange()}>
+                  Disconnect</button>
               </div>
             );
           })}
@@ -450,8 +446,7 @@ function Catalogue() {
         {(cats.data ?? []).length > 0 && (
           <div className="chips">
             <button className={`chip${cat === '' ? ' on' : ''}`} onClick={() => setCat('')}>
-              Alle
-            </button>
+              All</button>
             {(cats.data ?? []).slice(0, 14).map((c) => (
               <button key={c.id} className={`chip${cat === c.id ? ' on' : ''}`} onClick={() => setCat(cat === c.id ? '' : c.id)}>
                 {c.name}
@@ -516,9 +511,9 @@ function ComposioEvents() {
             <table className="t">
               <thead>
                 <tr>
-                  <th>Ereignis</th>
+                  <th>Event</th>
                   <th>Status</th>
-                  <th>Empfangen</th>
+                  <th>Received</th>
                   <th />
                 </tr>
               </thead>
@@ -533,23 +528,20 @@ function ComposioEvents() {
                       </div>
                       {r.last_error && <div className="small" style={{ color: 'var(--red)' }}>{r.last_error}</div>}
                     </td>
-                    <td>{r.status === 'active' ? <Badge tone="green">aktiv</Badge> : r.status === 'paused' ? <Badge>pausiert</Badge> : <Badge tone="red">Fehler</Badge>}</td>
+                    <td>{r.status === 'active' ? <Badge tone="green">aktiv</Badge> : r.status === 'paused' ? <Badge>pausiert</Badge> : <Badge tone="red">error</Badge>}</td>
                     <td className="small">
                       {r.events}× {r.last_event_at ? <span className="muted">· zuletzt {dt(r.last_event_at)}</span> : null}
                     </td>
                     <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
                       <button className="btn small ghost" onClick={() => setLog(r)}>
-                        Protokoll
-                      </button>
+                        Log</button>
                       <button className="btn small ghost" onClick={() => setMapping(r)}>
-                        Felder
+                        Fields</button>
+                      <button className="btn small ghost" onClick={async () => (await act(() => api.patch(`/api/composio/triggers/${r.id}`, { status: r.status === 'active' ? 'paused' : 'active' }), r.status === 'active' ? "Paused" : "Active")) && list.reload()}>
+                        {r.status === 'active' ? "Pause" : "Turn on"}
                       </button>
-                      <button className="btn small ghost" onClick={async () => (await act(() => api.patch(`/api/composio/triggers/${r.id}`, { status: r.status === 'active' ? 'paused' : 'active' }), r.status === 'active' ? 'Pausiert' : 'Aktiv')) && list.reload()}>
-                        {r.status === 'active' ? 'Pausieren' : 'Aktivieren'}
-                      </button>
-                      <button className="btn small ghost" onClick={async () => confirmAsk(`„${r.name}“ löschen? Auch bei Composio wird der Auslöser entfernt.`) && (await act(() => api.del(`/api/composio/triggers/${r.id}`), 'Gelöscht')) && list.reload()}>
-                        Löschen
-                      </button>
+                      <button className="btn small ghost" onClick={async () => confirmAsk(`„${r.name}“ löschen? Auch bei Composio wird der Auslöser entfernt.`) && (await act(() => api.del(`/api/composio/triggers/${r.id}`), "Deleted")) && list.reload()}>
+                        Delete</button>
                     </td>
                   </tr>
                 ))}
@@ -607,8 +599,8 @@ function NewTrigger({ conns, onClose, onDone }: { conns: Conn[]; onClose: () => 
       ) : !types.data ? (
         <Spinner />
       ) : types.data.length ? (
-        <Field label="Ereignis">
-          <Select value={slug} onChange={(v) => (setSlug(v), setConfig({}))} placeholder="wählen…" options={types.data.map((x) => [x.slug, x.name] as [string, string])} />
+        <Field label="Event">
+          <Select value={slug} onChange={(v) => (setSlug(v), setConfig({}))} placeholder="choose…" options={types.data.map((x) => [x.slug, x.name] as [string, string])} />
         </Field>
       ) : (
         <p className="muted">Diese App hat bei Composio keine Ereignisse.</p>
@@ -649,8 +641,7 @@ function TriggerLog({ row, onClose }: { row: Json; onClose: () => void }) {
                 <td style={{ textAlign: 'right' }}>
                   {e.contact_id && (
                     <button className="btn small ghost" onClick={() => (onClose(), navigate(`contacts/${e.contact_id}`))}>
-                      Kontakt
-                    </button>
+                      Contact</button>
                   )}
                   <button className="btn small ghost" onClick={() => setOpen(open === e.id ? null : e.id)}>
                     Daten
@@ -692,9 +683,8 @@ function TriggerMapping({ row, onClose, onDone }: { row: Json; onClose: () => vo
       onClose={onClose}
       wide
       footer={
-        <button className="btn" onClick={async () => (await act(() => api.patch(`/api/composio/triggers/${row.id}`, { mapping: map, tags }), 'Gespeichert')) && onDone()}>
-          Speichern
-        </button>
+        <button className="btn" onClick={async () => (await act(() => api.patch(`/api/composio/triggers/${row.id}`, { mapping: map, tags }), "Saved")) && onDone()}>
+          Save</button>
       }
     >
       <p className="muted small">Leer = automatisch (erste E-Mail-Adresse, Telefonnummer und Name im Ereignis). Pfade mit Punkten, z. B. <code>customer.email</code> oder <code>answers.0.email</code>.</p>
@@ -704,9 +694,9 @@ function TriggerMapping({ row, onClose, onDone }: { row: Json; onClose: () => vo
             <Input value={m.from} onChange={(v) => setMap(map.map((x, j) => (j === i ? { ...x, from: v } : x)))} placeholder="Pfad im Ereignis" list="cx-paths" />
           </div>
           <div className="grow">
-            <Select value={m.to} onChange={(v) => setMap(map.map((x, j) => (j === i ? { ...x, to: v } : x)))} placeholder="Kontaktfeld" options={targets} />
+            <Select value={m.to} onChange={(v) => setMap(map.map((x, j) => (j === i ? { ...x, to: v } : x)))} placeholder="Contact field" options={targets} />
           </div>
-          <button className="icon-btn" aria-label="Entfernen" onClick={() => setMap(map.filter((_, j) => j !== i))}>
+          <button className="icon-btn" aria-label="Remove" onClick={() => setMap(map.filter((_, j) => j !== i))}>
             ✕
           </button>
         </div>
@@ -728,11 +718,10 @@ function TriggerMapping({ row, onClose, onDone }: { row: Json; onClose: () => vo
         <Textarea value={sample} onChange={setSample} rows={4} />
       </Field>
       <button className="btn small secondary" onClick={() => void run()}>
-        Vorschau
-      </button>
+        Preview</button>
       {preview && (
         <p className="small">
-          {preview.ok ? <Badge tone="green">Kontakt</Badge> : <Badge tone="yellow">kein Kontakt</Badge>} <code>{JSON.stringify(preview.contact)}</code>
+          {preview.ok ? <Badge tone="green">Contact</Badge> : <Badge tone="yellow">kein Kontakt</Badge>} <code>{JSON.stringify(preview.contact)}</code>
         </p>
       )}
     </Modal>
@@ -781,8 +770,7 @@ function ComposioAi() {
         )}
         <p>
           <button className="btn" disabled={!dirty} onClick={async () => (await act(() => api.put('/api/composio/allow', { allow }), 'Freigaben gespeichert')) && st.reload()}>
-            Speichern
-          </button>
+            Save</button>
         </p>
       </div>
       <AiTest />
@@ -807,7 +795,7 @@ function ComposioAi() {
                       <code>{c.tool}</code> <span className="muted small">über {({ workflow: 'Workflow', ui: 'Oberfläche', api: 'API', mcp: 'MCP', ai: 'KI' } as Json)[c.source] ?? c.source}</span>
                       {c.error && <div className="small" style={{ color: 'var(--red)' }}>{clip(c.error, 160)}</div>}
                     </td>
-                    <td>{c.ok ? <Badge tone="green">OK</Badge> : <Badge tone="red">Fehler</Badge>}</td>
+                    <td>{c.ok ? <Badge tone="green">OK</Badge> : <Badge tone="red">error</Badge>}</td>
                     <td className="muted small">{c.ms} ms</td>
                   </tr>
                 ))}
@@ -857,8 +845,7 @@ function AllowApp({ conn, allow, setAllow }: { conn: Conn; allow: string[]; setA
               <Input value={q} onChange={setQ} placeholder="Aktion suchen, z. B. „nachricht senden“" onKeyDown={(e) => e.key === 'Enter' && void search()} />
             </div>
             <button className="btn small secondary" onClick={() => void search()}>
-              Suchen
-            </button>
+              Search</button>
           </div>
           {found && (
             <div className="cx-found">
@@ -878,7 +865,7 @@ function AllowApp({ conn, allow, setAllow }: { conn: Conn; allow: string[]; setA
                   </div>
                 ))
               ) : (
-                <p className="muted small">Nichts gefunden.</p>
+                <p className="muted small">Nothing found.</p>
               )}
             </div>
           )}
@@ -896,7 +883,7 @@ function AiTest() {
     <div className="card" data-tour="apps-ai-test">
       <h2>KI mit Apps ausprobieren</h2>
       <p className="muted small">Der KI-Assistent plant Schritt für Schritt, sucht freigegebene Aktionen und führt sie aus. Jeder Schritt zählt aufs KI-Monatslimit; Aktionen wirken echt in der App.</p>
-      <Field label="Aufgabe">
+      <Field label="Task">
         <Textarea value={prompt} onChange={setPrompt} rows={3} placeholder="z. B. Schick in Slack #vertrieb eine kurze Zusammenfassung der neuen Leads von heute." />
       </Field>
       <button
@@ -908,14 +895,14 @@ function AiTest() {
           setBusy(false);
         }}
       >
-        {busy ? 'Läuft …' : 'Ausführen'}
+        {busy ? "Running …" : "Apply"}
       </button>
       {res && (
         <div className="cx-agent">
           <ol className="small">
             {res.steps.map((s: Json, i: number) => (
               <li key={i}>
-                <strong>{s.action === 'search' ? 'Suche' : s.action === 'execute' ? `Aktion ${s.tool}` : 'Antwort'}</strong> {s.ok === false && <Badge tone="red">Fehler</Badge>} <span className="muted">{clip(s.detail, 240)}</span>
+                <strong>{s.action === 'search' ? "Search" : s.action === 'execute' ? `Aktion ${s.tool}` : "Answer"}</strong> {s.ok === false && <Badge tone="red">error</Badge>} <span className="muted">{clip(s.detail, 240)}</span>
               </li>
             ))}
           </ol>
@@ -940,22 +927,20 @@ export function ComposioAgencySetup() {
       <p className="muted small">
         Ein Projekt-Schlüssel von <a href="https://composio.dev" target="_blank" rel="noopener">composio.dev</a> für alle Sub-Accounts: Slack, Notion, HubSpot, Shopify, Google Sheets & Co. mit verwalteter Anmeldung. Jeder Sub-Account verbindet seine eigenen Konten; ein Sub-Account kann auch einen eigenen Schlüssel nutzen.
       </p>
-      <Field label="API-Schlüssel" hint="Composio → Settings → API Keys (Projekt-Schlüssel). Wird verschlüsselt gespeichert.">
+      <Field label="API key" hint="Composio → Settings → API Keys (Projekt-Schlüssel). Wird verschlüsselt gespeichert.">
         <Input type="password" value={key} onChange={setKey} autoComplete="off" placeholder={v.key_set ? `•••••••• ${v.key_hint} (${v.source === 'env' ? 'aus der Umgebung' : 'gespeichert'})` : 'ak_…'} />
       </Field>
       <div className="row" style={{ gap: 6 }}>
-        <button className="btn" disabled={!key} onClick={async () => (await act(() => api.put('/api/agency/composio', { api_key: key }), 'Gespeichert')) && (setKey(''), s.reload())}>
-          Speichern
-        </button>
+        <button className="btn" disabled={!key} onClick={async () => (await act(() => api.put('/api/agency/composio', { api_key: key }), "Saved")) && (setKey(''), s.reload())}>
+          Save</button>
         {v.key_set && (
           <button className="btn secondary" onClick={async () => setTest((await act(() => api.post('/api/agency/composio/test'))) ?? null)}>
             Verbindung testen
           </button>
         )}
         {v.key_set && v.source !== 'env' && (
-          <button className="btn ghost" onClick={async () => confirmAsk('Composio-Schlüssel der Agentur entfernen? Verbundene Apps der Sub-Accounts funktionieren dann nicht mehr.') && (await act(() => api.del('/api/agency/composio'), 'Entfernt')) && s.reload()}>
-            Entfernen
-          </button>
+          <button className="btn ghost" onClick={async () => confirmAsk('Composio-Schlüssel der Agentur entfernen? Verbundene Apps der Sub-Accounts funktionieren dann nicht mehr.') && (await act(() => api.del('/api/agency/composio'), "Removed")) && s.reload()}>
+            Remove</button>
         )}
       </div>
       {test && (
@@ -964,7 +949,7 @@ export function ComposioAgencySetup() {
         </p>
       )}
       <p className="muted small">
-        {v.connections} verbundene Apps in {v.locations} Sub-Accounts{v.overrides ? ` · ${v.overrides} Sub-Account(s) mit eigenem Schlüssel` : ''}. App-Ereignisse kommen an <code>{v.webhook_url}</code> – HyperLevel richtet den Webhook beim ersten Abo selbst ein.
+        {v.connections} verbundene Apps in {v.locations} Sub-accounts{v.overrides ? ` · ${v.overrides} Sub-Account(s) mit eigenem Schlüssel` : ''}. App-Ereignisse kommen an <code>{v.webhook_url}</code> – HyperLevel richtet den Webhook beim ersten Abo selbst ein.
       </p>
     </div>
   );
@@ -1000,7 +985,7 @@ export function ComposioActionStep({ step, set, customFields }: { step: Json; se
   return (
     <>
       <Field label="App">
-        <Select value={toolkit} onChange={(v) => set({ toolkit: v, tool: '', arguments: {} })} placeholder="wählen…" options={active.map((c) => [c.toolkit, c.toolkit_name] as [string, string])} />
+        <Select value={toolkit} onChange={(v) => set({ toolkit: v, tool: '', arguments: {} })} placeholder="choose…" options={active.map((c) => [c.toolkit, c.toolkit_name] as [string, string])} />
       </Field>
       {toolkit && (
         <Field label="Aktion" hint={step.tool ? undefined : 'Suchen, z. B. „send“, „create“, „row“'}>
@@ -1011,14 +996,14 @@ export function ComposioActionStep({ step, set, customFields }: { step: Json; se
                 <strong>{t.name}</strong> <span className="muted small">{clip(t.description, 90)}</span>
               </button>
             ))}
-            {tools.data && !tools.data.items.length && <span className="muted small">Nichts gefunden.</span>}
+            {tools.data && !tools.data.items.length && <span className="muted small">Nothing found.</span>}
           </div>
         </Field>
       )}
       {step.tool && (
         <>
           <p className="small">
-            Gewählt: <code>{step.tool}</code> {tool.data && !tool.data.connected && <Badge tone="yellow">App nicht verbunden</Badge>}
+            Chosen:<code>{step.tool}</code> {tool.data && !tool.data.connected && <Badge tone="yellow">App nicht verbunden</Badge>}
           </p>
           {tool.error ? <p className="muted small">{tool.error}</p> : !tool.data ? <Spinner /> : <SchemaForm schema={tool.data.input_parameters} values={step.arguments ?? {}} onChange={(v) => set({ arguments: v })} />}
           <h4 className="integ-h">Ergebnis übernehmen (optional)</h4>
@@ -1031,9 +1016,9 @@ export function ComposioActionStep({ step, set, customFields }: { step: Json; se
                 <Input value={m.from} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, from: v } : x)) })} placeholder="z. B. data.id" />
               </div>
               <div className="grow">
-                <Select value={m.to} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, to: v } : x)) })} placeholder="Kontaktfeld" options={targets} />
+                <Select value={m.to} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, to: v } : x)) })} placeholder="Contact field" options={targets} />
               </div>
-              <button className="icon-btn" aria-label="Entfernen" onClick={() => set({ map: map.filter((_, j) => j !== i) })}>
+              <button className="icon-btn" aria-label="Remove" onClick={() => set({ map: map.filter((_, j) => j !== i) })}>
                 ✕
               </button>
             </div>

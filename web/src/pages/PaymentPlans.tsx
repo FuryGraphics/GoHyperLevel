@@ -71,11 +71,9 @@ function PlanDialog({ plan, products, productId, onClose, onSaved }: { plan?: an
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" disabled={!!problem} onClick={save} data-tour="plan-save">
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
@@ -95,10 +93,10 @@ function PlanDialog({ plan, products, productId, onClose, onSaved }: { plan?: an
         </Field>
       </div>
       <div className="cr-form-row">
-        <Field label="Abstand">
+        <Field label="Spacer">
           <Input type="number" min={1} max={f.interval === 'week' ? 52 : 12} value={f.interval_count} onChange={(v) => set({ interval_count: v })} />
         </Field>
-        <Field label="Einheit">
+        <Field label="Unit">
           <Select value={f.interval} onChange={(v) => set({ interval: v })} options={[['month', 'Monat(e)'], ['week', 'Woche(n)']]} />
         </Field>
       </div>
@@ -167,8 +165,7 @@ function PurchaseDialog({ id, onClose, onChanged }: { id: string; onClose: () =>
           )}
           {!ended && (
             <button className="btn danger" onClick={cancel}>
-              Plan beenden
-            </button>
+              End plan</button>
           )}
         </>
       }
@@ -196,9 +193,9 @@ function PurchaseDialog({ id, onClose, onChanged }: { id: string; onClose: () =>
             <thead>
               <tr>
                 <th>Rate</th>
-                <th>Betrag</th>
-                <th>Bezahlt am</th>
-                <th>Rechnung</th>
+                <th>Amount</th>
+                <th>Paid on</th>
+                <th>Invoice</th>
               </tr>
             </thead>
             <tbody>
@@ -261,7 +258,7 @@ export function PaymentPlans({ tab: tabParam }: { tab?: string }) {
 
   return (
     <div className="cr cr-plans">
-      <PageHead title="Ratenzahlung" sub="Kunden zahlen in Raten – Stripe zieht ein und hört nach der letzten Rate von selbst auf. Der Zugang folgt der Zahlung.">
+      <PageHead title="Payment plans" sub="Kunden zahlen in Raten – Stripe zieht ein und hört nach der letzten Rate von selbst auf. Der Zugang folgt der Zahlung.">
         <button className="btn" data-tour="plans-new" disabled={!oneTime.length} onClick={() => setEditing({})}>
           <Icon name="repeat" /> Neuer Ratenplan
         </button>
@@ -274,7 +271,7 @@ export function PaymentPlans({ tab: tabParam }: { tab?: string }) {
       <SortableGrid id="plans-stats" className="stats" data-tour="plans-stats">
         <Stat label="Laufende Käufe" value={count('active')} />
         <Stat label="Ausgefallen" value={count('defaulted')} sub={count('defaulted') ? 'Zahlung klären' : undefined} />
-        <Stat label="Abgeschlossen" value={count('completed')} />
+        <Stat label="Completed" value={count('completed')} />
         <Stat label="Noch offen (laufend + ausgefallen)" value={money(openCents)} />
       </SortableGrid>
       <Tabs
@@ -320,7 +317,7 @@ export function PaymentPlans({ tab: tabParam }: { tab?: string }) {
         <div className="cr-panels" data-tour="plans-list">
           {!oneTime.length && !products.loading && (
             <Panel title="Noch kein Einmal-Produkt" wide>
-              <Empty action={<Link to="products" className="btn">Zu den Produkten</Link>}>Ratenzahlung gibt es für Produkte mit Einmalpreis. Lege zuerst eines an.</Empty>
+              <Empty action={<Link to="products" className="btn">Go to products</Link>}>Ratenzahlung gibt es für Produkte mit Einmalpreis. Lege zuerst eines an.</Empty>
             </Panel>
           )}
           {byProduct.map(({ product, plans: list }) => (
@@ -350,8 +347,7 @@ export function PaymentPlans({ tab: tabParam }: { tab?: string }) {
                               void remove(p);
                             }}
                           >
-                            Löschen
-                          </button>
+                            Delete</button>
                         </>
                       }
                     >

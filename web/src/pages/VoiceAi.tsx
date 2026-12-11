@@ -49,7 +49,7 @@ export function VoiceAiSettings() {
   const set = (p: any) => setS({ ...s, ...p });
   const pipe = d.pipelines.find((p: any) => p.id === s.pipeline_id);
   const save = async () => {
-    const r = await act(() => api.put('/api/voice-ai/settings', s), 'Gespeichert');
+    const r = await act(() => api.put('/api/voice-ai/settings', s), "Saved");
     if (r) info.setData(r);
   };
   const stats = Object.entries(d.stats ?? {}) as [string, number][];
@@ -58,8 +58,7 @@ export function VoiceAiSettings() {
     <div className="card voice-ai" style={{ marginTop: 14 }} data-tour="voice-ai">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2>
-          <Icon name="bot" size={18} /> KI-Telefonagent
-        </h2>
+          <Icon name="bot" size={18} /> AI phone agent</h2>
         {d.settings.mode === 'off' ? <Badge>aus</Badge> : d.active_now ? <Badge tone="green">nimmt Anrufe an</Badge> : <Badge tone="yellow">wartet</Badge>}
       </div>
       <p className="muted small">
@@ -76,7 +75,7 @@ export function VoiceAiSettings() {
         <Field label="Wann nimmt der Agent ab?" tour="voice-mode">
           <Select value={s.mode} onChange={(v) => set({ mode: v })} options={MODES} />
         </Field>
-        <Field label="Stimme" hint={
+        <Field label="Voice" hint={
             <>
               Deutsch (de-DE), neuronale Stimmen von Amazon Polly und Google über Twilio. Eigene Stimme (ElevenLabs, OpenAI, Deepgram …) und Live-Stream: <Link to="settings/voice">Einstellungen → Stimme</Link>.
             </>
@@ -84,10 +83,10 @@ export function VoiceAiSettings() {
           <Select value={s.voice} onChange={(v) => set({ voice: v })} options={d.voices.map((v: any) => [v.id, v.label])} />
         </Field>
       </div>
-      <Field tour="voice-greeting" label="Begrüßung" hint="Platzhalter: {{location.name}}, {{contact.first_name}} (wenn die Nummer bekannt ist). Ehrlich sagen, dass hier eine KI spricht.">
+      <Field tour="voice-greeting" label="Greeting" hint="Platzhalter: {{location.name}}, {{contact.first_name}} (wenn die Nummer bekannt ist). Ehrlich sagen, dass hier eine KI spricht.">
         <Textarea value={s.greeting} onChange={(v) => set({ greeting: v })} rows={2} />
       </Field>
-      <Field label="Anweisungen" hint="Was soll der Agent tun – und was nicht?" tour="voice-instructions">
+      <Field label="Instructions" hint="Was soll der Agent tun – und was nicht?" tour="voice-instructions">
         <Textarea value={s.instructions} onChange={(v) => set({ instructions: v })} rows={4} placeholder="Vergib Termine für Erstgespräche. Bei Notfällen sofort weiterverbinden. Nenne keine Preise." />
       </Field>
       <MoreFields id="voice-ai-persona" values={[s.persona]}>
@@ -115,7 +114,7 @@ export function VoiceAiSettings() {
             </>
           ) : (
             <p className="muted small">
-              Noch kein Kalender – <Link to="calendars">Kalender anlegen</Link>.
+              Noch kein Kalender – <Link to="calendars">Create a calendar</Link>.
             </p>
           )}
           <Check checked={s.booking_sms} onChange={(v) => set({ booking_sms: v })} label="Nach der Buchung eine SMS mit Termin und Absage-Link schicken" />
@@ -136,8 +135,8 @@ export function VoiceAiSettings() {
           <Select value={s.pipeline_id} onChange={(v) => set({ pipeline_id: v, stage_id: '' })} placeholder="– aus –" options={d.pipelines.map((p: any) => [p.id, p.name])} />
         </Field>
         {pipe && (
-          <Field label="Stufe">
-            <Select value={s.stage_id} onChange={(v) => set({ stage_id: v })} placeholder="erste Stufe" options={pipe.stages.map((st: any) => [st.id, st.name])} />
+          <Field label="Stage">
+            <Select value={s.stage_id} onChange={(v) => set({ stage_id: v })} placeholder="first stage" options={pipe.stages.map((st: any) => [st.id, st.name])} />
           </Field>
         )}
       </div>
@@ -171,8 +170,7 @@ export function VoiceAiSettings() {
       )}
       <p>
         <button className="btn" onClick={save}>
-          Speichern
-        </button>
+          Save</button>
       </p>
     </div>
   );
@@ -201,11 +199,11 @@ function AiCallModal({ callId, onClose }: { callId: string; onClose: () => void 
       ) : (
         <div className="voice-call">
           <div className="row" style={{ alignItems: 'center', gap: 8 }}>
-            {v.outcome ? <Badge tone={OUTCOME_TONE[v.outcome] ?? 'gray'}>{v.outcome_label}</Badge> : <Badge tone="blue">läuft</Badge>}
+            {v.outcome ? <Badge tone={OUTCOME_TONE[v.outcome] ?? 'gray'}>{v.outcome_label}</Badge> : <Badge tone="blue">running</Badge>}
             <span className="muted small">
               {dt(v.started_at)} · {v.from_number || 'Nummer unterdrückt'} · {v.turns} Runden
             </span>
-            {v.contact_id && <Link to={`contacts/${v.contact_id}`}>{v.contact_name || 'Kontakt'}</Link>}
+            {v.contact_id && <Link to={`contacts/${v.contact_id}`}>{v.contact_name || "Contact"}</Link>}
           </div>
           {v.summary && <p>{v.summary}</p>}
           {v.next_step && (
@@ -242,7 +240,7 @@ function AiCallModal({ callId, onClose }: { callId: string; onClose: () => void 
 /** Workflow trigger "KI-Anruf beendet": optional filter by outcome. */
 export function VoiceOutcomeFilter({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <Field label="Ergebnis">
+    <Field label="Result">
       <Select value={value} onChange={onChange} placeholder="jedes" options={VOICE_OUTCOMES} />
     </Field>
   );

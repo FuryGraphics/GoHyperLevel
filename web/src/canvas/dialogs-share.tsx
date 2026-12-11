@@ -79,8 +79,7 @@ export function ExportDialog({ api: ed, data, onClose }: DialogProps) {
             In Mediathek / verwenden …
           </button>
           <a className="btn" href={href} download data-tour="canvas-export-download">
-            <Icon name="download" /> Herunterladen
-          </a>
+            <Icon name="download" /> Download</a>
         </>
       }
     >
@@ -104,7 +103,7 @@ export function ExportDialog({ api: ed, data, onClose }: DialogProps) {
           </Field>
           {scope === 'frame' && <Select value={frameId} onChange={setFrameId} options={frames.map((f) => [f.id, `${f.name ?? 'Rahmen'} (${Math.round(f.w)}×${Math.round(f.h)})`] as [string, string])} />}
           {format === 'png' && (
-            <Field label="Größe">
+            <Field label="Size">
               <div className="cv-seg">
                 {[1, 2, 3, 4].map((s) => (
                   <button key={s} className={scale === s ? 'on' : ''} onClick={() => setScale(s)}>
@@ -171,7 +170,7 @@ function UseSocial({ media, board, onDone }: { media: { id: string }; board: str
   const [text, setText] = useState('');
   const [chosen, setChosen] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  if (social.loading) return <p className="muted">Lädt …</p>;
+  if (social.loading) return <p className="muted">Loading …</p>;
   if (social.error || !social.data?.configured || !social.data.channels?.length)
     return (
       <p className="muted">
@@ -204,8 +203,7 @@ function UseSocial({ media, board, onDone }: { media: { id: string }; board: str
           if (r) onDone();
         }}
       >
-        Als Entwurf speichern
-      </button>
+        Save as draft</button>
     </div>
   );
 }
@@ -216,7 +214,7 @@ function UseEmail({ media, board, onDone }: { media: { url: string; name: string
   return (
     <div>
       <p className="muted">Legt eine neue E-Mail-Kampagne als Entwurf an – die Grafik steht schon im Text. Empfänger und Versand bestimmst du im Kampagnen-Editor.</p>
-      <Field label="Betreff">
+      <Field label="Subject">
         <Input value={subject} onChange={setSubject} />
       </Field>
       <button
@@ -248,7 +246,7 @@ function UseFunnel({ media, board, onDone }: { media: { url: string; name: strin
   useEffect(() => {
     if (!fid && funnels.data?.length) setFid(funnels.data[0].id);
   }, [funnels.data, fid]);
-  if (funnels.loading) return <p className="muted">Lädt …</p>;
+  if (funnels.loading) return <p className="muted">Loading …</p>;
   if (!funnels.data?.length) return <p className="muted">Noch kein Funnel angelegt. Unter „Funnels & Websites“ geht’s los – oder gestalte Seiten als Rahmen und nutze „Rahmen → Funnel-Seiten“.</p>;
   const pages: any[] = detail.data?.pages ?? [];
   const block = { type: 'image', src: media.url, alt: media.name };
@@ -265,7 +263,7 @@ function UseFunnel({ media, board, onDone }: { media: { url: string; name: strin
             options={funnels.data.map((f) => [f.id, f.name] as [string, string])}
           />
         </Field>
-        <Field label="Seite">
+        <Field label="Page">
           <Select value={page} onChange={setPage} options={[['new', 'Neue Seite'], ...pages.map((p) => [p.id, `Unten an „${p.name}“`] as [string, string])]} />
         </Field>
       </div>
@@ -286,8 +284,7 @@ function UseFunnel({ media, board, onDone }: { media: { url: string; name: strin
           }
         }}
       >
-        Einfügen
-      </button>
+        Insert</button>
     </div>
   );
 }
@@ -311,7 +308,7 @@ export function ShareDialog({ api: ed, onClose }: DialogProps) {
   const [label, setLabel] = useState('');
   const team = ed.board.team_access;
   return (
-    <Modal title="Teilen" onClose={onClose} wide>
+    <Modal title="Share" onClose={onClose} wide>
       <Tabs
         tabs={[
           ['team', 'Team'],
@@ -333,8 +330,8 @@ export function ShareDialog({ api: ed, onClose }: DialogProps) {
               ]}
             />
           </Field>
-          {!isOwner && <p className="muted small">Deine Rolle: {ed.board.access === 'edit' ? 'Bearbeiten' : 'Ansehen'}.</p>}
-          <h3 style={{ margin: '14px 0 6px' }}>Personen</h3>
+          {!isOwner && <p className="muted small">Deine Rolle: {ed.board.access === 'edit' ? "Edit" : "View"}.</p>}
+          <h3 style={{ margin: '14px 0 6px' }}>People</h3>
           <div className="cv-people-list">
             {(people.data ?? []).map((p) => (
               <div key={p.id} className="cv-person">
@@ -342,7 +339,7 @@ export function ShareDialog({ api: ed, onClose }: DialogProps) {
                   {p.name.slice(0, 1).toUpperCase()}
                 </span>
                 <span>
-                  <b>{p.name}</b> {p.owner && <Badge tone="blue">Besitzer:in</Badge>} {p.admin && <Badge tone="purple">Agentur</Badge>}
+                  <b>{p.name}</b> {p.owner && <Badge tone="blue">Owner</Badge>} {p.admin && <Badge tone="purple">Agency</Badge>}
                   <br />
                   <small className="muted">{p.email}</small>
                 </span>
@@ -365,7 +362,7 @@ export function ShareDialog({ api: ed, onClose }: DialogProps) {
                 )}
               </div>
             ))}
-            {people.loading && <p className="muted">Lädt …</p>}
+            {people.loading && <p className="muted">Loading …</p>}
           </div>
         </div>
       )}
@@ -378,15 +375,14 @@ export function ShareDialog({ api: ed, onClose }: DialogProps) {
               <button
                 className="btn"
                 onClick={async () => {
-                  const r = await act(() => api.post(`/api/canvas/${ed.board.id}/shares`, { label }), 'Link erstellt');
+                  const r = await act(() => api.post(`/api/canvas/${ed.board.id}/shares`, { label }), "Link created");
                   if (r) {
                     setLabel('');
                     await shares.reload();
                   }
                 }}
               >
-                Link erstellen
-              </button>
+                Create link</button>
             </div>
           ) : (
             <p className="muted small">Links erstellt die Besitzerin oder der Besitzer des Boards.</p>
@@ -395,7 +391,7 @@ export function ShareDialog({ api: ed, onClose }: DialogProps) {
             {(shares.data ?? []).map((s) => (
               <div key={s.id} className={`cv-share${s.revoked_at ? ' revoked' : ''}`}>
                 <div>
-                  <b>{s.label || 'Link'}</b> <small className="muted">von {s.created_by} · {ago(s.created_at)} · {s.views} Aufrufe{s.last_used_at ? ` · zuletzt ${ago(s.last_used_at)}` : ''}</small>
+                  <b>{s.label || 'Link'}</b> <small className="muted">von {s.created_by} · {ago(s.created_at)} · {s.views} Views{s.last_used_at ? ` · zuletzt ${ago(s.last_used_at)}` : ''}</small>
                   {s.url ? (
                     <div className="codebox">
                       <code>{s.url}</code>
@@ -410,16 +406,15 @@ export function ShareDialog({ api: ed, onClose }: DialogProps) {
                     className="btn small danger"
                     onClick={async () => {
                       if (!confirmAsk('Diesen Link widerrufen? Er funktioniert dann nicht mehr.')) return;
-                      const r = await act(() => api.del(`/api/canvas/${ed.board.id}/shares/${s.id}`), 'Link widerrufen');
+                      const r = await act(() => api.del(`/api/canvas/${ed.board.id}/shares/${s.id}`), "Link revoked");
                       if (r) await shares.reload();
                     }}
                   >
-                    Widerrufen
-                  </button>
+                    Revoke</button>
                 )}
               </div>
             ))}
-            {!shares.loading && !shares.data?.length && <p className="muted small">Noch kein Link.</p>}
+            {!shares.loading && !shares.data?.length && <p className="muted small">No link yet.</p>}
           </div>
         </div>
       )}
@@ -445,7 +440,7 @@ export function HistoryDialog({ api: ed, onClose }: DialogProps) {
     }
   };
   return (
-    <Modal title="Versionen" onClose={onClose} wide>
+    <Modal title="Versions" onClose={onClose} wide>
       <p className="muted">Das Board speichert sich alle 30 Minuten selbst eine Version, wenn daran gearbeitet wird. Eigene Versionen kannst du jederzeit anlegen – und eine alte zurückholen, ohne dass etwas verloren geht (vorher wird der aktuelle Stand gesichert).</p>
       {canEdit && (
         <div className="cv-link-new">
@@ -470,7 +465,7 @@ export function HistoryDialog({ api: ed, onClose }: DialogProps) {
                   onClick={async () => {
                     if (!confirmAsk('Diese Version wiederherstellen? Der aktuelle Stand wird vorher als Version gesichert.')) return;
                     await ed.store.flush();
-                    const r = await act(() => api.post(`/api/canvas/${ed.board.id}/snapshots/${s.id}/restore`, { clientId: ed.store.clientId }), 'Version wiederhergestellt');
+                    const r = await act(() => api.post(`/api/canvas/${ed.board.id}/snapshots/${s.id}/restore`, { clientId: ed.store.clientId }), "Version restored");
                     if (r) {
                       await ed.store.catchUp();
                       onClose();
@@ -478,8 +473,7 @@ export function HistoryDialog({ api: ed, onClose }: DialogProps) {
                     }
                   }}
                 >
-                  Wiederherstellen
-                </button>
+                  Restore</button>
                 {ed.board.access === 'owner' && (
                   <button
                     className="icon-btn"
@@ -497,7 +491,7 @@ export function HistoryDialog({ api: ed, onClose }: DialogProps) {
             )}
           </div>
         ))}
-        {snaps.loading && <p className="muted">Lädt …</p>}
+        {snaps.loading && <p className="muted">Loading …</p>}
         {!snaps.loading && !snaps.data?.length && <p className="muted">Noch keine Versionen.</p>}
       </div>
     </Modal>
@@ -538,26 +532,23 @@ export function SettingsDialog({ api: ed, onClose }: DialogProps) {
                 if (r) navigate('canvas');
               }}
             >
-              Löschen
-            </button>
+              Delete</button>
           )}
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" onClick={save} disabled={busy || b.access === 'view'}>
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
       <Field label="Name">
         <Input value={name} onChange={setName} maxLength={200} />
       </Field>
-      <Field label="Beschreibung">
+      <Field label="Description">
         <textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
       </Field>
       <div className="grid2">
-        <Field label="Raster">
+        <Field label="Grid">
           <Select
             value={grid}
             onChange={(v) => setGrid(v as typeof grid)}

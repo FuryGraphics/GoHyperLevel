@@ -84,7 +84,7 @@ export function registrationPage(app: App, w: Webinar, opts: { embed: boolean; a
   ${w.presenter_name || w.presenter_photo ? `<div class="presenter">${w.presenter_photo ? `<img src="${esc(w.presenter_photo)}" alt="">` : ''}${w.presenter_name ? `<div><div class="muted" style="font-size:13px">mit</div><strong>${esc(w.presenter_name)}</strong></div>` : ''}</div>` : ''}
   ${w.description ? paragraphs(w.description) : ''}
   <p class="muted" style="font-size:14px">Dauer: ca. ${minutesText(w.duration_s)} · ${esc(w.settings.room.label)}: Das Video wird zum gewählten Termin abgespielt.</p>
-  ${sessions.length ? noscriptNotice('dich anzumelden') : ''}
+  ${sessions.length ? noscriptNotice('sign up') : ''}
   <form id="wf" novalidate${sessions.length ? '' : ' hidden'}>
     <fieldset><legend>Termin wählen</legend>${list}<p class="note" id="tzn">Die Zeiten siehst du in deiner Zeitzone.</p></fieldset>
     <div class="row"><div><label for="fn">Vorname *</label><input id="fn" name="first_name" required autocomplete="given-name"></div><div><label for="ln">Nachname</label><input id="ln" name="last_name" autocomplete="family-name"></div></div>
@@ -197,7 +197,7 @@ export function roomPage(app: App, w: Webinar, cfg: ReturnType<typeof roomConfig
 <section>
  <div id="stage">
   <div class="badge">${esc(cfg.label)}</div>
-  <noscript><div class="view center"><h2>Bitte JavaScript einschalten</h2><p class="muted">Ohne JavaScript lässt sich das Webinar nicht abspielen.</p></div></noscript>
+  <noscript><div class="view center"><h2>Please turn on JavaScript</h2><p class="muted">The webinar cannot play without JavaScript.</p></div></noscript>
   <div id="v-waiting" class="view center" hidden>
    ${b.name || b.photo ? `<div class="presenter">${b.photo ? `<img src="${esc(b.photo)}" alt="">` : ''}${b.name ? `<div><div class="hint">mit</div><strong>${esc(b.name)}</strong></div>` : ''}</div>` : ''}
    <h2>Das Webinar startet in</h2><div id="count" aria-live="off">–</div>

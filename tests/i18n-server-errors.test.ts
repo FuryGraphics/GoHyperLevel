@@ -3,7 +3,7 @@ import { startTestApp } from './helpers.js';
 import { ERRORS_EN, errorText } from '../server/i18n/errors-en.js';
 import { PERMISSIONS } from '../server/core/permissions.js';
 
-/** Error answers ({ error: … }) follow the web app's language (header x-pghl-lang); every other client keeps German. */
+/** Error answers ({ error: … }) are English unless the caller sends x-pghl-lang: de (the test client does, so it can still assert the German source). */
 
 let t: Awaited<ReturnType<typeof startTestApp>>;
 beforeAll(async () => {
@@ -26,10 +26,14 @@ describe('error messages', () => {
     expect(missing.data.error).not.toMatch(/fehlt|[äöüß]/);
   });
 
-  it('a request without sign-in gets “Not signed in” in English', async () => {
-    const r = await fetch(t.base + '/api/me', { headers: { 'x-pghl': '1', 'x-pghl-lang': 'en' } });
+  it('a request without sign-in is English by default and German only when asked', async () => {
+    const r = await fetch(t.base + '/api/me', { headers: { 'x-pghl': '1' } });
     expect(r.status).toBe(401);
     expect((await r.json()).error).toBe('Not signed in');
+    const de = await fetch(t.base + '/api/me', { headers: { 'x-pghl': '1', 'x-pghl-lang': 'de' } });
+    expect((await de.json()).error).toBe('Nicht angemeldet');
+    const missing = await fetch(t.base + '/api/no-such-route', { headers: { 'x-pghl': '1' } });
+    expect((await missing.json()).error).toBe('Not found');
   });
 
   it('translates exact texts, templates and field names, and never mixes the two languages', () => {

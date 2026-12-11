@@ -52,12 +52,12 @@ export function CollectTab({ onCreated }: { onCreated: (runId: string) => void }
     <div className="cr-panels">
       <Panel
         title="Offene Rechnungen mit Mandat"
-        sub={`Festgeschriebene, offene Rechnungen in Euro von Kontakten mit aktivem Mandat. Vorabankündigung ${data.prenotify_days} ${data.prenotify_days === 1 ? 'Tag' : 'Tage'} vorher.`}
+        sub={`Festgeschriebene, offene Rechnungen in Euro von Kontakten mit aktivem Mandat. Vorabankündigung ${data.prenotify_days} ${data.prenotify_days === 1 ? 'Tag' : "Days"} vorher.`}
         tour="sepa-collect"
         actions={
           ok.length > 0 && (
             <button className="btn secondary" onClick={() => setPicked(picked.size === ok.length ? new Set() : new Set(ok.map((c: any) => c.invoice_id)))}>
-              {picked.size === ok.length ? 'Keine wählen' : 'Alle wählen'}
+              {picked.size === ok.length ? 'Keine wählen' : "Select all"}
             </button>
           )
         }
@@ -85,7 +85,7 @@ export function CollectTab({ onCreated }: { onCreated: (runId: string) => void }
           </div>
         )}
       </Panel>
-      <Panel title="Vorschau" sub="Je Lastschriftart und Sequenztyp entsteht ein eigener Block in der Datei." tour="sepa-preview">
+      <Panel title="Preview" sub="Je Lastschriftart und Sequenztyp entsteht ein eigener Block in der Datei." tour="sepa-preview">
         <Field label="Fälligkeit (Einzugsdatum)" hint={`Frühestens ${ymdDe(data.earliest)} – ein Bankarbeitstag (TARGET2)`} tour="sepa-date">
           <Input type="date" value={date} min={data.earliest} onChange={setDate} />
         </Field>
@@ -95,8 +95,8 @@ export function CollectTab({ onCreated }: { onCreated: (runId: string) => void }
               <thead>
                 <tr>
                   <th>Block</th>
-                  <th className="num">Anzahl</th>
-                  <th className="num">Summe</th>
+                  <th className="num">Count</th>
+                  <th className="num">Total</th>
                 </tr>
               </thead>
               <tbody>
@@ -112,7 +112,7 @@ export function CollectTab({ onCreated }: { onCreated: (runId: string) => void }
               </tbody>
               <tfoot>
                 <tr>
-                  <td>Gesamt</td>
+                  <td>Total</td>
                   <td className="num">{preview.count}</td>
                   <td className="num">{money(preview.total_cents)}</td>
                 </tr>
@@ -171,7 +171,7 @@ function ReturnDialog({ item, onClose, onDone }: { item: any; onClose: () => voi
         </Field>
       </div>
       <Check checked={feeInvoice} onChange={setFeeInvoice} label="Gebühr als Rechnungsentwurf an den Kunden anlegen" />
-      <Field label="Notiz">
+      <Field label="Note">
         <Textarea value={note} onChange={setNote} rows={2} />
       </Field>
     </Modal>
@@ -238,7 +238,7 @@ function RunDialog({ id, onClose, onChanged }: { id: string; onClose: () => void
           )}
           {(r.status === 'draft' || (r.status === 'submitted' && !r.counts?.paid && !r.counts?.returned)) && (
             <button className="btn danger" onClick={cancel}>
-              {r.status === 'draft' ? 'Verwerfen' : 'Zurückziehen'}
+              {r.status === 'draft' ? "Discard" : "Unpublish"}
             </button>
           )}
         </>
@@ -260,8 +260,8 @@ function RunDialog({ id, onClose, onChanged }: { id: string; onClose: () => void
         <table className="sepa-table">
           <thead>
             <tr>
-              <th>{debit ? 'Rechnung' : 'Empfänger'}</th>
-              <th className="num">Betrag</th>
+              <th>{debit ? "Invoice" : "Recipients"}</th>
+              <th className="num">Amount</th>
               {debit && <th>Sequenz</th>}
               <th>Status</th>
               <th />
@@ -289,7 +289,7 @@ function RunDialog({ id, onClose, onChanged }: { id: string; onClose: () => void
                   <div className="sepa-actions">
                     {x.status === 'submitted' && (
                       <button className="btn secondary small" onClick={() => run(() => api.post(`/api/sepa/items/${x.id}/paid`), debit ? 'Als bezahlt markiert' : 'Als ausgeführt markiert')}>
-                        {debit ? 'Bezahlt' : 'Ausgeführt'}
+                        {debit ? "Paid" : 'Ausgeführt'}
                       </button>
                     )}
                     {debit && (x.status === 'submitted' || x.status === 'paid') && (
@@ -396,10 +396,10 @@ export function TransfersTab() {
         {lines.map((l, i) => (
           <div key={i} className="sepa-line">
             <div className="row">
-              <Field label="Empfänger">
+              <Field label="Recipients">
                 <Input value={l.name} onChange={setLine(i, 'name')} maxLength={70} />
               </Field>
-              <Field label="Betrag (€)">
+              <Field label="Amount (€)">
                 <Input value={l.amount} onChange={setLine(i, 'amount')} inputMode="decimal" placeholder="0,00" />
               </Field>
             </div>
@@ -415,8 +415,7 @@ export function TransfersTab() {
               <Input value={l.reference} onChange={setLine(i, 'reference')} maxLength={140} />
             </Field>
             <button className="btn secondary small" onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}>
-              Zeile entfernen
-            </button>
+              Remove row</button>
           </div>
         ))}
       </Panel>

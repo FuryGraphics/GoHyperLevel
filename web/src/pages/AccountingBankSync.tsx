@@ -142,13 +142,11 @@ export function BankSyncPanel({ onSynced }: { onSynced: () => void }) {
                     )}{' '}
                     {s.can_manage && (c.status === 'expired' || c.renew_soon) && (
                       <button className="btn small" onClick={() => setConnect({ bank: c.bank, country: c.country, psu_type: c.psu_type })}>
-                        Neu verbinden
-                      </button>
+                        Reconnect</button>
                     )}{' '}
                     {s.can_manage && (
                       <button className="btn ghost small" onClick={() => disconnect(c)} aria-label={`${c.bank} trennen`}>
-                        Trennen
-                      </button>
+                        Disconnect</button>
                     )}
                   </td>
                 </tr>
@@ -189,8 +187,7 @@ function ConnectDialog({ preset, onClose }: { preset: { bank?: string; country?:
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" disabled={!chosen || going} onClick={go}>
             {going ? 'Weiter zur Bank …' : 'Weiter zur Bank'}
           </button>
@@ -199,7 +196,7 @@ function ConnectDialog({ preset, onClose }: { preset: { bank?: string; country?:
     >
       <div className="row" style={{ gap: 10 }}>
         <div style={{ width: 180 }}>
-          <Field label="Land">
+          <Field label="Country">
             <Select value={country} onChange={(v) => (setCountry(v), setBank(''))} options={COUNTRIES} />
           </Field>
         </div>
@@ -257,7 +254,7 @@ function AgencyDialog({ onClose }: { onClose: () => void }) {
     const body: Record<string, unknown> = { app_id: appId ?? c?.app_id ?? '' };
     if (clear) body.private_key = null;
     else if (key.trim()) body.private_key = key.trim();
-    if ((await act(() => api.put('/api/accounting/bank/sync/agency', body), 'Gespeichert')) !== undefined) {
+    if ((await act(() => api.put('/api/accounting/bank/sync/agency', body), "Saved")) !== undefined) {
       setKey('');
       void cur.reload();
     }
@@ -270,11 +267,9 @@ function AgencyDialog({ onClose }: { onClose: () => void }) {
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Schließen
-          </button>
+            Close</button>
           <button className="btn" onClick={() => save()}>
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
@@ -301,11 +296,10 @@ function AgencyDialog({ onClose }: { onClose: () => void }) {
             <Textarea value={key} onChange={setKey} rows={6} placeholder={c.key_set ? '•••••••• (hinterlegt)' : PEM_HINT} spellCheck={false} autoComplete="off" style={{ fontFamily: 'monospace', fontSize: 12 }} />
           </Field>
           <div className="row" style={{ alignItems: 'center' }}>
-            {c.ready ? <Badge tone="green">Eingerichtet</Badge> : <Badge tone="yellow">Noch nicht eingerichtet</Badge>}
+            {c.ready ? <Badge tone="green">Eingerichtet</Badge> : <Badge tone="yellow">Not set up yet</Badge>}
             {c.key_set && (
               <button className="btn ghost small" onClick={() => confirmAsk('Den privaten Schlüssel entfernen? Danach ruft keine Bankverbindung mehr ab.') && save(true)}>
-                Schlüssel entfernen
-              </button>
+                Remove keys</button>
             )}
           </div>
         </>

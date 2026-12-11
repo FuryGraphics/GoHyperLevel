@@ -175,7 +175,7 @@ export function GenImageModal({ onPick, onClose, aspect }: { onPick: (u: PickedU
   const running = !!job && ACTIVE.includes(job.status);
   return (
     <Modal
-      title="KI-Bild generieren"
+      title="Generate AI image"
       onClose={onClose}
       wide
       footer={
@@ -193,10 +193,10 @@ export function GenImageModal({ onPick, onClose, aspect }: { onPick: (u: PickedU
       ) : (
         <>
           <div className="grid2">
-            <Field label="Anbieter">
+            <Field label="Provider">
               <Select value={conn?.id ?? ''} onChange={(v) => (setConnId(v), setModel(''))} options={conns.map((c) => [c.id, `${c.label} (${c.provider})`])} />
             </Field>
-            <Field label="Modell" hint="Vorschlag wählen oder beliebige Modell-ID eintragen">
+            <Field label="Model" hint="Vorschlag wählen oder beliebige Modell-ID eintragen">
               <input list={listId} value={model} onChange={(e) => setModel(e.target.value)} placeholder={models[0]?.id ?? conn?.model ?? 'Modell-ID'} />
               <datalist id={listId}>
                 {models.map((m) => (
@@ -224,9 +224,9 @@ export function GenImageModal({ onPick, onClose, aspect }: { onPick: (u: PickedU
               {job.status === 'succeeded' && (
                 <div className="gm-pick">
                   {job.results.map((r, i) => (
-                    <button key={r.url} type="button" className="gm-pick-item" onClick={() => take(i)} disabled={busy} title="Übernehmen">
+                    <button key={r.url} type="button" className="gm-pick-item" onClick={() => take(i)} disabled={busy} title="Apply">
                       <img src={r.url} alt="" />
-                      <span className="btn small">Übernehmen</span>
+                      <span className="btn small">Apply</span>
                     </button>
                   ))}
                 </div>
@@ -261,7 +261,7 @@ export function GenMediaStep({ type, step, set, customFields }: { type: string; 
           <Select value={step.connection_id ?? ''} onChange={(v) => set({ connection_id: v || undefined })} options={[['', 'Standard des Sub-Accounts'], ...conns.map((c) => [c.id, `${c.label} (${c.provider})`] as [string, string])]} />
         </Field>
         <Field label="Modell (optional)">
-          <input list={listId} value={step.model ?? ''} onChange={(e) => set({ model: e.target.value })} placeholder={models[0]?.id ?? 'Standard'} />
+          <input list={listId} value={step.model ?? ''} onChange={(e) => set({ model: e.target.value })} placeholder={models[0]?.id ?? "Default"} />
           <datalist id={listId}>
             {models.map((m) => (
               <option key={m.id} value={m.id}>
@@ -297,17 +297,17 @@ export function GenMediaStep({ type, step, set, customFields }: { type: string; 
           </div>
         </>
       )}
-      <Field label="Ergebnis">
+      <Field label="Result">
         <Select value={step.target ?? 'none'} onChange={(v) => set({ target: v })} options={[['none', 'Nur im KI-Studio'], ['field', 'In ein eigenes Feld des Kontakts (Link)'], ['note', 'Als Notiz mit Anhang am Kontakt'], ...(cap !== 'audio_tts' ? [['social_draft', 'Als Social-Post-Entwurf'] as [string, string]] : [])]} />
       </Field>
       {step.target === 'field' && (
-        <Field label="Feld">
-          <Select value={step.field ?? ''} onChange={(v) => set({ field: v })} placeholder="Feld wählen…" options={fields} />
+        <Field label="Field">
+          <Select value={step.field ?? ''} onChange={(v) => set({ field: v })} placeholder="Choose a field…" options={fields} />
         </Field>
       )}
       {step.target === 'social_draft' && (
         <>
-          <Field label="Kanäle">
+          <Field label="Channels">
             <div className="social-pick">
               {(social.data?.channels ?? []).filter((c: any) => (cap === 'video' ? c.video : c.supported) && !c.disabled).map((c: any) => {
                 const on = (step.integration_ids ?? []).includes(c.id);

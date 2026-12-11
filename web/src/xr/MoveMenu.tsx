@@ -36,8 +36,7 @@ export function MoveMenu({ what, targets, current, onMove, title = 'Verschieben 
         onPointerDown={(e) => e.stopPropagation()}
         draggable={false}
       >
-        <Icon name="move" size={16} /> Verschieben
-      </button>
+        <Icon name="move" size={16} /> Move</button>
       {/* In a portal: the card is transformed on hover (a fixed dialog inside it would be placed and clipped by the card), and the
           wrapper keeps clicks in the dialog from reaching the card's own click handler (React events bubble through portals). */}
       {open &&

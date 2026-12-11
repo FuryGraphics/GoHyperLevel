@@ -371,7 +371,7 @@ export function Handover() {
           <small>{r ? r.detail : 'wird geprüft …'}</small>
         </span>
         <Link to={c.to} className="small">
-          {st === 'ok' ? 'Ansehen' : 'Einrichten'}
+          {st === 'ok' ? "View" : "Set up"}
         </Link>
       </li>
     );
@@ -399,8 +399,7 @@ export function Handover() {
                   <span className="ho-ico">!</span>
                   <span className="grow">{c.text}</span>
                   <Link to={c.to} className="small">
-                    Öffnen
-                  </Link>
+                    Open</Link>
                 </li>
               ))}
             </ul>
@@ -433,7 +432,7 @@ export function Handover() {
           </p>
         </div>
         <div>
-          <h3>Dieser Sub-Account{loc ? `: ${loc}` : ''}</h3>
+          <h3>This sub-account{loc ? `: ${loc}` : ''}</h3>
           <ul className="ho-list">
             {CHECKS.filter((c) => c.scope === 'location').map((c) => (
               <Row key={c.key} c={c} />

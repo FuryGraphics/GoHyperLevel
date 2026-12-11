@@ -6,6 +6,9 @@ production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ## [Unreleased]
 
+### Changed
+- The app is English-only. English is forced on load (saved language, this device, and the browser no longer switch the UI to German). Guided tours, the agency project list, the install banner, public forms, booking, reviews, and live chat use US English. API errors are English unless a client sends `x-pghl-lang: de`.
+
 ## [1.0.77] – 2026-11-25
 
 ### Added

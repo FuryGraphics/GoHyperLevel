@@ -139,12 +139,11 @@ export function Calls({ tab, item }: { tab?: string; item?: string }) {
   const cur = tops.some(([k]) => k === tab) ? tab! : 'log';
   return (
     <>
-      <PageHead title="Anrufe" sub="Ein- und ausgehende Anrufe über Twilio – verpasste Anrufe, Telefonmenüs, Nummern, Power-Dialer und Gesprächsauswertung">
+      <PageHead title="Calls" sub="Ein- und ausgehende Anrufe über Twilio – verpasste Anrufe, Telefonmenüs, Nummern, Power-Dialer und Gesprächsauswertung">
         <PhoneDialButton />
         {canSettings && (
           <Link to="settings/telephony" className="btn secondary">
-            Einstellungen
-          </Link>
+            Settings</Link>
         )}
       </PageHead>
       <div style={{ margin: '0 0 12px' }} data-tour="calls-tabs">
@@ -186,8 +185,8 @@ function CallLog() {
       {st && (
         <SortableGrid id="calls-stats" className="stats" data-tour="calls-stats">
           <Stat label={`Anrufe (${st.days} Tage)`} value={st.total} sub={`${st.inbound} eingehend · ${st.outbound} ausgehend`} />
-          <Stat label="Verpasst" value={st.missed + st.voicemail} sub={`davon ${st.voicemail} mit Voicemail`} />
-          <Stat label="Angenommen" value={st.answered} sub={st.total ? `${Math.round((st.answered / st.total) * 100)} % aller Anrufe` : '–'} />
+          <Stat label="Missed" value={st.missed + st.voicemail} sub={`davon ${st.voicemail} mit Voicemail`} />
+          <Stat label="Answered" value={st.answered} sub={st.total ? `${Math.round((st.answered / st.total) * 100)} % aller Anrufe` : '–'} />
           <Stat label="Gesprächszeit" value={`${Math.floor(st.talk_seconds / 3600)}:${String(Math.floor((st.talk_seconds % 3600) / 60)).padStart(2, '0')} h`} />
         </SortableGrid>
       )}
@@ -205,10 +204,10 @@ function CallLog() {
             <thead>
               <tr>
                 <th></th>
-                <th>Kontakt</th>
+                <th>Contact</th>
                 <th>Status</th>
-                <th>Dauer</th>
-                <th>Wann</th>
+                <th>Duration</th>
+                <th>When</th>
                 <th>Voicemail / Aufnahme</th>
                 <th></th>
               </tr>
@@ -223,7 +222,7 @@ function CallLog() {
                       <Icon name={callIcon(c)} />
                     </td>
                     <td>
-                      {c.contact_id ? <Link to={`contacts/${c.contact_id}`}>{c.contact_name || name(c)}</Link> : <span className="muted">Unbekannt</span>}
+                      {c.contact_id ? <Link to={`contacts/${c.contact_id}`}>{c.contact_name || name(c)}</Link> : <span className="muted">Unknown</span>}
                       <div className="muted small">{number || 'Nummer unterdrückt'}</div>
                       <CallMeta c={c} />
                     </td>
@@ -304,7 +303,7 @@ export function TelephonySettings() {
     const { account_sid, auth_token, numbers, forward_to, ring_timeout, hours_mode, hours, greeting, voicemail, max_length, transcribe, record_inbound, record_outbound, record_announce, record_announce_text, retention_recordings_days, retention_voicemail_days, notify_missed, notify_voicemail } = s;
     const r = await act(
       () => api.put('/api/telephony/settings', { account_sid, auth_token, numbers, forward_to, ring_timeout, hours_mode, hours, greeting, voicemail, max_length, transcribe, record_inbound, record_outbound, record_announce, record_announce_text, retention_recordings_days, retention_voicemail_days, notify_missed, notify_voicemail }),
-      'Gespeichert',
+      "Saved",
     );
     if (r) {
       data.setData(r);
@@ -326,7 +325,7 @@ export function TelephonySettings() {
           <h2>
             <Icon name="phone" size={18} /> Twilio-Zugang <SignupLink id="twilio" />
           </h2>
-          {d.ready ? <Badge tone="green">Bereit</Badge> : <Badge tone="yellow">Es fehlt: {d.missing.join(', ')}</Badge>}
+          {d.ready ? <Badge tone="green">Ready</Badge> : <Badge tone="yellow">Es fehlt: {d.missing.join(', ')}</Badge>}
         </div>
         <p className="muted small">
           Account SID und Auth Token stehen in der Twilio-Konsole auf der Startseite (deutsche Nummern brauchen einen Adressnachweis).
@@ -335,7 +334,7 @@ export function TelephonySettings() {
         <Field label="Account SID">
           <Input value={s.account_sid} onChange={(v) => set({ account_sid: v })} placeholder={d.uses_sms_credentials ? 'aus den SMS-Einstellungen' : 'AC…'} autoComplete="off" />
         </Field>
-        <Field label="Auth Token" hint="Wird verschlüsselt gespeichert und nie wieder angezeigt.">
+        <Field label="Auth Token" hint="Stored encrypted and never shown again.">
           <Input type="password" value={s.auth_token} onChange={(v) => set({ auth_token: v })} placeholder={d.uses_sms_credentials ? 'aus den SMS-Einstellungen' : ''} autoComplete="new-password" />
         </Field>
         <Field label="Twilio-Nummer(n)" hint={d.effective_numbers.length && !s.numbers ? `Aus den SMS-Einstellungen: ${d.effective_numbers.join(', ')}` : 'Mehrere mit Komma trennen; die erste ist Absender bei Klick-Anrufen.'}>
@@ -371,8 +370,7 @@ export function TelephonySettings() {
                           }
                         }}
                       >
-                        Verbinden
-                      </button>
+                        Connect</button>
                     )}
                   </td>
                 </tr>
@@ -486,8 +484,7 @@ export function TelephonySettings() {
       <div className="card" style={{ flex: '1 1 100%' }}>
         <div className="actions">
           <button className="btn" onClick={save}>
-            Speichern
-          </button>
+            Save</button>
           <button
             className="btn secondary"
             disabled={!d.ready || busy === 'test'}

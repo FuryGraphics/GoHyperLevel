@@ -37,11 +37,11 @@ function NewHook({ triggers, onClose, onDone }: { triggers: any[]; onClose: () =
       <p className="muted small" style={{ marginTop: 0 }}>
         Zapier, Make und n8n legen ihre Abos selbst an. Hier kannst du eine eigene URL von Hand eintragen.
       </p>
-      <Field label="Auslöser">
+      <Field label="Trigger">
         <Select value={f.event} onChange={(v) => setF({ ...f, event: v, filters: {} })} options={triggers.map((x) => [x.key, x.label])} />
       </Field>
       {t && <p className="muted small">{t.description}</p>}
-      <Field label="Ziel-URL">
+      <Field label="Target URL">
         <Input value={f.target_url} onChange={(v) => setF({ ...f, target_url: v })} placeholder="https://…" autoFocus />
       </Field>
       <MoreFields id="resthook-new" label="Filter und Bezeichnung">
@@ -50,7 +50,7 @@ function NewHook({ triggers, onClose, onDone }: { triggers: any[]; onClose: () =
             <Input value={f.filters[flt.key] ?? ''} onChange={(v) => setF({ ...f, filters: { ...f.filters, [flt.key]: v } })} />
           </Field>
         ))}
-        <Field label="Bezeichnung (optional)">
+        <Field label="Label (optional)">
           <Input value={f.label} onChange={(v) => setF({ ...f, label: v })} />
         </Field>
       </MoreFields>
@@ -76,8 +76,7 @@ function DeliveryDetail({ id, onClose, onChange }: { id: string; onClose: () => 
       footer={
         x && x.status !== 'pending' ? (
           <button className="btn" disabled={busy} onClick={retry}>
-            <Icon name="refresh" /> Erneut senden
-          </button>
+            <Icon name="refresh" /> Send again</button>
         ) : undefined
       }
     >
@@ -91,11 +90,11 @@ function DeliveryDetail({ id, onClose, onChange }: { id: string; onClose: () => 
               <Badge tone={DELIVERY[x.status]?.[1] ?? 'gray'}>{DELIVERY[x.status]?.[0] ?? x.status}</Badge>
             </div>
             <div>
-              <span className="muted small">Auslöser</span>
+              <span className="muted small">Trigger</span>
               <code>{x.event}</code>
             </div>
             <div>
-              <span className="muted small">Versuche</span>
+              <span className="muted small">Attempts</span>
               {x.attempts}
             </div>
             <div>
@@ -103,7 +102,7 @@ function DeliveryDetail({ id, onClose, onChange }: { id: string; onClose: () => 
               {x.response_status ?? '–'}
             </div>
             <div>
-              <span className="muted small">Dauer</span>
+              <span className="muted small">Duration</span>
               {x.duration_ms != null ? `${x.duration_ms} ms` : '–'}
             </div>
             <div>
@@ -117,7 +116,7 @@ function DeliveryDetail({ id, onClose, onChange }: { id: string; onClose: () => 
           <pre className="hook-pre">{JSON.stringify(x.payload, null, 2)}</pre>
           {x.response_body ? (
             <>
-              <h3 className="integ-h">Antwort</h3>
+              <h3 className="integ-h">Answer</h3>
               <pre className="hook-pre">{x.response_body}</pre>
             </>
           ) : null}
@@ -168,8 +167,8 @@ export function RestHooksPanel() {
             <table className="t hook-table">
               <thead>
                 <tr>
-                  <th>Auslöser</th>
-                  <th>Ziel</th>
+                  <th>Trigger</th>
+                  <th>Goal</th>
                   <th>Status</th>
                   <th />
                 </tr>
@@ -197,16 +196,13 @@ export function RestHooksPanel() {
                     </td>
                     <td className="hook-btns">
                       <button className="btn small secondary" onClick={() => act(() => api.post(`/api/hooks/${h.id}/test`, {}), 'Beispiel gesendet').then(reloadAll)}>
-                        Testen
-                      </button>
+                        Test</button>
                       {h.status === 'active' ? (
                         <button className="btn small ghost" onClick={() => act(() => api.patch(`/api/hooks/${h.id}`, { status: 'paused' })).then(reloadAll)}>
-                          Pausieren
-                        </button>
+                          Pause</button>
                       ) : (
                         <button className="btn small ghost" onClick={() => act(() => api.patch(`/api/hooks/${h.id}`, { status: 'active' }), 'Wieder aktiv').then(reloadAll)}>
-                          Aktivieren
-                        </button>
+                          Turn on</button>
                       )}
                       <button className="btn small ghost" aria-label="Abo löschen" onClick={() => confirmAsk('Abo löschen? Das Tool bekommt dann keine Ereignisse mehr.') && act(() => api.del(`/api/hooks/${h.id}`)).then(reloadAll)}>
                         <Icon name="trash" />
@@ -230,9 +226,9 @@ export function RestHooksPanel() {
               7 Tage: {counts.success ?? 0} zugestellt · {counts.retrying ?? 0} in Wiederholung · {(counts.failed ?? 0) + (counts.gone ?? 0)} fehlgeschlagen
             </span>
             <div style={{ width: 180 }}>
-              <Select value={status} onChange={setStatus} placeholder="Alle Status" options={Object.entries(DELIVERY).map(([k, [l]]) => [k, l])} />
+              <Select value={status} onChange={setStatus} placeholder="All statuses" options={Object.entries(DELIVERY).map(([k, [l]]) => [k, l])} />
             </div>
-            <button className="btn small secondary" onClick={() => log.reload()} aria-label="Aktualisieren">
+            <button className="btn small secondary" onClick={() => log.reload()} aria-label="Update">
               <Icon name="refresh" />
             </button>
           </div>
@@ -245,11 +241,11 @@ export function RestHooksPanel() {
               <table className="t hook-table">
                 <thead>
                   <tr>
-                    <th>Zeit</th>
-                    <th>Auslöser</th>
-                    <th>Ziel</th>
+                    <th>Time</th>
+                    <th>Trigger</th>
+                    <th>Goal</th>
                     <th>Status</th>
-                    <th className="num">Versuche</th>
+                    <th className="num">Attempts</th>
                     <th className="num">HTTP</th>
                   </tr>
                 </thead>
@@ -295,7 +291,7 @@ function ApiQuickRef() {
   const origin = location.origin;
   return (
     <div className="card" data-tour="api-quickref">
-      <h2>Schnellstart</h2>
+      <h2>Quick start</h2>
       <p className="muted small" style={{ marginTop: 0 }}>
         Fertige Verbindungen liegen im Repo unter <code>integrations/zapier</code>, <code>integrations/make</code> und <code>integrations/n8n</code>. OpenAPI für Postman, Insomnia oder n8n:
       </p>

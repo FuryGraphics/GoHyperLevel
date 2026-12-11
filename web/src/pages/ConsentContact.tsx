@@ -42,16 +42,15 @@ function RecordDialog({ contact, onClose, onDone, mode }: { contact: any; onClos
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" onClick={submit} disabled={give ? !doi && !note.trim() && !text.trim() : false} data-tour="consent-record-save">
-            {give ? (doi ? 'Bestätigungs-Mail senden' : 'Speichern') : 'Widerruf speichern'}
+            {give ? (doi ? 'Bestätigungs-Mail senden' : "Save") : 'Widerruf speichern'}
           </button>
         </>
       }
     >
       <div className="grid2">
-        <Field label="Kanal">
+        <Field label="Channel">
           <Select value={channel} onChange={(v) => (setChannel(v), setPurposes([]))} options={give ? CHANNELS.map(([k, l]) => [k, l]) : [['all', 'Alle Kanäle'], ...CHANNELS]} />
         </Field>
         <Field label="Zweck" hint={give ? undefined : 'Nichts angehakt = alle Zwecke'}>
@@ -76,7 +75,7 @@ function RecordDialog({ contact, onClose, onDone, mode }: { contact: any; onClos
           {channel === 'email' && <Check checked={doi} onChange={setDoi} label="Stattdessen per Double-Opt-in anfragen (die Person bekommt eine Bestätigungs-Mail; erst ihr Klick zählt)" />}
         </>
       )}
-      {!give && <Field label="Notiz (optional)"><Textarea value={note} onChange={setNote} placeholder="z. B. Per E-Mail widerrufen am …" /></Field>}
+      {!give && <Field label="Note (optional)"><Textarea value={note} onChange={setNote} placeholder="z. B. Per E-Mail widerrufen am …" /></Field>}
     </Modal>
   );
 }

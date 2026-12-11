@@ -286,8 +286,7 @@ export function Workspace({ renderPage }: { renderPage: (route: string[]) => Rea
   const bar = (
     <header className="ws-bar" data-tour="ws-bar">
       <h1>
-        <Icon name="columns3" size={22} /> Arbeitsfläche
-      </h1>
+        <Icon name="columns3" size={22} /> Workspace</h1>
       {!compact && (
         <div className="ap-seg" role="radiogroup" aria-label="Anzahl Panels" data-tour="ws-count">
           {[2, 3, 4].map((n) => (
@@ -309,8 +308,7 @@ export function Workspace({ renderPage }: { renderPage: (route: string[]) => Rea
         </span>
       )}
       <button type="button" className="btn ghost small" onClick={() => setState(defaultState(Math.min(max, 4)))}>
-        <Icon name="reset" size={15} /> Zurücksetzen
-      </button>
+        <Icon name="reset" size={15} /> Reset</button>
     </header>
   );
 

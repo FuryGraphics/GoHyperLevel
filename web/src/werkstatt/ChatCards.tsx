@@ -97,8 +97,7 @@ function BuildCard({ buildId, cardId, onNavigate }: { buildId: string; cardId: s
         <div className="head">
           <strong>{b.plan?.title ?? b.title}</strong> <StatusBadge b={b} />
           <button className="btn ghost small" onClick={() => onNavigate(`werkstatt/${b.id}`)}>
-            Öffnen
-          </button>
+            Open</button>
         </div>
       </div>
     );
@@ -167,7 +166,7 @@ function Steps({ b }: { b: Build }) {
   const log = (b.log ?? []).slice(-6);
   if (!log.length) return null;
   return (
-    <ol className="wk-chat-steps" aria-label="Schritte">
+    <ol className="wk-chat-steps" aria-label="Steps">
       {log.map((l, i) => (
         <li key={`${l.at}-${i}`} className={l.level === 'error' ? 'err' : i === log.length - 1 && b.status === 'building' ? 'now' : ''}>
           <span aria-hidden>{l.level === 'error' ? '✗' : i === log.length - 1 && b.status === 'building' ? '›' : '✓'}</span> {l.text}
@@ -204,7 +203,7 @@ function Done({ b, reload, onNavigate, onNested }: { b: Build; reload: () => voi
         <>
           {(b.created ?? []).length > 0 && (
             <>
-              <h4>Angelegt</h4>
+              <h4>Created</h4>
               <ul>
                 {b.created!.map((c, i) => (
                   <li key={i} style={c.undone ? { textDecoration: 'line-through' } : undefined}>
@@ -216,10 +215,9 @@ function Done({ b, reload, onNavigate, onNested }: { b: Build; reload: () => voi
           )}
           <div className="actions">
             <button className="btn secondary small" onClick={() => onNavigate(`werkstatt/${b.id}`)}>
-              Öffnen
-            </button>
+              Open</button>
             {b.undoable && (
-              <button className="btn ghost small" onClick={async () => (await act(() => api.post(`/api/werkstatt/builds/${b.id}/undo`), 'Rückgängig gemacht')) && reload()}>
+              <button className="btn ghost small" onClick={async () => (await act(() => api.post(`/api/werkstatt/builds/${b.id}/undo`), "Undone")) && reload()}>
                 <Icon name="undo" size={14} /> Alles rückgängig machen
               </button>
             )}
@@ -305,8 +303,7 @@ function PluginPreview({ pluginId, onNavigate, onNested, onChanged, showBadges }
       )}
       <div className="actions" data-tour="agent-wk-actions">
         <button className="btn small" onClick={open}>
-          <Icon name="play" size={14} /> Öffnen
-        </button>
+          <Icon name="play" size={14} /> Open</button>
         {p.can_manage && p.status === 'active' && (
           <button className="btn secondary small" aria-expanded={change} onClick={() => setChange(!change)}>
             <Icon name="hammer" size={14} /> {NAMES.change}
@@ -319,8 +316,7 @@ function PluginPreview({ pluginId, onNavigate, onNested, onChanged, showBadges }
         )}
         {p.can_manage && (
           <button className="btn ghost small" onClick={discard}>
-            Verwerfen
-          </button>
+            Discard</button>
         )}
       </div>
       {change && (
@@ -332,8 +328,7 @@ function PluginPreview({ pluginId, onNavigate, onNested, onChanged, showBadges }
               <Icon name="hammer" size={14} /> Neue Version bauen
             </button>
             <button className="btn ghost small" onClick={() => setChange(false)}>
-              Abbrechen
-            </button>
+              Cancel</button>
           </div>
         </div>
       )}

@@ -16,18 +16,16 @@ export function EmbedHosts({ onClose }: { onClose: () => void }) {
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Schließen
-          </button>
+            Close</button>
           {data?.can_edit && (
             <button
               className="btn"
               onClick={async () => {
                 const hosts = text.split(/[\s,;]+/).filter(Boolean);
-                if (await act(() => api.put('/api/boards/embed-hosts', { hosts }), 'Gespeichert')) onClose();
+                if (await act(() => api.put('/api/boards/embed-hosts', { hosts }), "Saved")) onClose();
               }}
             >
-              Speichern
-            </button>
+              Save</button>
           )}
         </>
       }

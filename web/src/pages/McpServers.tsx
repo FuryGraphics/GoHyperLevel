@@ -73,17 +73,16 @@ export function McpServers({ agency = false }: { agency?: boolean }) {
                 </span>
                 <div className="cx-conn-main">
                   <strong>
-                    {s.name} {s.scope === 'agency' && !agency && <Badge tone="purple">Agentur</Badge>}
+                    {s.name} {s.scope === 'agency' && !agency && <Badge tone="purple">Agency</Badge>}
                   </strong>
                   <span className="muted small">
                     {s.url_hint} · {s.enabled_count}/{s.tools_count} Werkzeuge frei{s.expose_mcp ? ' · über /mcp' : ''}
                   </span>
                 </div>
                 <Badge tone={AUTH[s.auth]?.[1] ?? 'gray'}>{AUTH[s.auth]?.[0] ?? s.auth}</Badge>
-                {s.connection.needed && !s.connection.connected ? <Badge tone="yellow">nicht verbunden</Badge> : s.status === 'error' ? <Badge tone="red">Fehler</Badge> : s.changed.length ? <Badge tone="yellow">geändert</Badge> : s.status === 'ok' ? <Badge tone="green">OK</Badge> : <Badge>neu</Badge>}
+                {s.connection.needed && !s.connection.connected ? <Badge tone="yellow">nicht verbunden</Badge> : s.status === 'error' ? <Badge tone="red">error</Badge> : s.changed.length ? <Badge tone="yellow">changed</Badge> : s.status === 'ok' ? <Badge tone="green">OK</Badge> : <Badge>neu</Badge>}
                 <button className="btn small secondary" onClick={() => setOpenId(s.id)}>
-                  Öffnen
-                </button>
+                  Open</button>
               </div>
             ))}
           </div>
@@ -92,7 +91,7 @@ export function McpServers({ agency = false }: { agency?: boolean }) {
         )}
       </div>
       <div className="card" data-tour="mcp-presets">
-        <h2>Vorlagen</h2>
+        <h2>Templates</h2>
         <p className="muted small">
           Bekannte MCP-Server mit Link zur Anleitung. <Badge tone="purple">OAuth</Badge> = „Verbinden“ mit Anmeldung beim Anbieter (meist mit automatischer Registrierung), <Badge tone="blue">Token</Badge> = Schlüssel des Anbieters eintragen.
         </p>
@@ -114,8 +113,7 @@ export function McpServers({ agency = false }: { agency?: boolean }) {
                   {p.signup && <SignupLink id={p.signup} />}
                 </span>
                 <button className="btn small" onClick={() => setForm({ name: p.name.replace(/ \(.*\)$/, ''), url: p.url, auth: p.auth, transport: p.transport, header_name: p.header_name ?? 'Authorization', preset: p.id, token_hint: p.token_hint, expose_agent: true, expose_mcp: false, token_scope: 'server', share: ['*'], allow_private: false, self_hosted: p.self_hosted })}>
-                  Hinzufügen
-                </button>
+                  Add</button>
               </div>
             </div>
           ))}
@@ -169,7 +167,7 @@ function ServerForm({ agency, base, initial, canInternal, locations, callbackUrl
     }
     if (canInternal) body.allow_private = !!f.allow_private;
     if (agency) body.share = f.share?.includes('*') ? '*' : (f.share ?? []);
-    const r = await act(() => (editing ? api.patch<Json>(`${base}/${f.id}`, body) : api.post<Json>(base, body)), 'Gespeichert');
+    const r = await act(() => (editing ? api.patch<Json>(`${base}/${f.id}`, body) : api.post<Json>(base, body)), "Saved");
     if (r) onSaved(r);
   };
   const scopes: [string, string][] = agency
@@ -189,8 +187,7 @@ function ServerForm({ agency, base, initial, canInternal, locations, callbackUrl
       wide
       footer={
         <button className="btn" disabled={!f.name || !(f.url_new ?? f.url)} onClick={save}>
-          Speichern
-        </button>
+          Save</button>
       }
     >
       <div data-tour="mcp-form">
@@ -252,7 +249,7 @@ function ServerForm({ agency, base, initial, canInternal, locations, callbackUrl
         )}
         {agency && (
           <Field label="Für welche Sub-Accounts">
-            <Check checked={!!f.share?.includes('*')} onChange={(v) => set({ share: v ? ['*'] : [] })} label="Alle Sub-Accounts" />
+            <Check checked={!!f.share?.includes('*')} onChange={(v) => set({ share: v ? ['*'] : [] })} label="All sub-accounts" />
             {!f.share?.includes('*') && (
               <div className="grid2">
                 {locations.map((l) => (
@@ -321,13 +318,12 @@ function ServerDetail({ agency, base, id, onClose, onEdit }: { agency: boolean; 
                 if (r?.url) location.href = r.url;
               }}
             >
-              {conn.connected ? 'Neu verbinden' : 'Verbinden'}
+              {conn.connected ? "Reconnect" : "Connect"}
             </button>
           )}
           {ownOAuth && conn.connected && (
             <button className="btn small ghost" onClick={async () => (await run('disc', () => api.del(`${base}/${id}/oauth`), 'Getrennt')) && s.reload()}>
-              Trennen
-            </button>
+              Disconnect</button>
           )}
           <button
             className="btn small secondary"
@@ -338,16 +334,14 @@ function ServerDetail({ agency, base, id, onClose, onEdit }: { agency: boolean; 
               s.reload();
             }}
           >
-            {busy === 'test' ? 'Teste …' : 'Testen'}
+            {busy === 'test' ? "Testing …" : "Test"}
           </button>
           {v.editable && (
             <>
               <button className="btn small ghost" onClick={() => onEdit(v)}>
-                Bearbeiten
-              </button>
-              <button className="btn small ghost" onClick={async () => confirmAsk(`${v.name} löschen? Workflows mit seinen Werkzeugen schlagen dann fehl.`) && (await act(() => api.del(`${base}/${id}`), 'Gelöscht')) && onClose()}>
-                Löschen
-              </button>
+                Edit</button>
+              <button className="btn small ghost" onClick={async () => confirmAsk(`${v.name} löschen? Workflows mit seinen Werkzeugen schlagen dann fehl.`) && (await act(() => api.del(`${base}/${id}`), "Deleted")) && onClose()}>
+                Delete</button>
             </>
           )}
         </div>
@@ -363,7 +357,7 @@ function ServerDetail({ agency, base, id, onClose, onEdit }: { agency: boolean; 
           <div className="small" style={{ marginBottom: 8 }}>
             {v.changed.map((c: Json) => (
               <div key={c.name}>
-                <Badge tone="yellow">geändert</Badge> <code>{c.name}</code>: {c.why}
+                <Badge tone="yellow">changed</Badge> <code>{c.name}</code>: {c.why}
               </div>
             ))}
           </div>
@@ -388,8 +382,7 @@ function ServerDetail({ agency, base, id, onClose, onEdit }: { agency: boolean; 
               Freigaben speichern
             </button>
             <button className="btn small ghost" onClick={async () => (await run('reload', () => api.get(`${base}/${id}/tools?refresh=1`), 'Werkzeuge neu geladen')) && s.reload()}>
-              <Icon name="refresh" size={13} /> Neu laden
-            </button>
+              <Icon name="refresh" size={13} /> Reload</button>
             <button className="btn small ghost" onClick={() => setEnabled(v.tools.filter((t: Json) => t.annotations?.readOnlyHint).map((t: Json) => t.name))}>
               Nur lesende wählen
             </button>
@@ -412,7 +405,7 @@ function ServerDetail({ agency, base, id, onClose, onEdit }: { agency: boolean; 
                   <td>
                     <code className="small">{c.tool}</code>
                   </td>
-                  <td>{c.ok ? <Badge tone="green">OK</Badge> : <Badge tone="red">Fehler</Badge>}</td>
+                  <td>{c.ok ? <Badge tone="green">OK</Badge> : <Badge tone="red">error</Badge>}</td>
                   <td className="muted small">
                     {c.source}
                     {c.location_name && agency ? ` · ${c.location_name}` : ''} · {c.ms} ms{c.error ? ` · ${clip(c.error, 80)}` : ''}
@@ -439,14 +432,13 @@ function TryTool({ server }: { server: Json }) {
   const tool = tools.find((t) => t.name === name);
   return (
     <div className="mcp-try" data-tour="mcp-try">
-      <h4 className="integ-h">Ausprobieren</h4>
+      <h4 className="integ-h">Try it</h4>
       <Field label="Werkzeug">
         <Select value={name} onChange={(v) => (setName(v), setArgs({}), setOut(null))} options={tools.map((t) => [t.name, t.title || t.name] as [string, string])} />
       </Field>
       {tool && <SchemaForm schema={tool.input_schema} values={args} onChange={setArgs} merge={false} />}
       <button className="btn small" onClick={async () => setOut((await act(() => api.post<Json>('/api/mcp-servers/call', { server_id: server.id, tool: name, arguments: args }))) ?? null)}>
-        Ausführen
-      </button>
+        Apply</button>
       {out && (
         <>
           <p className="small">
@@ -497,12 +489,12 @@ export function McpToolStep({ step, set, customFields }: { step: Json; set: (p: 
       <div className="row">
         <div className="grow">
           <Field label="MCP-Server">
-            <Select value={step.server_id} onChange={(v) => set({ server_id: v, tool: '', arguments: {} })} placeholder="wählen…" options={servers.map((s) => [s.id, `${s.name}${s.scope === 'agency' ? ' (Agentur)' : ''}`] as [string, string])} />
+            <Select value={step.server_id} onChange={(v) => set({ server_id: v, tool: '', arguments: {} })} placeholder="choose…" options={servers.map((s) => [s.id, `${s.name}${s.scope === 'agency' ? ' (Agentur)' : ''}`] as [string, string])} />
           </Field>
         </div>
         <div className="grow">
           <Field label="Werkzeug">
-            <Select value={step.tool} onChange={(v) => set({ tool: v, arguments: {} })} placeholder="wählen…" options={(server?.tools ?? []).map((t: Json) => [t.name, t.title || t.name] as [string, string])} />
+            <Select value={step.tool} onChange={(v) => set({ tool: v, arguments: {} })} placeholder="choose…" options={(server?.tools ?? []).map((t: Json) => [t.name, t.title || t.name] as [string, string])} />
           </Field>
         </div>
       </div>
@@ -521,9 +513,9 @@ export function McpToolStep({ step, set, customFields }: { step: Json; set: (p: 
                 <Input value={m.from} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, from: v } : x)) })} placeholder="z. B. id" />
               </div>
               <div className="grow">
-                <Select value={m.to} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, to: v } : x)) })} placeholder="Kontaktfeld" options={targets} />
+                <Select value={m.to} onChange={(v) => set({ map: map.map((x, j) => (j === i ? { ...x, to: v } : x)) })} placeholder="Contact field" options={targets} />
               </div>
-              <button className="icon-btn" aria-label="Entfernen" onClick={() => set({ map: map.filter((_, j) => j !== i) })}>
+              <button className="icon-btn" aria-label="Remove" onClick={() => set({ map: map.filter((_, j) => j !== i) })}>
                 ✕
               </button>
             </div>

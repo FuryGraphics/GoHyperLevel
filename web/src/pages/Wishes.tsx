@@ -114,8 +114,8 @@ function WishList() {
   return (
     <>
       <div className="wish-filters" data-tour="wish-filters">
-        <Input value={q} onChange={setQ} placeholder="Wünsche durchsuchen…" aria-label="Suchen" />
-        <Select value={area} onChange={setArea} placeholder="Alle Bereiche" options={me?.areas ?? []} />
+        <Input value={q} onChange={setQ} placeholder="Wünsche durchsuchen…" aria-label="Search" />
+        <Select value={area} onChange={setArea} placeholder="All areas" options={me?.areas ?? []} />
         <Select value={status} onChange={setStatus} placeholder="Jeder Status" options={me?.board ?? []} />
         <Select
           value={sort}
@@ -141,8 +141,7 @@ function WishList() {
           tour="wish-list"
           action={
             <button className="btn" onClick={() => openReport('wish')}>
-              Wunsch einreichen
-            </button>
+              Submit a wish</button>
           }
         >
           {qd || area || status || mine ? 'Keine Wünsche passen zum Filter.' : 'Noch keine Wünsche – sei die oder der Erste!'}
@@ -176,7 +175,7 @@ function Roadmap() {
       {declined.length > 0 && (
         <details className="card" style={{ marginTop: 14 }}>
           <summary>
-            Abgelehnt <span className="muted">({declined.length})</span>
+            Rejected<span className="muted">({declined.length})</span>
           </summary>
           <div className="wish-list" style={{ marginTop: 10 }}>
             {declined.map((w) => (
@@ -213,8 +212,7 @@ function Changelog() {
             {wishes.length > 0 && (
               <>
                 <h3 className="changelog-h">
-                  <Icon name="idea" size={14} /> Neu
-                </h3>
+                  <Icon name="idea" size={14} /> New</h3>
                 <ul>
                   {wishes.map((e) => (
                     <li key={e.id}>
@@ -228,8 +226,7 @@ function Changelog() {
             {(lines.length > 0 || silent > 0) && (
               <>
                 <h3 className="changelog-h">
-                  <Icon name="bug" size={14} /> Behoben
-                </h3>
+                  <Icon name="bug" size={14} /> Resolved</h3>
                 <ul>
                   {lines.map((e) => (
                     <li key={e.id}>{e.title}</li>
@@ -301,7 +298,7 @@ export function WishDetail({ id }: { id: string }) {
       </div>
       {!data.duplicate_of && w.status.board !== 'declined' && <WishBuilds wishId={w.id} />}
       <div className="card" data-tour="wish-comments">
-        <h2>Kommentare</h2>
+        <h2>Comments</h2>
         <Thread items={data.thread.filter((e: any) => e.type !== 'status')} />
         {!data.duplicate_of && (
           <div style={{ marginTop: 12 }}>
@@ -312,13 +309,12 @@ export function WishDetail({ id }: { id: string }) {
                 disabled={busy || !text.trim()}
                 onClick={async () => {
                   setBusy(true);
-                  const r = await act(() => api.post(`/api/feedback/wishes/${id}/comments`, { body: text }), 'Kommentar gespeichert');
+                  const r = await act(() => api.post(`/api/feedback/wishes/${id}/comments`, { body: text }), "Comment saved");
                   setBusy(false);
                   if (r) (setText(''), setData(r));
                 }}
               >
-                Kommentieren
-              </button>
+                Comment</button>
             </div>
           </div>
         )}
@@ -336,13 +332,11 @@ export function WishesPage() {
   if (!['list', 'roadmap', 'changelog'].includes(sub)) return <WishDetail id={sub} />;
   return (
     <>
-      <PageHead title="Wunschliste" sub={`Was soll ${session.branding.name} als Nächstes können? Stimme für Wünsche ab oder schlag selbst etwas vor.`}>
+      <PageHead title="Wish list" sub={`Was soll ${session.branding.name} als Nächstes können? Stimme für Wünsche ab oder schlag selbst etwas vor.`}>
         <button className="btn secondary" onClick={() => navigate('feedback')}>
-          <Icon name="inbox" size={14} /> Meine Meldungen
-        </button>
+          <Icon name="inbox" size={14} /> My reports</button>
         <button className="btn" data-tour="wish-new" onClick={() => openReport('wish')}>
-          <Icon name="idea" size={14} /> Wunsch einreichen
-        </button>
+          <Icon name="idea" size={14} /> Submit a wish</button>
       </PageHead>
       <Tabs
         tabs={[

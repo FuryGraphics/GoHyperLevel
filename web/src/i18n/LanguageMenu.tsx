@@ -23,7 +23,8 @@ export function LanguageMenu({ className = 'side-iconbtn', tip }: { className?: 
     window.addEventListener('keydown', esc);
     return () => (document.removeEventListener('mousedown', off), window.removeEventListener('keydown', esc));
   }, [pos]);
-  const current = localeNames().find((l) => l.id === locale)?.name ?? locale;
+  const names = localeNames().filter((l) => l.id === 'en');
+  const current = names.find((l) => l.id === locale)?.name ?? 'English';
   const label = t('Sprache: {name}', { name: current });
   const pick = async (l: Locale) => {
     setBusy(true);
@@ -52,7 +53,7 @@ export function LanguageMenu({ className = 'side-iconbtn', tip }: { className?: 
       </button>
       {pos && (
         <div className="lang-pop" role="menu" aria-label={t('Sprache')} style={pos}>
-          {localeNames().map(({ id, name }) => (
+          {names.map(({ id, name }) => (
             <button key={id} type="button" role="menuitemradio" aria-checked={id === locale} lang={id} disabled={busy} autoFocus={id === locale} onClick={() => void pick(id)}>
               <span className="grow">{name}</span>
               {id === locale && <Icon name="check" size={15} />}
@@ -69,7 +70,7 @@ export function LanguageLinks() {
   const locale = useLocale();
   return (
     <nav className="lang-links" aria-label="Sprache · Language" /* i18n-ignore (bilingual on purpose) */>
-      {localeNames().map(({ id, name }) => (
+      {localeNames().filter((l) => l.id === 'en').map(({ id, name }) => (
         <button key={id} type="button" lang={id} aria-pressed={id === locale} onClick={() => void chooseLocale(id, false)}>
           {name}
         </button>
@@ -81,10 +82,9 @@ export function LanguageLinks() {
 /** Settings → Mein Konto. */
 export function LanguageField() {
   const t = useT('core');
-  const locale = useLocale();
   return (
     <Field label={t('Sprache')} tour="account-language" hint={t('Gilt für dich auf allen Geräten. Bereiche, die noch nicht übersetzt sind, bleiben vorerst Deutsch.')}>
-      <Select value={locale} onChange={(v) => isLocale(v) && void chooseLocale(v, true)} options={localeNames().map((l) => [l.id, l.name] as [string, string])} />
+      <Select value="en" onChange={(v) => isLocale(v) && void chooseLocale(v, true)} options={localeNames().filter((l) => l.id === 'en').map((l) => [l.id, l.name] as [string, string])} />
     </Field>
   );
 }

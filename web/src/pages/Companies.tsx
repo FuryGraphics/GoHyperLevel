@@ -69,12 +69,12 @@ function NewCompany({ onClose, onSaved }: { onClose: () => void; onSaved: (c: an
   const save = async () => {
     const r = await act(() => api.post('/api/companies', { ...c, owner_id: c.owner_id || null }));
     if (r) {
-      toast(r.created ? 'Firma angelegt' : `Gibt es schon (${r.domain}) – aktualisiert`);
+      toast(r.created ? "Company created" : `Gibt es schon (${r.domain}) – aktualisiert`);
       onSaved(r);
     }
   };
   return (
-    <Modal title="Neue Firma" onClose={onClose} footer={<button className="btn" disabled={!c.name && !c.domain} onClick={save}>Speichern</button>}>
+    <Modal title="Neue Firma" onClose={onClose} footer={<button className="btn" disabled={!c.name && !c.domain} onClick={save}>Save</button>}>
       <div className="grid2">
         <Field label="Name *" tour="company-name">
           <Input value={c.name} onChange={(v) => setC({ ...c, name: v })} autoFocus placeholder="Muster GmbH" />
@@ -82,24 +82,24 @@ function NewCompany({ onClose, onSaved }: { onClose: () => void; onSaved: (c: an
         <Field label="Domain" hint="Kontakte mit dieser E-Mail-Domain werden verknüpft" tour="company-domain">
           <Input value={c.domain} onChange={(v) => setC({ ...c, domain: v })} placeholder="muster.de" />
         </Field>
-        <Field label="Branche">
+        <Field label="Industry">
           <Input value={c.industry} onChange={(v) => setC({ ...c, industry: v })} />
         </Field>
         {/* Einfach-Modus: the rest behind "Weitere Felder" (Profi: inline, same order as always) */}
         <MoreFields id="company-new" values={[c.size, c.lifecycle_stage === 'lead' ? '' : c.lifecycle_stage, c.owner_id, c.city, c.phone]} count={5}>
-        <Field label="Größe">
+        <Field label="Size">
           <Select value={c.size} onChange={(v) => setC({ ...c, size: v })} placeholder="–" options={SIZES} />
         </Field>
-        <Field label="Phase">
+        <Field label="Stage">
           <Select value={c.lifecycle_stage} onChange={(v) => setC({ ...c, lifecycle_stage: v })} placeholder="–" options={Object.entries(LIFECYCLE)} />
         </Field>
-        <Field label="Zuständig">
+        <Field label="Owner">
           <Select value={c.owner_id} onChange={(v) => setC({ ...c, owner_id: v })} placeholder="–" options={users.map((u) => [u.id, u.name] as [string, string])} />
         </Field>
-        <Field label="Ort">
+        <Field label="City">
           <Input value={c.city} onChange={(v) => setC({ ...c, city: v })} />
         </Field>
-        <Field label="Telefon">
+        <Field label="Phone">
           <Input value={c.phone} onChange={(v) => setC({ ...c, phone: v })} />
         </Field>
         </MoreFields>
@@ -112,7 +112,7 @@ function CompanySettings({ onClose }: { onClose: () => void }) {
   const s = useLoad(() => api.get<any>('/api/companies/settings'), []);
   const [busy, setBusy] = useState(false);
   const set = async (patch: any) => {
-    const r = await act(() => api.put('/api/companies/settings', patch), 'Gespeichert');
+    const r = await act(() => api.put('/api/companies/settings', patch), "Saved");
     if (r) s.setData(r);
   };
   return (
@@ -201,8 +201,8 @@ export function Companies() {
 
   return (
     <>
-      <PageHead title="Firmen" sub={list.data ? `${list.data.total} Firmen` : undefined}>
-        <button className="btn secondary" data-tour="companies-settings" onClick={() => setModal('settings')} title="Einstellungen">
+      <PageHead title="Companies" sub={list.data ? `${list.data.total} Firmen` : undefined}>
+        <button className="btn secondary" data-tour="companies-settings" onClick={() => setModal('settings')} title="Settings">
           <Icon name="settings" />
         </button>
         <button className="btn secondary" onClick={() => setModal('import')}>
@@ -237,8 +237,7 @@ export function Companies() {
           <Icon name="filter" /> Filter{active.length ? ` (${active.length})` : ''}
         </button>
         <button className="btn secondary" onClick={() => setModal('columns')}>
-          <Icon name="columns" /> Spalten
-        </button>
+          <Icon name="columns" /> Columns</button>
       </div>
       {showFilters && (
         <div className="card filter-card">
@@ -290,7 +289,7 @@ function MergeModal({ company, onClose, onDone }: { company: any; onClose: () =>
             key={c.id}
             onClick={async () => {
               if (!confirmAsk(`„${c.name}“ in „${company.name}“ zusammenführen?`)) return;
-              if (await act(() => api.post(`/api/companies/${company.id}/merge`, { from_id: c.id }), 'Zusammengeführt')) onDone();
+              if (await act(() => api.post(`/api/companies/${company.id}/merge`, { from_id: c.id }), "Merged")) onDone();
             }}
           >
             <strong>{c.name}</strong> <span className="muted small">{[c.domain, c.city, `${c.contacts_count} Kontakte`].filter(Boolean).join(' · ')}</span>
@@ -320,7 +319,7 @@ export function CompanyDetail({ id }: { id: string }) {
       if (k.startsWith('custom.')) body.custom[k.slice(7)] = val;
       else body[k] = val;
     }
-    const r = await act(() => api.patch(`/api/companies/${id}`, body), 'Gespeichert');
+    const r = await act(() => api.patch(`/api/companies/${id}`, body), "Saved");
     if (r) c.reload();
     return r;
   };
@@ -337,7 +336,7 @@ export function CompanyDetail({ id }: { id: string }) {
               </a>
             )}
             {co.domain ? ' · ' : ''}
-            {co.lifecycle_stage && <Badge tone={stageTone(co.lifecycle_stage) as any}>{LIFECYCLE[co.lifecycle_stage]}</Badge>} Angelegt {dt(co.created_at)}
+            {co.lifecycle_stage && <Badge tone={stageTone(co.lifecycle_stage) as any}>{LIFECYCLE[co.lifecycle_stage]}</Badge>} Created{dt(co.created_at)}
             {co.source ? ` · Quelle: ${co.source}` : ''}
           </>
         }
@@ -347,15 +346,13 @@ export function CompanyDetail({ id }: { id: string }) {
         </Link>
         <CanvasPin kind="company" id={id} name={co.name} />
         <button className="btn secondary" data-tour="company-merge" onClick={() => setMerge(true)}>
-          Zusammenführen
-        </button>
-        <button className="btn danger" onClick={async () => confirmAsk('Firma löschen? Kontakte und Deals bleiben erhalten.') && (await act(() => api.del(`/api/companies/${id}`), 'Gelöscht')) && navigate('companies')}>
-          Löschen
-        </button>
+          Merge</button>
+        <button className="btn danger" onClick={async () => confirmAsk('Firma löschen? Kontakte und Deals bleiben erhalten.') && (await act(() => api.del(`/api/companies/${id}`), "Deleted")) && navigate('companies')}>
+          Delete</button>
       </PageHead>
       <SortableGrid id="company-stats" className="stats rec-stats" data-tour="company-stats">
         <div className="stat card">
-          <div className="muted">Kontakte</div>
+          <div className="muted">Contacts</div>
           <div className="stat-value">{co.contacts.length}</div>
         </div>
         <div className="stat card">
@@ -364,13 +361,13 @@ export function CompanyDetail({ id }: { id: string }) {
           <div className="muted small">{co.deals.length} Deals, ohne verlorene</div>
         </div>
         <div className="stat card">
-          <div className="muted">Offene Aufgaben</div>
+          <div className="muted">Open tasks</div>
           <div className="stat-value">{openTasks + co.contact_tasks.length}</div>
         </div>
       </SortableGrid>
       <div className="row rec-layout">
         <div className="rec-left">
-          <PropertyCard id="company-props" title="Eigenschaften" fields={fields} groups={schema.groups} values={values} edit={edit} setEdit={setEdit} users={users} onSave={save} />
+          <PropertyCard id="company-props" title="Properties" fields={fields} groups={schema.groups} values={values} edit={edit} setEdit={setEdit} users={users} onSave={save} />
         </div>
         <div className="rec-main">
           <div className="card" style={{ padding: 0 }} data-tour="company-activity">
@@ -402,9 +399,9 @@ export function CompanyDetail({ id }: { id: string }) {
                       <Input value={task.title} onChange={(v) => setTask({ ...task, title: v })} placeholder="Neue Aufgabe zur Firma" />
                     </div>
                     <div style={{ width: 170 }}>
-                      <Input type="date" value={task.due_at} onChange={(v) => setTask({ ...task, due_at: v })} aria-label="Fällig am" />
+                      <Input type="date" value={task.due_at} onChange={(v) => setTask({ ...task, due_at: v })} aria-label="Due on" />
                     </div>
-                    <button className="btn" disabled={!task.title} aria-label="Aufgabe anlegen" onClick={() => act(() => api.post(`/api/companies/${id}/tasks`, { ...task, due_at: task.due_at ? new Date(task.due_at).toISOString() : null })).then(() => (setTask({ title: '', due_at: '' }), c.reload()))}>
+                    <button className="btn" disabled={!task.title} aria-label="Create task" onClick={() => act(() => api.post(`/api/companies/${id}/tasks`, { ...task, due_at: task.due_at ? new Date(task.due_at).toISOString() : null })).then(() => (setTask({ title: '', due_at: '' }), c.reload()))}>
                       +
                     </button>
                   </div>

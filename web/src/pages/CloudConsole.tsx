@@ -99,7 +99,7 @@ function Overview({ go }: { go: (t: string) => void }) {
         <Stat label="Testphasen" value={x.counts.trial} sub="noch ohne Umsatz" />
         <Stat label="Testphase → Abo" value={pct(x.trial.conversion_percent)} sub={`${x.trial.converted_90d} umgestiegen, ${x.trial.expired_90d} abgelaufen (90 Tage)`} />
         <Stat label="Churn (30 Tage)" value={pct(x.churn.rate_percent)} sub={`${x.churn.lost_30d} beendet`} />
-        <Stat label="Zahlung offen" value={x.counts.past_due + x.counts.read_only} sub={`${x.counts.read_only} davon schreibgeschützt`} />
+        <Stat label="Payment pending" value={x.counts.past_due + x.counts.read_only} sub={`${x.counts.read_only} davon schreibgeschützt`} />
       </SortableGrid>
       <SortableGrid id="cloud.cards" className="grid2 saas-grid">
         <div className="card" data-tour="cloud-health">
@@ -148,8 +148,7 @@ function Overview({ go }: { go: (t: string) => void }) {
             <p className="notice-warn" style={{ marginTop: 12 }}>
               {x.failed_signups} Anmeldung(en) mit Zahlung konnten nicht eingerichtet werden.{' '}
               <a href="#" onClick={(e) => (e.preventDefault(), go('signups'))}>
-                Ansehen
-              </a>
+                View</a>
             </p>
           )}
         </div>
@@ -195,7 +194,7 @@ function TenantModal({ id, onClose, onChange }: { id: string; onClose: () => voi
     }
   };
   return (
-    <Modal title={x ? x.name : 'Kunde'} wide onClose={onClose}>
+    <Modal title={x ? x.name : "Customer"} wide onClose={onClose}>
       {!x ? (
         <Spinner />
       ) : (
@@ -203,7 +202,7 @@ function TenantModal({ id, onClose, onChange }: { id: string; onClose: () => voi
           <div className="row">
             <div className="grow">
               <p>
-                <Badge tone={PHASE_TONE[x.phase] ?? 'gray'}>{x.phase_label}</Badge> {x.plan.name} · {x.plan.interval === 'year' ? 'jährlich' : 'monatlich'} · {x.billing === 'stripe' ? 'Stripe' : 'ohne Stripe'}
+                <Badge tone={PHASE_TONE[x.phase] ?? 'gray'}>{x.phase_label}</Badge> {x.plan.name} · {x.plan.interval === 'year' ? "yearly" : 'monatlich'} · {x.billing === 'stripe' ? 'Stripe' : 'ohne Stripe'}
               </p>
               <p className="muted small">
                 {x.email} · angelegt {d(x.created_at)}
@@ -251,8 +250,7 @@ function TenantModal({ id, onClose, onChange }: { id: string; onClose: () => voi
               <div className="row" style={{ flexWrap: 'nowrap' }}>
                 <Select value={plan} onChange={setPlan} options={PLANS} />
                 <button className="btn secondary" onClick={() => run(() => api.post(`/api/cloud/console/tenants/${id}/plan`, { plan }), 'Tarif geändert')}>
-                  Ändern
-                </button>
+                  Change</button>
               </div>
             </Field>
             <Field label="Tarif schenken (Monate, leer = unbefristet)">
@@ -267,12 +265,11 @@ function TenantModal({ id, onClose, onChange }: { id: string; onClose: () => voi
               <div className="row" style={{ flexWrap: 'nowrap' }}>
                 <Input value={notes ?? x.notes} onChange={setNotes} />
                 <button className="btn secondary" disabled={notes === null} onClick={() => run(() => api.patch(`/api/cloud/console/tenants/${id}`, { notes }), 'Gespeichert')}>
-                  Speichern
-                </button>
+                  Save</button>
               </div>
             </Field>
           </div>
-          <h4>Verlauf</h4>
+          <h4>History</h4>
           <div className="cloud-events">
             <div className="table-wrap">
 <table className="t">
@@ -298,14 +295,13 @@ function TenantModal({ id, onClose, onChange }: { id: string; onClose: () => voi
                   className="btn danger"
                   disabled={confirm !== x.name}
                   onClick={async () => {
-                    if (await act(() => api.post(`/api/cloud/console/tenants/${id}/delete`, { confirm }), 'Gelöscht')) {
+                    if (await act(() => api.post(`/api/cloud/console/tenants/${id}/delete`, { confirm }), "Deleted")) {
                       onChange();
                       onClose();
                     }
                   }}
                 >
-                  Löschen
-                </button>
+                  Delete</button>
               </div>
             </Field>
           </details>
@@ -326,7 +322,7 @@ function Customers() {
     <div className="card" data-tour="cloud-customers">
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div className="grow">
-          <Field label="Suchen">
+          <Field label="Search">
             <Input value={q} onChange={setQ} placeholder="Firma, E-Mail …" />
           </Field>
         </div>
@@ -351,12 +347,12 @@ function Customers() {
 <table className="t">
           <thead>
             <tr>
-              <th>Firma</th>
+              <th>Company</th>
               <th>Tarif</th>
               <th>Status</th>
               <th>MRR</th>
               <th>Testphase / Laufzeit</th>
-              <th>Angelegt</th>
+              <th>Created</th>
             </tr>
           </thead>
           <tbody>
@@ -368,7 +364,7 @@ function Customers() {
                 </td>
                 <td>
                   {r.plan_name}
-                  <div className="muted small">{r.interval === 'year' ? 'jährlich' : 'monatlich'}</div>
+                  <div className="muted small">{r.interval === 'year' ? "yearly" : 'monatlich'}</div>
                 </td>
                 <td>
                   <Badge tone={PHASE_TONE[r.phase] ?? 'gray'}>{r.phase_label}</Badge> {r.cancel_at_period_end && <Badge tone="yellow">gekündigt</Badge>} {r.support && <Badge tone="purple">Support frei</Badge>}
@@ -410,7 +406,7 @@ function Legal() {
                 Seite ansehen
               </a>
             </div>
-            {x.open_placeholders.length > 0 && <p className="muted small">Offen: {x.open_placeholders.map((p) => `{{${p}}}`).join(', ')}</p>}
+            {x.open_placeholders.length > 0 && <p className="muted small">Open:{x.open_placeholders.map((p) => `{{${p}}}`).join(', ')}</p>}
             <Textarea value={body} onChange={(v) => setEdit({ ...edit, [x.doc]: v })} rows={12} className="mono" />
             <div className="actions" style={{ marginTop: 10 }}>
               <button
@@ -445,8 +441,8 @@ function Signups() {
 <table className="t">
           <thead>
             <tr>
-              <th>Wann</th>
-              <th>Firma</th>
+              <th>When</th>
+              <th>Company</th>
               <th>Tarif</th>
               <th>Status</th>
               <th />

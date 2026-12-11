@@ -73,10 +73,10 @@ export function ProjectDocs() {
               actions={
                 edit && (
                   <span className="doc-actions">
-                    <button className="icon-btn" title={d.pinned ? 'Nicht mehr anheften' : 'Anheften'} onClick={async () => (await act(() => api.patch(`/api/docs/${d.id}`, { pinned: !d.pinned }))) && docs.reload()}>
+                    <button className="icon-btn" title={d.pinned ? 'Nicht mehr anheften' : "Pin"} onClick={async () => (await act(() => api.patch(`/api/docs/${d.id}`, { pinned: !d.pinned }))) && docs.reload()}>
                       <Icon name="pin" size={14} />
                     </button>
-                    <button className="icon-btn" title="Entfernen" onClick={async () => confirmAsk(`„${d.title}“ aus dem Projekt entfernen?`) && (await act(() => api.del(`/api/docs/${d.id}`))) && docs.reload()}>
+                    <button className="icon-btn" title="Remove" onClick={async () => confirmAsk(`„${d.title}“ aus dem Projekt entfernen?`) && (await act(() => api.del(`/api/docs/${d.id}`))) && docs.reload()}>
                       <Icon name="trash" size={14} />
                     </button>
                   </span>
@@ -90,7 +90,7 @@ export function ProjectDocs() {
       )}
       {edit && (
         <div className="list-row" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.3fr) auto', marginTop: 10 }}>
-          <Input value={add.title} onChange={(title) => setAdd({ ...add, title })} placeholder="Titel" />
+          <Input value={add.title} onChange={(title) => setAdd({ ...add, title })} placeholder="Title" />
           <Input value={add.url} onChange={(url) => setAdd({ ...add, url })} placeholder="Link (claude.ai, chatgpt.com …)" />
           <button className="btn small secondary" disabled={!add.url} onClick={async () => (await act(() => api.post('/api/docs', { ...add, kind: kindOfUrl(add.url) }), 'Abgelegt')) && (setAdd({ title: '', url: '' }), docs.reload())}>
             + Ablegen
@@ -124,13 +124,13 @@ export function AgencyDocs() {
           <Input value={q} onChange={setQ} placeholder="Titel, Projekt…" />
         </div>
         <div style={{ width: 260 }}>
-          <Select value={loc} onChange={setLoc} placeholder="Alle Projekte" options={options} />
+          <Select value={loc} onChange={setLoc} placeholder="All projects" options={options} />
         </div>
       </div>
       {inbox.length > 0 && !loc && (
         <div className="card">
           <h2>
-            <Icon name="inbox" size={18} /> Eingang <span className="muted small">· {inbox.length} ohne Projekt</span>
+            <Icon name="inbox" size={18} /> Inbox<span className="muted small">· {inbox.length} ohne Projekt</span>
           </h2>
           <div className="doc-list">
             {inbox.map((d) => (

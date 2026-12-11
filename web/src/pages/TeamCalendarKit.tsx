@@ -44,8 +44,7 @@ export function ApptDetails({ a }: { a: any }) {
           <Icon name="video" size={12} />
           {isUrl ? (
             <a href={video} target="_blank" rel="noreferrer">
-              Video-Link
-            </a>
+              Video link</a>
           ) : (
             video
           )}
@@ -98,21 +97,19 @@ export function CancelModal({ a, onClose, onDone }: { a: any; onClose: () => voi
     const r = await act(() => api.post<{ refund: string }>(`/api/team-calendars/appointments/${a.id}/cancel`, { reason, ...(paid ? { refund } : {}) }));
     setBusy(false);
     if (!r) return;
-    toast(r.refund === 'refunded' ? 'Abgesagt – Zahlung erstattet' : r.refund === 'manual' ? 'Abgesagt – die Zahlung musst du noch im Stripe-Dashboard erstatten' : 'Termin abgesagt');
+    toast(r.refund === 'refunded' ? 'Abgesagt – Zahlung erstattet' : r.refund === 'manual' ? 'Abgesagt – die Zahlung musst du noch im Stripe-Dashboard erstatten' : "Appointment cancelled");
     onDone();
   };
   return (
     <Modal
-      title="Termin absagen"
+      title="Cancel appointment"
       onClose={onClose}
       footer={
         <>
           <button className="tx-btn" onClick={onClose}>
-            Zurück
-          </button>
+            Back</button>
           <button className="tx-btn danger" disabled={busy} onClick={go}>
-            Termin absagen
-          </button>
+            Cancel appointment</button>
         </>
       }
     >
@@ -146,11 +143,11 @@ export function MoveModal({ a, onClose, onDone }: { a: any; onClose: () => void;
   const tz = slots.data?.timezone;
   const list: { start: string; hosts: { name: string }[] }[] = slots.data?.days?.[0]?.slots ?? [];
   const move = async (start: string) => {
-    const r = await act(() => api.post(`/api/team-calendars/appointments/${a.id}/reschedule`, { start }), 'Termin verschoben');
+    const r = await act(() => api.post(`/api/team-calendars/appointments/${a.id}/reschedule`, { start }), "Appointment rescheduled");
     if (r) onDone();
   };
   return (
-    <Modal title="Termin verschieben" onClose={onClose}>
+    <Modal title="Move appointment" onClose={onClose}>
       <p>
         <strong>{a.title}</strong>
         <br />

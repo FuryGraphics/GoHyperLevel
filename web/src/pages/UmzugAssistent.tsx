@@ -179,7 +179,7 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
                   <span className="muted small">{s.tagline}</span>
                   <span className="um-source-meta">
                     {c?.connected && <Badge tone="green">verbunden</Badge>}
-                    {n > 0 && <Badge tone="blue">{n} Datei{n === 1 ? '' : 'en'}</Badge>}
+                    {n > 0 && <Badge tone="blue">{n} File{n === 1 ? '' : 'en'}</Badge>}
                   </span>
                 </button>
               );
@@ -238,7 +238,7 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
                 <thead>
                   <tr>
                     <th>Was</th>
-                    <th className="num">Anzahl</th>
+                    <th className="num">Count</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -299,7 +299,7 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
           )}
 
           <div className="card" data-tour="um-options">
-            <h3>Einstellungen</h3>
+            <h3>Settings</h3>
             <Field label="Gibt es den Kontakt schon (gleiche E-Mail oder Telefonnummer)?">
               <Select
                 value={options.merge}
@@ -318,8 +318,7 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
 
           <div className="um-actions um-sticky">
             <button className="btn ghost" onClick={() => setStep('connect')}>
-              Zurück
-            </button>
+              Back</button>
             <button className="btn secondary" disabled={!parts.length || !!busy} onClick={() => void launch('dry-run')} data-tour="um-dryrun">
               {busy === 'dry-run' ? 'Startet …' : 'Probelauf starten'}
             </button>
@@ -354,8 +353,7 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
           footer={
             <>
               <button className="btn secondary" onClick={() => setConfirm(false)}>
-                Abbrechen
-              </button>
+                Cancel</button>
               <button className="btn" disabled={!!busy} onClick={() => void launch('jobs')} data-tour="um-confirm-start">
                 {busy === 'jobs' ? 'Startet …' : 'Umzug starten'}
               </button>

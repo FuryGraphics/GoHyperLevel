@@ -72,7 +72,7 @@ export function BooksSync() {
               {on && s.last_pull_at && <p className="muted small">Zahlungen zuletzt abgeglichen {dt(s.last_pull_at)}</p>}
               <div className="books-actions">
                 <button className={on ? 'btn secondary' : 'btn'} disabled={other} title={other ? 'Es ist schon ein anderes Programm verbunden' : undefined} onClick={() => setEdit(p.key)}>
-                  {on ? 'Einstellungen' : 'Verbinden'}
+                  {on ? "Settings" : "Connect"}
                 </button>
                 {on && (
                   <>
@@ -86,8 +86,7 @@ export function BooksSync() {
                       Ältere Rechnungen übertragen
                     </button>
                     <button className="btn ghost" disabled={!!busy} onClick={() => confirmAsk(`${p.name} trennen? Bereits übertragene Belege bleiben dort, neue gehen nicht mehr rüber.`) && run('del', () => api.del('/api/books-sync'), 'Getrennt')}>
-                      Trennen
-                    </button>
+                      Disconnect</button>
                   </>
                 )}
               </div>
@@ -107,8 +106,7 @@ export function BooksSync() {
           <div className="books-head">
             <h2 style={{ margin: 0 }}>Übertragungen</h2>
             <span className="muted small">
-              {counts.done ?? 0} übertragen · {(counts.pending ?? 0) + (counts.running ?? 0) + (counts.retry ?? 0)} in Arbeit · {counts.failed ?? 0} Fehler
-            </span>
+              {counts.done ?? 0} übertragen · {(counts.pending ?? 0) + (counts.running ?? 0) + (counts.retry ?? 0)} in Arbeit · {counts.failed ?? 0} error</span>
           </div>
           {!jobs.data ? (
             <Spinner />
@@ -120,9 +118,9 @@ export function BooksSync() {
                 <thead>
                   <tr>
                     <th>Beleg</th>
-                    <th>Betrag</th>
+                    <th>Amount</th>
                     <th>Status</th>
-                    <th>Hinweis</th>
+                    <th>Note</th>
                     <th />
                   </tr>
                 </thead>
@@ -130,7 +128,7 @@ export function BooksSync() {
                   {jobs.data.map((j) => (
                     <tr key={j.id}>
                       <td>
-                        {j.kind === 'credit_note' ? 'Gutschrift' : 'Rechnung'} {j.number}
+                        {j.kind === 'credit_note' ? "Credit note" : "Invoice"} {j.number}
                         <div className="muted small">{dt(j.created_at)}</div>
                       </td>
                       <td>{money(j.total_cents, j.currency)}</td>
@@ -142,8 +140,7 @@ export function BooksSync() {
                       <td>
                         {['failed', 'retry', 'skipped'].includes(j.status) && (
                           <button className="btn secondary" disabled={!!busy} onClick={() => run(`retry-${j.id}`, () => api.post(`/api/books-sync/jobs/${j.id}/retry`), 'Neuer Versuch gestartet')}>
-                            Erneut versuchen
-                          </button>
+                            Try again</button>
                         )}
                       </td>
                     </tr>
@@ -157,14 +154,14 @@ export function BooksSync() {
 
       {active && (
         <div className="card" data-tour="books-log">
-          <h2>Protokoll</h2>
+          <h2>Log</h2>
           {!log.data?.length ? (
-            <p className="muted">Noch keine Einträge.</p>
+            <p className="muted">No entries yet.</p>
           ) : (
             <ul className="books-log">
               {log.data.map((l) => (
                 <li key={l.id} className={l.level === 'error' ? 'err' : ''}>
-                  <span className="muted small">{dt(l.created_at)}</span> <Badge tone={l.level === 'error' ? 'red' : 'gray'}>{l.level === 'error' ? 'Fehler' : 'Info'}</Badge> {l.message}
+                  <span className="muted small">{dt(l.created_at)}</span> <Badge tone={l.level === 'error' ? 'red' : 'gray'}>{l.level === 'error' ? "error" : 'Info'}</Badge> {l.message}
                 </li>
               ))}
             </ul>
@@ -189,7 +186,7 @@ function ConnectModal({ provider, state, onClose, onSaved }: { provider: Provide
   const set = (k: string, v: unknown) => setO({ ...o, [k]: v });
   const save = async (test: boolean) => {
     setBusy(true);
-    const r = await act(() => api.put('/api/books-sync', { provider, enabled, options: o, ...(key ? { api_key: key } : {}) }), test ? undefined : 'Gespeichert');
+    const r = await act(() => api.put('/api/books-sync', { provider, enabled, options: o, ...(key ? { api_key: key } : {}) }), test ? undefined : "Saved");
     if (r && test) await act(() => api.post('/api/books-sync/test'), 'Verbindung klappt');
     setBusy(false);
     onSaved();
@@ -203,11 +200,9 @@ function ConnectModal({ provider, state, onClose, onSaved }: { provider: Provide
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn secondary" disabled={busy || (!same && !key)} onClick={() => save(false)}>
-            Speichern
-          </button>
+            Save</button>
           <button className="btn" disabled={busy || (!same && !key)} onClick={() => save(true)}>
             Speichern & testen
           </button>
@@ -263,8 +258,7 @@ function BackfillModal({ onClose, onDone }: { onClose: () => void; onDone: () =>
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button
             className="btn"
             disabled={busy || !/^\d{4}-\d\d-\d\d$/.test(since)}

@@ -101,7 +101,7 @@ function Ask({ info }: { info: Json }) {
       >
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Frage oder Stichworte, z. B. Wie läuft der Onboarding-Call ab?" aria-label="Frage an das Gedächtnis" maxLength={500} />
         <button className="btn" disabled={busy || !q.trim()}>
-          <Icon name="search" size={14} /> {busy ? 'Sucht …' : 'Fragen'}
+          <Icon name="search" size={14} /> {busy ? 'Sucht …' : "Ask"}
         </button>
       </form>
       <Check checked={answer} onChange={setAnswer} label="Antwort formulieren lassen (nutzt das Sprachmodell des Cognee-Servers und kann dort Kosten verursachen)" />
@@ -167,13 +167,12 @@ function Opt({ cfg, status, onSaved }: { cfg: Json; status: Json; onSaved: (r: J
         className="btn"
         disabled={!dirty}
         onClick={async () => {
-          const r = await act(() => api.put<Json>('/api/cognee/admin/settings', { enabled: d.enabled, types: d.types, redact: d.redact, members_ask: d.members_ask }), 'Gespeichert');
+          const r = await act(() => api.put<Json>('/api/cognee/admin/settings', { enabled: d.enabled, types: d.types, redact: d.redact, members_ask: d.members_ask }), "Saved");
           if (r) onSaved(r);
         }}
         data-tour="cognee-save"
       >
-        Speichern
-      </button>
+        Save</button>
     </div>
   );
 }
@@ -182,7 +181,7 @@ function Opt({ cfg, status, onSaved }: { cfg: Json; status: Json; onSaved: (r: J
 
 function phaseBadge(t: Json) {
   if (!t.active) return t.has_data ? <Badge tone="yellow">aus – Daten liegen noch in Cognee</Badge> : <Badge>aus</Badge>;
-  if (t.last_error) return <Badge tone="red">Fehler</Badge>;
+  if (t.last_error) return <Badge tone="red">error</Badge>;
   if (t.phase === 'cognify') return <Badge tone="blue">Wissensgraph wird gebaut</Badge>;
   if (t.retry_at) return <Badge tone="yellow">wartet</Badge>;
   return t.last_sync_at ? <Badge tone="green">aktuell</Badge> : <Badge tone="blue">wartet auf den ersten Abgleich</Badge>;
@@ -222,7 +221,7 @@ function Status({ status, labels, onChange, onPurge }: { status: Json; labels: R
             <tr>
               <th>Daten</th>
               <th>Zustand</th>
-              <th>Einträge</th>
+              <th>Entries</th>
               <th>Letzter Abgleich</th>
               <th>Dataset in Cognee</th>
             </tr>
@@ -258,8 +257,7 @@ function Status({ status, labels, onChange, onPurge }: { status: Json; labels: R
             if (await act(() => api.post('/api/cognee/admin/sync', {}), 'Abgleich gestartet')) window.setTimeout(onChange, 1500);
           }}
         >
-          <Icon name="refresh" size={14} /> Jetzt abgleichen
-        </button>
+          <Icon name="refresh" size={14} /> Sync now</button>
         <button
           className="btn secondary"
           disabled={!status.enabled}
@@ -338,14 +336,13 @@ function Memories({ onChange }: { onChange: () => void }) {
               className="btn small ghost danger-text"
               onClick={async () => {
                 if (!confirmAsk('Diesen Hinweis löschen? Er wird auch in Cognee entfernt.')) return;
-                if (await act(() => api.del(`/api/cognee/memories/${m.id}`), 'Gelöscht')) {
+                if (await act(() => api.del(`/api/cognee/memories/${m.id}`), "Deleted")) {
                   void list.reload();
                   onChange();
                 }
               }}
             >
-              <Icon name="trash" size={13} /> Löschen
-            </button>
+              <Icon name="trash" size={13} /> Delete</button>
           </div>
         ))
       )}

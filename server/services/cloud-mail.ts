@@ -60,7 +60,7 @@ const SPECS: Record<MailKind, (m: MailVars) => Spec> = {
       `dein Konto „${v(m.company)}“ ist startklar (Tarif ${v(m.plan)}${m.trial_end ? `, Testphase bis ${v(m.trial_end)}` : ''}).`,
       'So kommst du am schnellsten ans Ziel:',
       ...((m.checklist as string[] | undefined) ?? []).map((x) => `• ${x}`),
-      m.support ? `Fragen? Schreib uns: ${v(m.support)}` : '',
+      m.support ? `Questions? Write to us: ${v(m.support)}` : '',
     ].filter(Boolean),
     button: 'Konto öffnen',
   }),

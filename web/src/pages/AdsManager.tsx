@@ -30,7 +30,7 @@ export function AdsManager({ path }: { path: string[] }) {
   const tab = TABS.some(([k]) => k === first) ? first! : 'campaigns';
   return (
     <div className="ads">
-      <PageHead title="Anzeigen" sub="Kampagnen bei Meta und Google erstellen und steuern – alles wird pausiert angelegt, aktiviert wird mit deiner Bestätigung.">
+      <PageHead title="Ads" sub="Kampagnen bei Meta und Google erstellen und steuern – alles wird pausiert angelegt, aktiviert wird mit deiner Bestätigung.">
         {tab === 'campaigns' && (
           <button className="btn" data-tour="ads-new" onClick={() => navigate('ads/new')}>
             + Neue Kampagne
@@ -112,8 +112,7 @@ function Campaigns() {
                   Prüfen & freigeben
                 </button>
                 <button className="btn small secondary" onClick={() => confirmAsk('Anfrage ablehnen? Es wird nichts geändert.') && run(() => api.post(`/api/ads/approvals/${a.id}/reject`, {}), 'Abgelehnt')}>
-                  Ablehnen
-                </button>
+                  Reject</button>
               </div>
             </div>
           ))}
@@ -122,7 +121,7 @@ function Campaigns() {
 
       <RangePicker from={range.from} to={range.to} onChange={(from, to) => setRange({ from, to })}>
         <button className="btn secondary attr-export" disabled={busy} onClick={refresh} title="Status, Budgets und Zahlen von Meta und Google neu laden">
-          <Icon name="refresh" /> {busy ? 'Lädt …' : 'Aktualisieren'}
+          <Icon name="refresh" /> {busy ? "Loading …" : "Update"}
         </button>
       </RangePicker>
 
@@ -156,11 +155,11 @@ function Campaigns() {
               <table className="t ads-table">
                 <thead>
                   <tr>
-                    <th>Kampagne</th>
+                    <th>Campaign</th>
                     <th>Status</th>
                     <th className="num">Budget</th>
                     <th className="num">Ausgaben</th>
-                    <th className="num">Klicks</th>
+                    <th className="num">Clicks</th>
                     <th className="num">CTR</th>
                     <th className="num">Leads (CRM)</th>
                     <th className="num">CPL</th>
@@ -191,30 +190,26 @@ function Campaigns() {
                           {draft ? (
                             <>
                               <button className="btn small secondary" onClick={() => navigate(`ads/edit/${r.id}`)}>
-                                {r.status === 'error' ? 'Korrigieren' : 'Weiter'}
+                                {r.status === 'error' ? 'Korrigieren' : "Next"}
                               </button>
                               <button className="btn small ghost" onClick={() => confirmAsk(`Entwurf „${r.name}“ löschen?`) && run(() => api.del(`/api/ads/campaigns/${r.id}`), 'Gelöscht')}>
-                                Löschen
-                              </button>
+                                Delete</button>
                             </>
                           ) : r.status === 'ended' ? null : (
                             <>
                               {r.status === 'active' ? (
                                 <button className="btn small secondary" onClick={() => run(() => api.post(`/api/ads/campaigns/${encodeURIComponent(ref(r))}/status`, { status: 'paused' }), 'Pausiert')}>
-                                  Pausieren
-                                </button>
+                                  Pause</button>
                               ) : (
                                 <button className="btn small" onClick={() => setDialog({ kind: 'activate', row: r })}>
-                                  Aktivieren
-                                </button>
+                                  Turn on</button>
                               )}
                               <button className="btn small secondary" onClick={() => setDialog({ kind: 'budget', row: r })}>
                                 Budget
                               </button>
                               {r.managed && r.id && (
                                 <button className="btn small ghost" title="Als neuen Entwurf kopieren" onClick={async () => { const c = await run(() => api.post(`/api/ads/campaigns/${r.id}/duplicate`, {}), 'Kopie als Entwurf angelegt'); if (c?.id) navigate(`ads/edit/${c.id}`); }}>
-                                  Duplizieren
-                                </button>
+                                  Duplicate</button>
                               )}
                             </>
                           )}
@@ -259,8 +254,7 @@ function Campaigns() {
           footer={
             <>
               <button className="btn secondary" onClick={() => setDialog(null)}>
-                Abbrechen
-              </button>
+                Cancel</button>
               <button
                 className="btn"
                 data-tour="ads-approve"
@@ -296,8 +290,7 @@ function ActivateDialog({ row, onClose, onDone }: { row: Row; onClose: () => voi
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" data-tour="ads-confirm" onClick={onDone}>
             Ja, jetzt aktivieren
           </button>
@@ -320,16 +313,14 @@ function BudgetDialog({ row, onClose, onDone }: { row: Row; onClose: () => void;
   const unit = row.budget_type === 'lifetime' ? 'insgesamt' : 'pro Tag';
   return (
     <AdsModal
-      title="Budget ändern"
+      title="Change budget"
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" disabled={!cents || cents === row.budget_cents} onClick={() => onDone(cents)}>
-            Budget ändern
-          </button>
+            Change budget</button>
         </>
       }
     >

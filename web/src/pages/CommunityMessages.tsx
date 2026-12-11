@@ -58,13 +58,12 @@ function Inbox({ group }: { group: any }) {
                     </div>
                   </div>
                   <button className="btn small" onClick={() => setOpen(t)}>
-                    Öffnen
-                  </button>
+                    Open</button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="muted">Noch keine Nachrichten.</p>
+            <p className="muted">No messages yet.</p>
           )}
         </Sec>
       </div>
@@ -83,7 +82,7 @@ function Thread({ contact, onClose }: { contact: any; onClose: () => void }) {
   const [body, setBody] = useState('');
   const [from, setFrom] = useState('');
   const send = async () => {
-    if (await act(() => api.post(`/api/community/messages/${contact.contact_id}`, { body, from_name: from || undefined }), 'Gesendet')) {
+    if (await act(() => api.post(`/api/community/messages/${contact.contact_id}`, { body, from_name: from || undefined }), "Sent")) {
       setBody('');
       void t.reload();
     }
@@ -95,8 +94,7 @@ function Thread({ contact, onClose }: { contact: any; onClose: () => void }) {
       wide
       footer={
         <button className="btn" disabled={!body.trim()} onClick={send}>
-          Senden
-        </button>
+          Send</button>
       }
     >
       {!t.data ? (
@@ -120,7 +118,7 @@ function Thread({ contact, onClose }: { contact: any; onClose: () => void }) {
           <Field label="Deine Nachricht">
             <Textarea rows={3} value={body} onChange={setBody} autoFocus />
           </Field>
-          <Field label="Absendername" hint="Leer = „Team“">
+          <Field label="Sender name" hint="Leer = „Team“">
             <Input value={from} maxLength={60} onChange={setFrom} placeholder="Team" />
           </Field>
         </div>
@@ -150,8 +148,7 @@ function Reports({ list }: { list: ReturnType<typeof useLoad<any[]>> }) {
           </p>
           <div className="cma-actions">
             <button className="btn secondary" onClick={() => settle(r, 'dismiss', 'In Ordnung')}>
-              In Ordnung
-            </button>
+              OK</button>
             <button className="btn secondary" onClick={() => settle(r, 'remove', 'Nachricht entfernt')}>
               Nachricht entfernen
             </button>
@@ -204,7 +201,7 @@ function Staff({ group, onChange }: { group: any; onChange: () => void }) {
       </div>
       {adding !== null && (
         <Modal title="Rolle vergeben" onClose={() => setAdding(null)}>
-          <Field label="Rolle">
+          <Field label="Role">
             <Select value={role} onChange={setRole} options={[['moderator', 'Moderator – Inhalte moderieren'], ['admin', 'Admin – zusätzlich Beitrittsanfragen']]} />
           </Field>
           <MemberPick
@@ -241,8 +238,7 @@ function Features({ group }: { group: any }) {
         </div>
         <div className="cma-actions">
           <button className="btn" onClick={save}>
-            Speichern
-          </button>
+            Save</button>
         </div>
       </Sec>
       <Sec title="Mitglieder sichtbar machen" lead="Wer ist da, woher kommen wir? Jedes Mitglied entscheidet selbst, was es von sich zeigt (Online-Punkt, Ort auf der Karte, Aktivität).">
@@ -251,8 +247,7 @@ function Features({ group }: { group: any }) {
         <Check checked={f.map.enabled} onChange={(v) => set('map', { enabled: v })} label="Mitglieder-Karte (nur Stadt, nur wer es erlaubt; ohne externe Kartendienste)" />
         <div className="cma-actions">
           <button className="btn" onClick={save}>
-            Speichern
-          </button>
+            Save</button>
         </div>
       </Sec>
       <Sec title="Videos und Live-Calls" lead="Mitglieder dürfen Videos in Beiträgen hochladen (bis zu einer Größe, die auf deinem Server eingestellt ist) oder verlinken. Live-Calls laufen über Jitsi.">
@@ -262,8 +257,7 @@ function Features({ group }: { group: any }) {
         </Field>
         <div className="cma-actions">
           <button className="btn" onClick={save}>
-            Speichern
-          </button>
+            Save</button>
         </div>
       </Sec>
       <Sec title="Mitglieder-App" lead="Der Mitgliederbereich ist eine installierbare App (PWA) mit dem Namen, der Farbe und dem Logo deines Kunden. Mitglieder tippen im Browser auf „Installieren“ bzw. „Zum Home-Bildschirm“ und bekommen Push-Mitteilungen für Nachrichten, Erwähnungen und Antworten.">

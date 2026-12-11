@@ -84,7 +84,7 @@ export function LogoSet({ v, fb, set, client }: { v: Branding; fb: Partial<Brand
               </div>
               {own && (
                 <button className="btn small secondary" onClick={() => set({ [s.key]: '' })}>
-                  {client ? 'Agentur-Bild verwenden' : 'Entfernen'}
+                  {client ? 'Agentur-Bild verwenden' : "Remove"}
                 </button>
               )}
             </div>
@@ -221,13 +221,13 @@ export function BrandingLook({ locationId }: { locationId?: string }) {
           </Field>
         </div>,
       )}
-      {row('sidebar', <Field label="Seitenleiste">{sel('sidebar', SIDEBAR_MODES.map((m) => [m, m === 'full' ? 'Voll' : 'Nur Symbole']))}</Field>)}
+      {row('sidebar', <Field label="Sidebar">{sel('sidebar', SIDEBAR_MODES.map((m) => [m, m === 'full' ? 'Voll' : 'Nur Symbole']))}</Field>)}
       {row('icons', <Field label="Icon-Pack">{sel('icons', ICON_PACKS.map((p) => [p, { line: 'Linien', fine: 'Fein', bold: 'Kräftig', square: 'Eckig', duotone: 'Duotone', solid: 'Gefüllt' }[p]!]))}</Field>)}
       {row(
         'density',
         <div className="grid2">
           <Field label="Dichte">{sel('density', DENSITIES.map((d) => [d, { compact: 'Kompakt', normal: 'Normal', comfortable: 'Komfortabel' }[d]!]))}</Field>
-          <Field label="Schriftgröße">{sel('font', FONT_SIZES.map((f) => [f, { small: 'Klein', normal: 'Normal', large: 'Groß', xlarge: 'Sehr groß' }[f]!]))}</Field>
+          <Field label="Font size">{sel('font', FONT_SIZES.map((f) => [f, { small: 'Klein', normal: 'Normal', large: 'Groß', xlarge: 'Sehr groß' }[f]!]))}</Field>
         </div>,
       )}
       {row(
@@ -244,14 +244,14 @@ export function BrandingLook({ locationId }: { locationId?: string }) {
             />
           </Field>
           <div className="grid3">
-            <Field label="Fensterstil">{sel('surface', SURFACES.map((v) => [v, SURFACE_LABEL[v][0]]))}</Field>
-            <Field label="Ecken">{sel('radius', RADII.map((v) => [v, RADIUS_LABEL[v]]))}</Field>
-            <Field label="Schatten">{sel('shadow', SHADOWS.map((v) => [v, SHADOW_LABEL[v]]))}</Field>
-            <Field label="Rahmen">{sel('border', BORDERS.map((v) => [v, BORDER_LABEL[v]]))}</Field>
-            <Field label="Schriftart">{sel('typeface', TYPEFACES.map((v) => [v, TYPEFACE_LABEL[v]]))}</Field>
-            <Field label="Seitenleiste">{sel('side_style', SIDE_STYLES.map((v) => [v, SIDE_STYLE_LABEL[v][0]]))}</Field>
-            <Field label="Kopfzeile">{sel('header', HEADER_STYLES.map((v) => [v, HEADER_LABEL[v][0]]))}</Field>
-            <Field label="Hintergrund">{sel('backdrop', BACKDROPS.map((v) => [v, BACKDROP_LABEL[v]]))}</Field>
+            <Field label="Window style">{sel('surface', SURFACES.map((v) => [v, SURFACE_LABEL[v][0]]))}</Field>
+            <Field label="Corners">{sel('radius', RADII.map((v) => [v, RADIUS_LABEL[v]]))}</Field>
+            <Field label="Shadow">{sel('shadow', SHADOWS.map((v) => [v, SHADOW_LABEL[v]]))}</Field>
+            <Field label="Border">{sel('border', BORDERS.map((v) => [v, BORDER_LABEL[v]]))}</Field>
+            <Field label="Typeface">{sel('typeface', TYPEFACES.map((v) => [v, TYPEFACE_LABEL[v]]))}</Field>
+            <Field label="Sidebar">{sel('side_style', SIDE_STYLES.map((v) => [v, SIDE_STYLE_LABEL[v][0]]))}</Field>
+            <Field label="Header">{sel('header', HEADER_STYLES.map((v) => [v, HEADER_LABEL[v][0]]))}</Field>
+            <Field label="Background">{sel('backdrop', BACKDROPS.map((v) => [v, BACKDROP_LABEL[v]]))}</Field>
           </div>
           <Field label="Eigenes Hintergrundbild" hint="Gilt, wenn als Hintergrund „Eigenes Bild“ gewählt ist. Es wird so abgeschwächt, dass Schrift lesbar bleibt.">
             <div className="actions">
@@ -270,8 +270,7 @@ export function BrandingLook({ locationId }: { locationId?: string }) {
               />
               {draft.defaults.backdrop_image && (
                 <button className="btn small secondary" onClick={() => setD('backdrop_image', undefined)}>
-                  Bild entfernen
-                </button>
+                  Remove image</button>
               )}
             </div>
           </Field>

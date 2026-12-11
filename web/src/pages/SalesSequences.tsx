@@ -32,7 +32,7 @@ function useTokenInsert() {
   };
   const insert = (token: string) => {
     const el = last.current;
-    if (!el) return toast('Erst in ein Textfeld klicken, dann den Platzhalter wählen');
+    if (!el) return toast("Click into a text field first, then choose the placeholder");
     el.focus();
     el.setRangeText(token, el.selectionStart ?? el.value.length, el.selectionEnd ?? el.value.length, 'end');
     el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -42,7 +42,7 @@ function useTokenInsert() {
 
 function Tokens({ tokens, insert }: { tokens: string[]; insert: (t: string) => void }) {
   return (
-    <div className="tokens" aria-label="Platzhalter einfügen">
+    <div className="tokens" aria-label="Insert placeholder">
       {tokens.map((t) => (
         <button type="button" key={t} onClick={() => insert(t.replace('<feld>', 'feld'))} title="An der Cursor-Position einfügen">
           {t}
@@ -64,11 +64,11 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
           <Select value={step.type} onChange={(v) => set({ type: v, wait: v !== 'email' })} options={STEP_TYPES} />
         </div>
         <label className="row" style={{ alignItems: 'center', gap: 6, margin: 0 }}>
-          <span className="muted small">{index === 0 ? 'Start nach' : 'Warten'}</span>
-          <input type="number" min={0} max={120} value={step.delay_days} onChange={(e) => set({ delay_days: Number(e.target.value) })} style={{ width: 72 }} aria-label="Tage" />
+          <span className="muted small">{index === 0 ? 'Start nach' : "Wait"}</span>
+          <input type="number" min={0} max={120} value={step.delay_days} onChange={(e) => set({ delay_days: Number(e.target.value) })} style={{ width: 72 }} aria-label="Days" />
           <span className="muted small">Tagen</span>
-          <input type="number" min={0} max={23} value={step.delay_hours} onChange={(e) => set({ delay_hours: Number(e.target.value) })} style={{ width: 72 }} aria-label="Stunden" />
-          <span className="muted small">Std.</span>
+          <input type="number" min={0} max={23} value={step.delay_hours} onChange={(e) => set({ delay_hours: Number(e.target.value) })} style={{ width: 72 }} aria-label="Hours" />
+          <span className="muted small">h</span>
         </label>
         <span className="grow" />
         <button type="button" className="icon-btn" disabled={!index} onClick={() => onMove(-1)} aria-label="Schritt nach oben">
@@ -85,7 +85,7 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
         <>
           {index > 0 && <Check checked={step.reply_in_thread} onChange={(v) => set({ reply_in_thread: v })} label="Als Antwort im selben Gespräch senden (ohne neuen Betreff)" />}
           {!step.reply_in_thread && (
-            <Field label="Betreff">
+            <Field label="Subject">
               <Input value={step.subject} onChange={(v) => set({ subject: v })} maxLength={300} placeholder="Kurze Frage zu {{contact.company}}" />
             </Field>
           )}
@@ -95,11 +95,10 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
           {step.variants.map((v: any, i: number) => (
             <div className="variant" key={v.id ?? i}>
               <div className="row" style={{ alignItems: 'center' }}>
-                <b>Variante {String.fromCharCode(66 + i)}</b>
+                <b>Variant{String.fromCharCode(66 + i)}</b>
                 <span className="muted small">Die Hälfte der Personen bekommt diese Fassung; leere Felder übernehmen den Haupttext.</span>
                 <button type="button" className="btn small secondary" onClick={() => set({ variants: step.variants.filter((_: any, j: number) => j !== i) })}>
-                  Entfernen
-                </button>
+                  Remove</button>
               </div>
               <Input value={v.subject} onChange={(x) => setVariant(i, { subject: x })} placeholder="Anderer Betreff" aria-label="Betreff der Variante" />
               <Textarea value={v.body} onChange={(x) => setVariant(i, { body: x })} rows={4} placeholder="Anderer Text (optional)" />
@@ -113,7 +112,7 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
         </>
       ) : (
         <>
-          <Field label={step.type === 'call' ? 'Anruf-Aufgabe' : step.type === 'linkedin' ? 'LinkedIn-Aufgabe' : 'Aufgabe'}>
+          <Field label={step.type === 'call' ? 'Anruf-Aufgabe' : step.type === 'linkedin' ? 'LinkedIn-Aufgabe' : "Task"}>
             <Input value={step.title} onChange={(v) => set({ title: v })} maxLength={200} placeholder={step.type === 'call' ? 'Kurz anrufen: {{contact.first_name}}' : step.type === 'linkedin' ? 'Auf LinkedIn vernetzen' : 'Karte schicken'} />
           </Field>
           <Field label="Notiz für den Zuständigen">
@@ -124,7 +123,7 @@ function StepEditor({ step, index, count, onChange, onRemove, onMove }: { step: 
             <label className="row" style={{ alignItems: 'center', gap: 6 }}>
               <span className="muted small">…längstens</span>
               <input type="number" min={1} max={60} value={step.max_wait_days} onChange={(e) => set({ max_wait_days: Number(e.target.value) })} style={{ width: 72 }} aria-label="Höchstens Tage warten" />
-              <span className="muted small">Tage</span>
+              <span className="muted small">Days</span>
             </label>
           )}
         </>
@@ -154,8 +153,7 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
       onClose={onClose}
       footer={
         <button className="btn" onClick={save} data-tour="seq-save">
-          Speichern
-        </button>
+          Save</button>
       }
     >
       <div onFocusCapture={tk.track}>
@@ -187,7 +185,7 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
           </Section>
         )}
 
-        <Section title="Schritte" tour="seq-steps">
+        <Section title="Steps" tour="seq-steps">
           <Tokens tokens={tokens} insert={tk.insert} />
           <div className="steps">
             {s.steps.map((st: any, i: number) => (
@@ -219,14 +217,14 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
 
         {/* Einfach-Modus: description, send window and stop rules keep their good defaults behind one toggle */}
         <MoreFields id="seq-settings" label="Beschreibung, Sendezeiten & Ende der Sequenz" values={sequenceMoreValues(s)}>
-          <Field label="Beschreibung (optional)">
+          <Field label="Description (optional)">
             <Input value={s.description} onChange={(v) => setS({ ...s, description: v })} maxLength={500} />
           </Field>
           <Section title="Sendezeiten" tour="seq-window">
             <Check checked={win.enabled} onChange={(v) => setWin({ enabled: v })} label="Nur innerhalb dieser Zeiten senden (außerhalb wartet der Schritt bis zum nächsten Fenster)" />
             {win.enabled && (
               <>
-                <div className="days" role="group" aria-label="Wochentage">
+                <div className="days" role="group" aria-label="Weekdays">
                   {DAYS.map(([k, l]) => (
                     <label key={k} className={win.days.includes(k) ? 'on' : ''}>
                       <input type="checkbox" checked={win.days.includes(k)} onChange={(e) => setWin({ days: e.target.checked ? [...win.days, k] : win.days.filter((x: string) => x !== k) })} />
@@ -235,10 +233,10 @@ function SequenceEditor({ seq, tokens, onClose, onSaved }: { seq?: any; tokens: 
                   ))}
                 </div>
                 <div className="grid2" style={{ marginTop: 8 }}>
-                  <Field label="Von">
+                  <Field label="From">
                     <Input type="time" value={win.from} onChange={(v) => setWin({ from: v })} />
                   </Field>
-                  <Field label="Bis">
+                  <Field label="To">
                     <Input type="time" value={win.to} onChange={(v) => setWin({ to: v })} />
                   </Field>
                 </div>
@@ -284,7 +282,7 @@ function EnrollDialog({ seq, onClose, onDone }: { seq: any; onClose: () => void;
     if (r) setRes(r);
   };
   return (
-    <Modal title={`Kontakte aufnehmen: ${seq.name}`} className="sales-modal" onClose={onClose} footer={res ? <button className="btn" onClick={onDone}>Fertig</button> : <button className="btn" disabled={by === 'tag' ? !tag : !list} onClick={go}>Aufnehmen</button>}>
+    <Modal title={`Kontakte aufnehmen: ${seq.name}`} className="sales-modal" onClose={onClose} footer={res ? <button className="btn" onClick={onDone}>Done</button> : <button className="btn" disabled={by === 'tag' ? !tag : !list} onClick={go}>Aufnehmen</button>}>
       {!res ? (
         <>
           <p className="muted">Die Mails gehen aus deinem Postfach, in deinen Sendezeiten. Kontakte ohne E-Mail-Adresse, mit „Nicht stören“ oder (bei Werbung) ohne Einwilligung werden übersprungen und genannt.</p>
@@ -313,10 +311,10 @@ function StepStats({ seq }: { seq: any }) {
       <table className="sales-table">
         <thead>
           <tr>
-            <th>Schritt</th>
-            <th className="r">Gesendet</th>
-            <th className="r">Geöffnet</th>
-            <th className="r">Antworten</th>
+            <th>Step</th>
+            <th className="r">Sent</th>
+            <th className="r">Opened</th>
+            <th className="r">Reply</th>
           </tr>
         </thead>
         <tbody>
@@ -378,30 +376,26 @@ function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens
       onClose={onClose}
       footer={
         <>
-          <button className="btn danger" onClick={async () => confirmAsk('Sequenz mit allen Aufnahmen und Zahlen löschen?') && (await act(() => api.del(`/api/sequences/${id}`), 'Gelöscht')) && (onChanged(), onClose())}>
-            Löschen
-          </button>
+          <button className="btn danger" onClick={async () => confirmAsk('Sequenz mit allen Aufnahmen und Zahlen löschen?') && (await act(() => api.del(`/api/sequences/${id}`), "Deleted")) && (onChanged(), onClose())}>
+            Delete</button>
           <button className="btn secondary" onClick={() => setEdit(true)}>
-            Bearbeiten
-          </button>
+            Edit</button>
           <button className="btn secondary" disabled={s.status !== 'active'} onClick={() => setEnroll(true)} data-tour="seq-enroll">
             Kontakte aufnehmen
           </button>
           {s.status === 'active' ? (
             <button className="btn" onClick={() => setState('paused')}>
-              Pausieren
-            </button>
+              Pause</button>
           ) : (
             <button className="btn" onClick={() => setState('active')} data-tour="seq-activate">
-              Aktivieren
-            </button>
+              Turn on</button>
           )}
         </>
       }
     >
       <div className="sales-bar">
         <Badge tone={tone}>{label}</Badge>
-        <Badge tone={s.mode === 'individual' ? 'purple' : 'blue'}>{s.mode === 'individual' ? 'Einzelkorrespondenz' : 'Werbung'}</Badge>
+        <Badge tone={s.mode === 'individual' ? 'purple' : 'blue'}>{s.mode === 'individual' ? 'Einzelkorrespondenz' : "Marketing"}</Badge>
         {s.mode === 'individual' && s.legal_ack_at && <span className="muted small">bestätigt am {d(s.legal_ack_at)}</span>}
       </div>
       <SortableGrid id="seq-stats" className="sales-stats" data-tour="seq-stats">
@@ -417,14 +411,14 @@ function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens
           Beendet wegen: {Object.entries(st.stopped_by).map(([k, n]) => `${s.stop_labels[k] ?? k} (${n})`).join(' · ')}
         </p>
       )}
-      <Section title="Schritte">
+      <Section title="Steps">
         <StepStats seq={s} />
       </Section>
       <Section
         title="Aufnahmen"
         actions={
           <div style={{ width: 200 }}>
-            <Select value={status} onChange={setStatus} placeholder="Alle" options={Object.entries(ENROLL_LABEL)} />
+            <Select value={status} onChange={setStatus} placeholder="All" options={Object.entries(ENROLL_LABEL)} />
           </div>
         }
       >
@@ -437,7 +431,7 @@ function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens
             <table className="sales-table stack">
               <thead>
                 <tr>
-                  <th>Kontakt</th>
+                  <th>Contact</th>
                   <th>Status</th>
                   <th>Nächster Schritt</th>
                   <th>Absender</th>
@@ -459,9 +453,8 @@ function SequenceDetail({ id, tokens, onClose, onChanged }: { id: string; tokens
                     <td data-label="Absender">{e.user_name ?? '–'}</td>
                     <td className="r">
                       {(e.status === 'active' || e.status === 'waiting') && (
-                        <button className="btn small secondary" onClick={async () => (await act(() => api.post(`/api/sequence-enrollments/${e.id}/stop`, {}), 'Beendet')) && (enr.reload(), seq.reload())}>
-                          Beenden
-                        </button>
+                        <button className="btn small secondary" onClick={async () => (await act(() => api.post(`/api/sequence-enrollments/${e.id}/stop`, {}), "Ended")) && (enr.reload(), seq.reload())}>
+                          End</button>
                       )}
                     </td>
                   </tr>
@@ -511,8 +504,7 @@ export function SalesSequences() {
             <input type="number" min={0} max={cfg.data.max_daily_limit} value={limit === '' ? cfg.data.daily_limit : limit} onChange={(e) => setLimit(e.target.value)} style={{ width: 96 }} aria-label="Tageslimit" />
           </label>
           <button className="btn secondary" disabled={limit === ''} onClick={async () => (await act(() => api.put('/api/sequence-settings', { daily_limit: Number(limit) }), 'Tageslimit gespeichert')) && (setLimit(''), cfg.reload())}>
-            Speichern
-          </button>
+            Save</button>
         </div>
       )}
       {!list.data ? (
@@ -526,11 +518,11 @@ export function SalesSequences() {
               <tr>
                 <th>Sequenz</th>
                 <th>Status</th>
-                <th className="r">Schritte</th>
-                <th className="r">Aufgenommen</th>
-                <th className="r">Gesendet</th>
-                <th className="r">Antworten</th>
-                <th className="r">Termine</th>
+                <th className="r">Steps</th>
+                <th className="r">Added</th>
+                <th className="r">Sent</th>
+                <th className="r">Reply</th>
+                <th className="r">Appointments</th>
               </tr>
             </thead>
             <tbody>
@@ -575,7 +567,7 @@ export function EnrollContact({ contactId, onClose, onDone }: { contactId: strin
     onDone();
   };
   return (
-    <Modal title="In Sequenz aufnehmen" className="sales-modal" onClose={onClose} footer={<button className="btn" disabled={!sid} onClick={go}>Aufnehmen</button>}>
+    <Modal title="Enrol in sequence" className="sales-modal" onClose={onClose} footer={<button className="btn" disabled={!sid} onClick={go}>Aufnehmen</button>}>
       {!list.data ? <Spinner /> : active.length === 0 ? <p className="muted">Es gibt noch keine aktive Sequenz. Lege unter Vertrieb → Sequenzen eine an und aktiviere sie.</p> : <Select value={sid} onChange={setSid} placeholder="Sequenz wählen…" options={active.map((s) => [s.id, s.name] as [string, string])} />}
     </Modal>
   );

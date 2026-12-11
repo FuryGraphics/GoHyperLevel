@@ -78,7 +78,7 @@ export function Matrix({ res, metric, setMetric, period, setPeriod, focus, setFo
         </div>
         <div className="calc-matrix-tools">
           <label className="calc-f compact" data-tour="calc-metric">
-            <span>Kennzahl</span>
+            <span>Number</span>
             <span className="calc-in">
               <select value={metric} onChange={(e) => setMetric(e.target.value as MetricKey)} aria-label="Kennzahl der Tabelle">
                 {METRICS.map((m) => (
@@ -90,13 +90,11 @@ export function Matrix({ res, metric, setMetric, period, setPeriod, focus, setFo
             </span>
           </label>
           {meta.unit !== 'pct' && (
-            <div className="seg" role="group" aria-label="Zeitraum">
+            <div className="seg" role="group" aria-label="Period">
               <button type="button" className={period === 'month' ? 'on' : ''} onClick={() => setPeriod('month')} aria-pressed={period === 'month'}>
-                Monat
-              </button>
+                Month</button>
               <button type="button" className={period === 'year' ? 'on' : ''} onClick={() => setPeriod('year')} aria-pressed={period === 'year'}>
-                Jahr
-              </button>
+                Year</button>
             </div>
           )}
         </div>
@@ -109,7 +107,7 @@ export function Matrix({ res, metric, setMetric, period, setPeriod, focus, setFo
           </caption>
           <thead>
             <tr>
-              <th scope="col">Kunden</th>
+              <th scope="col">Customers</th>
               {res.columns.map((c) => (
                 <th scope="col" key={c.key}>
                   {c.label}

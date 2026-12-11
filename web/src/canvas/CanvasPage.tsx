@@ -41,14 +41,13 @@ function NewBoard({ onClose }: { onClose: () => void }) {
   };
   return (
     <Modal
-      title="Neues Board"
+      title="New board"
       onClose={onClose}
       wide
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" onClick={create} disabled={busy} data-tour="canvas-new-create">
             Board anlegen
           </button>
@@ -73,7 +72,7 @@ function NewBoard({ onClose }: { onClose: () => void }) {
       </div>
       <div className="cv-tpl-grid small">
         <button className={`cv-tpl${template === '' ? ' on' : ''}`} onClick={() => setTemplate('')}>
-          <div className="cv-preview empty">Leer</div>
+          <div className="cv-preview empty">Blank</div>
           <b>Leeres Board</b>
           <span className="muted small">Unendliche Fläche zum Zeichnen.</span>
         </button>
@@ -115,8 +114,7 @@ function BoardList() {
       <PageHead title="Canvas" sub="Unendliche Boards zum Zeichnen, Planen und Gestalten – mit Live-Daten aus dem CRM.">
         <input className="cv-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Boards suchen" aria-label="Boards suchen" />
         <button className="btn" onClick={() => setCreating(true)} data-tour="canvas-new">
-          <Icon name="canvas" /> Neues Board
-        </button>
+          <Icon name="canvas" /> New board</button>
       </PageHead>
       <div className="cv-ai-new card" data-tour="canvas-ai-new">
         <Icon name="ai" size={18} />
@@ -164,7 +162,7 @@ function BoardList() {
                 }}
                 aria-label={`${b.name} öffnen`}
               >
-                {b.element_count ? <img src={withLocation(`/api/canvas/${b.id}/svg?thumb=1`)} alt="" loading="lazy" /> : <span className="muted">Leer</span>}
+                {b.element_count ? <img src={withLocation(`/api/canvas/${b.id}/svg?thumb=1`)} alt="" loading="lazy" /> : <span className="muted">Blank</span>}
               </a>
               <div className="cv-board-meta">
                 <b title={b.name}>{b.name}</b>
@@ -174,14 +172,14 @@ function BoardList() {
                 </span>
                 <span className="cv-board-tags">
                   <Badge tone={b.access === 'owner' ? 'blue' : b.access === 'edit' ? 'green' : 'gray'}>{ACCESS_LABEL[b.access]}</Badge>
-                  {b.team_access === 'none' && <Badge tone="purple">Privat</Badge>}
+                  {b.team_access === 'none' && <Badge tone="purple">Private</Badge>}
                   {b.watching > 0 && <Badge tone="green">{b.watching} live</Badge>}
                 </span>
               </div>
               <div className="cv-board-actions" onClick={(e) => e.stopPropagation()}>
                 <button
                   className="icon-btn"
-                  title="Duplizieren"
+                  title="Duplicate"
                   aria-label={`${b.name} duplizieren`}
                   onClick={async () => {
                     const r = await act(() => api.post(`/api/canvas/${b.id}/duplicate`, {}), 'Board dupliziert');
@@ -193,7 +191,7 @@ function BoardList() {
                 {b.access === 'owner' && (
                   <button
                     className="icon-btn"
-                    title="Löschen"
+                    title="Delete"
                     aria-label={`${b.name} löschen`}
                     onClick={async () => {
                       if (!confirmAsk(`Board „${b.name}“ endgültig löschen? Alle Elemente, Kommentare und Versionen gehen verloren.`)) return;

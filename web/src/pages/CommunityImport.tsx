@@ -64,8 +64,7 @@ function Members({ group, onDone }: { group: any; onDone: () => void }) {
   if (result)
     return (
       <div className="cma-note info" role="status">
-        <strong>Fertig.</strong> {result.created} neu angelegt, {result.updated} bekannte Kontakte aufgenommen, {result.skipped} übersprungen
-        {result.points ? `, ${result.points} Startpunkte vergeben` : ''}
+        <strong>Fertig.</strong> {result.created} neu angelegt, {result.updated} bekannte Kontakte aufgenommen, {result.skipped} skipped{result.points ? `, ${result.points} Startpunkte vergeben` : ''}
         {result.mails ? `, ${result.mails} E-Mails gesendet` : ''}. Die Personen können sich ab sofort mit ihrer E-Mail-Adresse anmelden.
       </div>
     );
@@ -82,14 +81,14 @@ function Members({ group, onDone }: { group: any; onDone: () => void }) {
           <br />
           <span className="muted small">Spalten wie Name oder Vorname/Nachname, E-Mail, Mitglied seit, Stufe – die Namen erkennen wir selbst (auch englische, auch Skool-Export).</span>
         </p>
-        <input type="file" accept=".csv,text/csv,text/plain" onChange={(e) => onFile(e.target)} aria-label="CSV-Datei wählen" />
+        <input type="file" accept=".csv,text/csv,text/plain" onChange={(e) => onFile(e.target)} aria-label="Choose CSV file" />
       </div>
-      <Field label="… oder hier einfügen">
+      <Field label="… or paste it here">
         <Textarea rows={4} value={csv} onChange={(v) => (setCsv(v), setPlan(null))} placeholder={'Name,Email,Joined\nAnna Muster,anna@example.de,2023-03-14'} />
       </Field>
       <div className="cma-actions" style={{ marginTop: 0 }}>
         <button className="btn" disabled={!csv.trim() || busy} onClick={check}>
-          {busy ? 'Prüfe …' : 'Prüfen (nichts wird gespeichert)'}
+          {busy ? "Checking …" : 'Prüfen (nichts wird gespeichert)'}
         </button>
         {plan && (
           <div style={{ width: 230 }}>
@@ -108,7 +107,7 @@ function Members({ group, onDone }: { group: any; onDone: () => void }) {
             <Badge tone="green">{plan.counts.new} neu</Badge>
             <Badge tone="blue">{plan.counts.contact_exists} Kontakte bekannt</Badge>
             <Badge>{plan.counts.member_exists} schon dabei</Badge>
-            <Badge tone={plan.counts.invalid ? 'red' : 'gray'}>{plan.counts.invalid} ungültig</Badge>
+            <Badge tone={plan.counts.invalid ? 'red' : 'gray'}>{plan.counts.invalid} invalid</Badge>
             <Badge>{plan.counts.duplicate} doppelt</Badge>
           </div>
           <h4 style={{ margin: '4px 0 0' }}>Zuordnung der Spalten</h4>
@@ -146,11 +145,11 @@ function Members({ group, onDone }: { group: any; onDone: () => void }) {
             <table className="t cma-table">
               <thead>
                 <tr>
-                  <th>Zeile</th>
+                  <th>Row</th>
                   <th>Name</th>
                   <th>E-Mail</th>
-                  <th>Seit</th>
-                  <th>Stufe</th>
+                  <th>Since</th>
+                  <th>Stage</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -172,7 +171,7 @@ function Members({ group, onDone }: { group: any; onDone: () => void }) {
             </table>
           </div>
           {plan.truncated || plan.items.length > 60 ? <p className="muted small">Gezeigt werden die ersten 60 von {plan.counts.total} Zeilen – Probleme stehen zuerst.</p> : null}
-          <h4 style={{ margin: '4px 0 0' }}>Optionen</h4>
+          <h4 style={{ margin: '4px 0 0' }}>Options</h4>
           <Check checked={opt.import_points} onChange={(v) => setOpt({ ...opt, import_points: v })} label="Punkte aus der Datei als Startguthaben übernehmen" />
           <Check checked={opt.grant_tier_access} onChange={(v) => setOpt({ ...opt, grant_tier_access: v })} label="Kurse der Stufe freischalten" />
           <Check checked={opt.send_mail} onChange={(v) => setOpt({ ...opt, send_mail: v })} label="Jedem eine E-Mail mit dem Link zur Community senden" />
@@ -231,11 +230,11 @@ function Posts({ group, onDone }: { group: any; onDone: () => void }) {
             <table className="t cma-table">
               <thead>
                 <tr>
-                  <th>Datei</th>
-                  <th>Titel</th>
-                  <th>Kanal</th>
-                  <th>Datum</th>
-                  <th>Hinweis</th>
+                  <th>File</th>
+                  <th>Title</th>
+                  <th>Channel</th>
+                  <th>Date</th>
+                  <th>Note</th>
                 </tr>
               </thead>
               <tbody>
@@ -273,7 +272,7 @@ function Export({ group }: { group: any }) {
   return (
     <div className="cma-grid">
       <section className="cma-sec">
-        <h3>Mitglieder</h3>
+        <h3>Members</h3>
         <p className="lead">CSV mit Vorname, Nachname, E-Mail, Beitrittsdatum, Stufe, Level, Punkten und Status – zum Sichern oder für einen Umzug.</p>
         <a className="btn" href={fileHref(`/api/community/groups/${group.id}/export/members.csv`)}>
           Mitglieder als CSV laden
@@ -298,10 +297,10 @@ function SkoolGuide({ onStart }: { onStart: () => void }) {
       </p>
       <ol>
         <li>
-          In Skool als Gruppen-Admin: <strong>Einstellungen → Mitglieder</strong> (Admin-Bereich) und dort die Mitgliederliste als <strong>CSV exportieren</strong>. Skool schickt dir die Datei per E-Mail oder lädt sie herunter.
+          In Skool als Gruppen-Admin: <strong>Einstellungen → Mitglieder</strong> (Admin-Bereich) und dort die Mitgliederliste als <strong>Export CSV</strong>. Skool schickt dir die Datei per E-Mail oder lädt sie herunter.
         </li>
         <li>
-          Hier unter <strong>Mitglieder importieren</strong> die Datei wählen. Namen, E-Mail-Adressen und das Beitrittsdatum werden erkannt; mit <strong>Prüfen</strong> siehst du vorher genau, was passiert.
+          Hier unter <strong>Mitglieder importieren</strong> die Datei wählen. Namen, E-Mail-Adressen und das Beitrittsdatum werden erkannt; mit <strong>Check</strong> siehst du vorher genau, was passiert.
         </li>
         <li>Ordne die Skool-Stufen deinen Stufen zu und entscheide, ob die Mitglieder eine E-Mail mit dem Link bekommen.</li>
         <li>

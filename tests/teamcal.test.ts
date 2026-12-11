@@ -510,7 +510,7 @@ describe('questions', () => {
     const page = (await t.api.get(`/book/${cal.slug}`)).data as string;
     expect(page).toContain('id="questions"');
     expect(page).toContain('Worum geht es?');
-    expect(page).toContain('Termin buchen');
+    expect(page).toContain('Book appointment');
     expect(page).toContain('aria-live="polite"');
     expect(page).toContain('for="f-email"');
     expect((await book(cal.slug, at('10:00'), { answers: { terminart: 'Erstgespräch', agbok: true } })).data.error).toMatch(/Worum geht es/);
@@ -675,7 +675,7 @@ describe('pay when booking', () => {
     const page = (await t.api.get(`/book/${cal.slug}`)).data as string;
     expect(page).toContain('Preis 119,00');
     expect(page).toContain('Kostenlos stornierbar bis 24 Stunden vorher.');
-    expect(page).toContain('Weiter zur Zahlung');
+    expect(page).toContain('Continue to payment');
     // the old API cannot get around the payment
     const old = await t.api.post(`/api/public/calendars/${cal.slug}/book`, { start: at('10:00'), first_name: 'Alt', email: 'alt3@example.com' });
     expect(old.status).toBe(400);
@@ -861,7 +861,7 @@ describe('cancel and reschedule', () => {
     const a = appt(r.id);
     const page = (await t.api.get(`/book/manage/${a.manage_token}`)).data as string;
     expect(page).toContain('Termin verschieben');
-    expect(page).toContain('Termin absagen');
+    expect(page).toContain('Cancel appointment');
     expect(page).toContain('Bis 2 Stunden vorher.');
     expect(page).toContain('role="alertdialog"');
     const slots = (await t.api.get(`/api/public/team-calendars/manage/${a.manage_token}/slots?from=${day2}&days=1`)).data.days[0].slots as string[];
@@ -920,7 +920,7 @@ describe('cancel and reschedule', () => {
     await t.api.post(`/api/public/team-calendars/manage/${a.manage_token}/cancel`, {});
     await settle();
     expect(events.filter((e) => e.type === 'appointment.status_changed')).toHaveLength(1);
-    expect(((await t.api.get(`/book/manage/${a.manage_token}`)).data as string)).toContain('Neuen Termin buchen');
+    expect(((await t.api.get(`/book/manage/${a.manage_token}`)).data as string)).toContain('Book a new appointment');
     expect((await t.api.post('/api/public/team-calendars/manage/unbekannt/cancel', {})).status).toBe(404);
   });
 });
@@ -958,7 +958,7 @@ describe('group classes', () => {
     const mail = t.app.db.get<any>(`SELECT body FROM messages WHERE source = 'Warteliste' ORDER BY created_at DESC`)!;
     expect(mail.body).toContain(`/book/waitlist/${offer.token}`);
     const page = (await t.api.get(`/book/waitlist/${offer.token}`)).data as string;
-    expect(page).toContain('Platz jetzt buchen');
+    expect(page).toContain('Book this spot now');
     const booked = await t.api.post(`/api/public/team-calendars/waitlist/${offer.token}/book`, {});
     expect(booked.status, JSON.stringify(booked.data)).toBe(200);
     expect(t.app.db.get<any>('SELECT status, appointment_id FROM teamcal_waitlist WHERE id = ?', offer.id)).toMatchObject({ status: 'booked' });

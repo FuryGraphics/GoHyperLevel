@@ -62,7 +62,7 @@ function MeBar({ me }: { me: WerkstattMe }) {
     <div className="wk-me card" data-tour="wk-budget">
       <div className="grow">
         <strong>KI-Budget dieses Monats</strong>
-        <div className="wk-meter" role="progressbar" aria-label="Fortschritt" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="wk-meter" role="progressbar" aria-label="Progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
           <span style={{ width: `${pct}%` }} className={pct >= 90 ? 'hot' : ''} />
         </div>
         <span className="muted small">
@@ -112,8 +112,7 @@ function NoticesStrip() {
       <div className="row" style={{ alignItems: 'center' }}>
         <strong className="grow">Neu für dich</strong>
         <button className="btn ghost small" onClick={async () => (await api.post('/api/werkstatt/notices/read', {}).catch(() => {}), reload())}>
-          Alle gelesen
-        </button>
+          Mark all read</button>
       </div>
       <ul>
         {fresh.map((n) => (
@@ -157,7 +156,7 @@ function BuildRow({ b, admin }: { b: Build; admin?: boolean }) {
       <div className="grow">
         <strong>{b.title}</strong>
         <div className="muted small">
-          {b.kind === 'change' ? 'Änderung' : b.stage_label ? `Stufe ${b.stage} · ${b.stage_label}` : 'wird analysiert'} · {ago(b.created_at)}
+          {b.kind === 'change' ? "Change" : b.stage_label ? `Stufe ${b.stage} · ${b.stage_label}` : 'wird analysiert'} · {ago(b.created_at)}
           {admin && b.user ? ` · ${b.user}${b.location ? ` (${b.location})` : ''}` : ''}
         </div>
       </div>
@@ -229,12 +228,11 @@ function BuildPage({ id, me }: { id: string; me?: WerkstattMe }) {
       </div>
       {canDecide && (
         <div className="card wk-approve" data-tour="wk-approve">
-          <h3 style={{ marginTop: 0 }}>Freigabe</h3>
+          <h3 style={{ marginTop: 0 }}>Approval</h3>
           <p className="muted small">Gebaut wird mit den Rechten der Auftraggeberin bzw. des Auftraggebers, nur in {b.location || 'ihrem Sub-Account'}. Plan, Berechtigungen und Kosten siehst du oben.</p>
           <div className="actions">
             <button className="btn danger" onClick={() => setDeciding('reject')}>
-              Ablehnen
-            </button>
+              Reject</button>
             <button className="btn" onClick={() => setDeciding('approve')}>
               <Icon name="ok" size={14} /> Freigeben und bauen
             </button>
@@ -261,7 +259,7 @@ function DecideModal({ b, what, onClose, onDone }: { b: Build; what: 'approve' |
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true);
-    const r = await act(() => api.post(`/api/werkstatt/builds/${b.id}/${what}`, { note }), what === 'approve' ? 'Freigegeben – der Bau startet' : 'Abgelehnt');
+    const r = await act(() => api.post(`/api/werkstatt/builds/${b.id}/${what}`, { note }), what === 'approve' ? 'Freigegeben – der Bau startet' : "Rejected");
     setBusy(false);
     if (r) onDone();
   };
@@ -273,10 +271,9 @@ function DecideModal({ b, what, onClose, onDone }: { b: Build; what: 'approve' |
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className={`btn${what === 'reject' ? ' danger' : ''}`} disabled={busy} onClick={go}>
-            {what === 'approve' ? 'Freigeben und bauen' : 'Ablehnen'}
+            {what === 'approve' ? 'Freigeben und bauen' : "Reject"}
           </button>
         </>
       }
@@ -286,7 +283,7 @@ function DecideModal({ b, what, onClose, onDone }: { b: Build; what: 'approve' |
         {b.location ? ` (${b.location})` : ''} möchte „{b.title}“ bauen lassen{est ? ` – geschätzte KI-Kosten ${usd(est)}` : ''}.
       </p>
       {what === 'approve' ? <p className="muted small">Gebaut wird mit den Rechten der Auftraggeberin bzw. des Auftraggebers, nur in deren Sub-Account. Die Berechtigungen hat sie bzw. er im Plan bestätigt.</p> : <p className="muted small">Die Person wird benachrichtigt – schreib ihr gern kurz, warum.</p>}
-      <Field label={what === 'approve' ? 'Notiz (optional)' : 'Begründung'}>
+      <Field label={what === 'approve' ? "Note (optional)" : "Reason"}>
         <Textarea value={note} onChange={setNote} rows={3} />
       </Field>
     </Modal>
@@ -318,7 +315,7 @@ function ApprovalsTab() {
         <table>
           <thead>
             <tr>
-              <th>Sub-Account</th>
+              <th>Sub-account</th>
               <th>Verbraucht</th>
               <th>Budget</th>
             </tr>

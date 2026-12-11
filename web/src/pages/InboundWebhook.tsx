@@ -89,9 +89,9 @@ export function InboundWebhookTrigger({ workflowId }: { workflowId: string }) {
       </Field>
       <div className="row inbound-meta">
         <span className="muted small">
-          {c.hits ? `${c.hits} ${c.hits === 1 ? 'Aufruf' : 'Aufrufe'} · zuletzt ${dt(c.last_at)}: ${c.last_status}` : 'Noch nicht aufgerufen'}
+          {c.hits ? `${c.hits} ${c.hits === 1 ? "Call to action" : "Views"} · zuletzt ${dt(c.last_at)}: ${c.last_status}` : 'Noch nicht aufgerufen'}
         </span>
-        <button className="btn small ghost" onClick={() => confirmAsk('Neue URL erzeugen? Die alte funktioniert dann nicht mehr.') && act(() => api.post(`/api/inbound-webhooks/${workflowId}/rotate`, {}), 'Neue URL').then((r) => r && cfg.setData(r))}>
+        <button className="btn small ghost" onClick={() => confirmAsk("Generate a new URL? The old one then stops working.") && act(() => api.post(`/api/inbound-webhooks/${workflowId}/rotate`, {}), 'Neue URL').then((r) => r && cfg.setData(r))}>
           Neue URL
         </button>
       </div>
@@ -165,8 +165,7 @@ export function InboundWebhookTrigger({ workflowId }: { workflowId: string }) {
             disabled={!c.captures.length}
             onClick={async () => setPreview(await act(() => api.post(`/api/inbound-webhooks/${workflowId}/preview`, { capture_id: cap?.id, mapping: mapping.filter((m) => m.from && m.to) })))}
           >
-            Vorschau
-          </button>
+            Preview</button>
         </div>
         {preview && (
           <div className="inbound-preview">

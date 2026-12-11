@@ -112,7 +112,6 @@ export default {
   'Aufgaben ({n})': 'Tasks ({n})',
   Einwilligung: 'Consent',
   'Noch keine Nachrichten.': 'No messages yet.',
-  'Notiz…': 'Note…',
   Automation: 'Automation',
   'Neue Aufgabe': 'New task',
   'Fällig am': 'Due on',

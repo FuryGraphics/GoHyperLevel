@@ -18,7 +18,7 @@ export function AiEffort({ agency = false }: { agency?: boolean }) {
   const d = data.data;
   const own = scope === 'agency' ? d.agency : d.own;
   const save = async (body: Record<string, unknown>) => {
-    if (await act(() => api.put('/api/ai-effort', { scope, ...body }), 'Gespeichert')) void data.reload();
+    if (await act(() => api.put('/api/ai-effort', { scope, ...body }), "Saved")) void data.reload();
   };
   const levels: [string, string][] = d.efforts.map((e: any) => [e.id, e.label]);
   const eff = (id: string) => levels.find(([k]) => k === id)?.[1] ?? id;
@@ -44,7 +44,7 @@ export function AiEffort({ agency = false }: { agency?: boolean }) {
       <table className="aic-routing">
         <thead>
           <tr>
-            <th>Bereich</th>
+            <th>Scope</th>
             <th>Denkstufe</th>
             <th>Aktuell</th>
           </tr>
@@ -61,7 +61,7 @@ export function AiEffort({ agency = false }: { agency?: boolean }) {
                   <Select value={value} onChange={(v) => void save({ caps: { [c.id]: v } })} options={[['', 'Wie Standard'], ...levels.filter(([k]) => !c.strict || k === 'high' || k === 'xhigh')]} />
                 </td>
                 <td className="small">
-                  {eff(c.effective)} <span className="muted">· {c.source === 'location' ? 'Sub-Account' : c.source === 'agency' ? 'Agentur' : 'Vorgabe'}</span>
+                  {eff(c.effective)} <span className="muted">· {c.source === 'location' ? "Sub-account" : c.source === 'agency' ? "Agency" : 'Vorgabe'}</span>
                 </td>
               </tr>
             );

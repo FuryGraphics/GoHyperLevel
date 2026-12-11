@@ -225,7 +225,7 @@ describe('through the app', () => {
   });
 
   it('booking, webinar and review pages tell visitors without JavaScript what to do', async () => {
-    const noscript = /<noscript><p class="error">Bitte JavaScript einschalten, um [^<]+\.<\/p><\/noscript>/;
+    const noscript = /<noscript><p class="error">Please turn on JavaScript to [^<]+\.<\/p><\/noscript>/;
     const cal = (await t.api.post('/api/calendars', { name: 'Ohne JS' })).data;
     expect(await (await t.api.raw(`/book/${cal.slug}`)).text()).toMatch(noscript);
     // the team booking page (here: with a cancellation policy) has its own markup
@@ -240,7 +240,7 @@ describe('through the app', () => {
     expect((await t.api.patch(`/api/webinars/${w.id}`, { status: 'published' })).status).toBe(200);
     expect(await (await t.api.raw(`/w/${w.slug}`)).text()).toMatch(noscript);
     const room = await (await t.api.raw(`/w/${w.slug}/watch?p=${encodeURIComponent(previewToken(t.app.config.secret, w.id, Math.floor(Date.now() / 1000) + 3600, 0))}`)).text();
-    expect(room).toContain('<noscript><div class="view center"><h2>Bitte JavaScript einschalten</h2>');
+    expect(room).toContain('<noscript><div class="view center"><h2>Please turn on JavaScript</h2>');
 
     const c = await contact('bewertung@kunde.example');
     const req = (await t.api.post('/api/reviews/request', { contact_id: c.id })).data;

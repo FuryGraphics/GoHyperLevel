@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocale, setLocale, useT } from '../i18n';
+import { setLocale, useT } from '../i18n';
 import { navigate, useFocusLayer } from '../ui';
 import { update, useLook } from '../theme/store';
 import { DEFAULT_GOAL, isSimple } from '../../../server/services/areas-model';
@@ -24,7 +24,6 @@ const readLast = (): string[] => {
 export function QuickMenu({ onClose, anchor }: { onClose: () => void; anchor?: DOMRect }) {
   const t = useT('simple');
   const look = useLook();
-  const locale = useLocale();
   const box = useRef<HTMLDivElement>(null);
   useFocusLayer(box, onClose, { first: true });
   useEffect(() => {
@@ -73,8 +72,7 @@ export function QuickMenu({ onClose, anchor }: { onClose: () => void; anchor?: D
       <div className="qm-row">
         <span className="qm-label">{t('Sprache')}</span>
         <div className="qm-segs" role="group">
-          {seg('Deutsch', locale === 'de', () => void setLocale('de'))}
-          {seg('English', locale === 'en', () => void setLocale('en'))}
+          {seg('English', true, () => void setLocale('en'))}
         </div>
       </div>
       <div className="qm-links">

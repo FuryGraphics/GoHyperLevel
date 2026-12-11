@@ -56,7 +56,7 @@ function useMeta() {
 function RuleRow({ r, fields, events, tags, onChange, onRemove }: { r: any; fields: [string, string][]; events: Record<string, string>; tags: string[]; onChange: (r: any) => void; onRemove: () => void }) {
   const pts = (
     <div className="ls-points">
-      <Input type="number" value={r.points} onChange={(v) => onChange({ ...r, points: v === '' ? '' : Number(v) })} aria-label="Punkte" className={Number(r.points) < 0 ? 'neg' : 'pos'} />
+      <Input type="number" value={r.points} onChange={(v) => onChange({ ...r, points: v === '' ? '' : Number(v) })} aria-label="Points" className={Number(r.points) < 0 ? 'neg' : 'pos'} />
       <span className="muted small">Pkt.</span>
     </div>
   );
@@ -68,7 +68,7 @@ function RuleRow({ r, fields, events, tags, onChange, onRemove }: { r: any; fiel
   if (r.kind === 'event')
     return (
       <div className="ls-rule">
-        <Select value={r.event} onChange={(v) => onChange({ ...r, event: v })} aria="Ereignis" options={Object.entries(events)} />
+        <Select value={r.event} onChange={(v) => onChange({ ...r, event: v })} aria="Event" options={Object.entries(events)} />
         {pts}
         <span className="muted small">je Mal, höchstens</span>
         <Input type="number" value={r.max_points ?? ''} onChange={(v) => onChange({ ...r, max_points: v })} placeholder="∞" aria-label="Höchstpunkte" className="ls-small" />
@@ -81,13 +81,13 @@ function RuleRow({ r, fields, events, tags, onChange, onRemove }: { r: any; fiel
   const needsValue = !['empty', 'not_empty'].includes(r.op);
   return (
     <div className="ls-rule">
-      <Select value={r.field} aria="Feld" onChange={(v) => onChange({ ...r, field: v, op: v === 'tag' ? 'has' : r.op === 'has' || r.op === 'not_has' ? 'equals' : r.op })} options={fields} />
-      <Select value={r.op} onChange={(v) => onChange({ ...r, op: v })} aria="Bedingung" options={r.field === 'tag' ? OPS.filter(([k]) => k === 'has' || k === 'not_has') : OPS.filter(([k]) => k !== 'has' && k !== 'not_has')} />
+      <Select value={r.field} aria="Field" onChange={(v) => onChange({ ...r, field: v, op: v === 'tag' ? 'has' : r.op === 'has' || r.op === 'not_has' ? 'equals' : r.op })} options={fields} />
+      <Select value={r.op} onChange={(v) => onChange({ ...r, op: v })} aria="Condition" options={r.field === 'tag' ? OPS.filter(([k]) => k === 'has' || k === 'not_has') : OPS.filter(([k]) => k !== 'has' && k !== 'not_has')} />
       {needsValue &&
         (r.field === 'tag' ? (
           <Select value={r.value} onChange={(v) => onChange({ ...r, value: v })} placeholder="Tag wählen…" options={tags} />
         ) : (
-          <Input value={r.value ?? ''} onChange={(v) => onChange({ ...r, value: v })} placeholder="Wert" aria-label="Wert" />
+          <Input value={r.value ?? ''} onChange={(v) => onChange({ ...r, value: v })} placeholder="Value" aria-label="Value" />
         ))}
       {pts}
       {del}
@@ -125,11 +125,11 @@ function ModelEditor({ model, meta, onSaved, onDeleted }: { model: any; meta: an
             <div className="grow">
               <Input value={m.name} onChange={(v) => setM({ ...m, name: v })} aria-label="Name des Modells" className="ls-name" />
             </div>
-            <Check checked={m.active} onChange={(v) => setM({ ...m, active: v })} label="Aktiv" />
+            <Check checked={m.active} onChange={(v) => setM({ ...m, active: v })} label="Active" />
             <Check checked={m.is_primary} onChange={(v) => setM({ ...m, is_primary: v || model.is_primary })} label="Haupt-Score (Kontaktliste)" />
           </div>
           <h3 className="ls-h" data-tour="ls-fit">
-            <Icon name="contact" /> Eigenschaften <span className="muted small">– passt der Kontakt?</span>
+            <Icon name="contact" /> Properties<span className="muted small">– passt der Kontakt?</span>
           </h3>
           {fit.map((r) => (
             <RuleRow key={r.id} r={r} fields={fields} events={meta.events} tags={meta.tags} onChange={(x) => setRules(rules.map((y) => (y.id === r.id ? x : y)))} onRemove={() => setRules(rules.filter((y) => y.id !== r.id))} />
@@ -138,7 +138,7 @@ function ModelEditor({ model, meta, onSaved, onDeleted }: { model: any; meta: an
             + Eigenschaft
           </button>
           <h3 className="ls-h" data-tour="ls-engagement">
-            <Icon name="activity" /> Aktivität <span className="muted small">– wie engagiert ist er?</span>
+            <Icon name="activity" /> Activity<span className="muted small">– wie engagiert ist er?</span>
           </h3>
           {eng.map((r) => (
             <RuleRow key={r.id} r={r} fields={fields} events={meta.events} tags={meta.tags} onChange={(x) => setRules(rules.map((y) => (y.id === r.id ? x : y)))} onRemove={() => setRules(rules.filter((y) => y.id !== r.id))} />
@@ -148,14 +148,13 @@ function ModelEditor({ model, meta, onSaved, onDeleted }: { model: any; meta: an
           </button>
           <p className="muted small">Negative Punkte ziehen ab (z. B. Freemail-Adresse, Wettbewerber-Domain). Der Score fällt nie unter 0.</p>
           <div className="actions" style={{ justifyContent: 'flex-end' }}>
-            <button className="btn danger" onClick={async () => confirmAsk(`Modell „${model.name}“ löschen? Alle Scores und der Verlauf gehen verloren.`) && (await act(() => api.del(`/api/lead-scoring/models/${model.id}`), 'Gelöscht')) && onDeleted()}>
-              Löschen
-            </button>
+            <button className="btn danger" onClick={async () => confirmAsk(`Modell „${model.name}“ löschen? Alle Scores und der Verlauf gehen verloren.`) && (await act(() => api.del(`/api/lead-scoring/models/${model.id}`), "Deleted")) && onDeleted()}>
+              Delete</button>
             <button className="btn secondary" onClick={() => act(() => api.post(`/api/lead-scoring/models/${model.id}/recalculate`), 'Neu berechnet').then((r) => r && onSaved({ ...model, stats: r }))}>
               <Icon name="refresh" /> Neu berechnen
             </button>
             <button className="btn" data-tour="ls-save" disabled={!dirty} onClick={save}>
-              {dirty ? 'Speichern' : 'Gespeichert ✓'}
+              {dirty ? "Save" : "Saved ✓"}
             </button>
           </div>
         </div>
@@ -182,9 +181,9 @@ function ModelEditor({ model, meta, onSaved, onDeleted }: { model: any; meta: an
           <h2>Zerfall & Grenze</h2>
           <div className="ls-th">
             <span className="muted">−</span>
-            <Input type="number" value={m.decay?.percent ?? 0} onChange={(v) => setM({ ...m, decay: { ...m.decay, percent: Number(v) } })} aria-label="Prozent" className="ls-small" />
+            <Input type="number" value={m.decay?.percent ?? 0} onChange={(v) => setM({ ...m, decay: { ...m.decay, percent: Number(v) } })} aria-label="Percent" className="ls-small" />
             <span className="muted">% je</span>
-            <Input type="number" value={m.decay?.days ?? 30} onChange={(v) => setM({ ...m, decay: { ...m.decay, days: Number(v) } })} aria-label="Tage" className="ls-small" />
+            <Input type="number" value={m.decay?.days ?? 30} onChange={(v) => setM({ ...m, decay: { ...m.decay, days: Number(v) } })} aria-label="Days" className="ls-small" />
             <span className="muted">Tage ohne Aktivität</span>
           </div>
           <Field label="Höchstwert (leer = keiner)">
@@ -195,7 +194,7 @@ function ModelEditor({ model, meta, onSaved, onDeleted }: { model: any; meta: an
         <div className="card" data-tour="ls-dist">
           <h2>Verteilung</h2>
           <p className="muted small" style={{ marginTop: 0 }}>
-            {stats.scored} Kontakte bewertet · Ø {stats.average} Punkte {model.calculated_at ? `· berechnet ${dt(model.calculated_at)}` : ''}
+            {stats.scored} Kontakte bewertet · Ø {stats.average} Points{model.calculated_at ? `· berechnet ${dt(model.calculated_at)}` : ''}
           </p>
           {[...(model.thresholds ?? [])].reverse().map((th: any) => (
             <div key={th.label} className="ls-dist">
@@ -306,8 +305,7 @@ export function ContactLeadScore({ contactId }: { contactId: string }) {
     <div className="card lead-score-card" data-tour="contact-lead-score">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 style={{ margin: 0 }}>
-          <Icon name="gauge" /> Lead-Score
-        </h2>
+          <Icon name="gauge" /> Lead score</h2>
         <button className="icon-btn" title="Neu berechnen" aria-label="Neu berechnen" onClick={() => act(() => api.post(`/api/lead-scoring/contacts/${contactId}/recalculate`)).then((r) => r && s.setData(r))}>
           <Icon name="refresh" size={15} />
         </button>
@@ -411,17 +409,17 @@ export function LeadScoreTriggerFilter({ type, config, set }: { type: string; co
   if (models.data && !models.data.length) return <p className="muted small">Erst unter <Link to="lead-scoring">Lead-Scoring</Link> ein Modell anlegen.</p>;
   return (
     <>
-      <Field label="Modell">
+      <Field label="Model">
         <Select value={config.model_id} onChange={(v) => set({ model_id: v, threshold: '' })} placeholder="jedes" options={(models.data ?? []).map((m) => [m.id, m.name] as [string, string])} />
       </Field>
       {type === 'lead_score.threshold_reached' && (
-        <Field label="Schwelle">
+        <Field label="Threshold">
           <Select value={config.threshold} onChange={(v) => set({ threshold: v })} placeholder="jede" options={(model?.thresholds ?? []).map((t: any) => [t.label, `${t.label} (ab ${t.min})`] as [string, string])} />
         </Field>
       )}
       {type === 'lead_score.changed' && (
         <div className="grid2">
-          <Field label="Richtung">
+          <Field label="Direction">
             <Select value={config.direction} onChange={(v) => set({ direction: v })} placeholder="beide" options={[['up', 'gestiegen'], ['down', 'gefallen']]} />
           </Field>
           <Field label="Neuer Score mindestens">
@@ -429,7 +427,7 @@ export function LeadScoreTriggerFilter({ type, config, set }: { type: string; co
           </Field>
         </div>
       )}
-      <p className="muted small">Platzhalter: {'{{event.score}}'}, {'{{event.label}}'}, {'{{event.previous}}'}.</p>
+      <p className="muted small">Placeholders:{'{{event.score}}'}, {'{{event.label}}'}, {'{{event.previous}}'}.</p>
     </>
   );
 }

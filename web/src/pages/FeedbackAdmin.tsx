@@ -151,7 +151,7 @@ export function BugTriagePanel({ ticketId, onChanged }: { ticketId: string; onCh
     <div className="card fb-panel" data-tour="ticket-feedback">
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <h2 style={{ margin: 0 }}>
-          <Icon name={KIND[f.kind]?.[1] ?? 'bug'} size={16} /> {f.kind === 'wish' ? 'Wunsch' : 'Fehler & Wünsche'}
+          <Icon name={KIND[f.kind]?.[1] ?? 'bug'} size={16} /> {f.kind === 'wish' ? "Request" : 'Fehler & Wünsche'}
         </h2>
         <StatusPill s={f.status} />
       </div>
@@ -160,8 +160,7 @@ export function BugTriagePanel({ ticketId, onChanged }: { ticketId: string; onCh
           <div className="fb-panel-stats">
             {f.kind === 'wish' && (
               <span>
-                <strong>{f.votes}</strong> Stimmen
-              </span>
+                <strong>{f.votes}</strong> Votes</span>
             )}
             {f.kind === 'auto' && (
               <span>
@@ -172,8 +171,7 @@ export function BugTriagePanel({ ticketId, onChanged }: { ticketId: string; onCh
               <strong>{f.reporters.length}</strong> {f.kind === 'auto' ? 'Nutzer' : 'Melder'}
             </span>
             <span>
-              <strong>{f.locations.length}</strong> Sub-Accounts
-            </span>
+              <strong>{f.locations.length}</strong> Sub-accounts</span>
           </div>
           <KV
             rows={[
@@ -214,13 +212,11 @@ export function BugTriagePanel({ ticketId, onChanged }: { ticketId: string; onCh
             </button>
             {f.kind !== 'auto' && (
               <button className="btn small secondary" onClick={() => setDialog('reply')}>
-                <Icon name="send" size={13} /> Öffentlich antworten
-              </button>
+                <Icon name="send" size={13} /> Reply publicly</button>
             )}
             {f.status.key !== 'abgelehnt' && (
               <button className="btn small secondary" onClick={() => setDialog('decline')}>
-                <Icon name="stop" size={13} /> Ablehnen
-              </button>
+                <Icon name="stop" size={13} /> Reject</button>
             )}
             {f.kind === 'wish' && (
               <button className="btn small ghost" onClick={() => patch({ hidden: !f.hidden }, f.hidden ? 'Wieder sichtbar' : 'Ausgeblendet')}>
@@ -229,7 +225,7 @@ export function BugTriagePanel({ ticketId, onChanged }: { ticketId: string; onCh
             )}
           </div>
           {f.reporters.length > 0 && (
-            <Section title={`${f.kind === 'auto' ? 'Betroffene Nutzer' : 'Melder'} (${f.reporters.length})`} open={f.kind !== 'auto'}>
+            <Section title={`${f.kind === 'auto' ? "Affected users" : 'Melder'} (${f.reporters.length})`} open={f.kind !== 'auto'}>
               {f.reporters.map((r: any) => (
                 <div key={r.user_id} className="fb-person">
                   <strong>{r.name}</strong> <span className="muted small">{[r.role, r.location_name, r.link === 'reporter' ? '' : 'betroffen'].filter(Boolean).join(' · ')}</span>
@@ -279,9 +275,8 @@ export function BugTriagePanel({ ticketId, onChanged }: { ticketId: string; onCh
           title="Als Duplikat markieren"
           onClose={() => setDialog(null)}
           footer={
-            <button className="btn" disabled={!form.of} onClick={async () => (await act(() => api.post(`/api/feedback/admin/items/${f.id}/duplicate`, { of: form.of }), 'Zusammengeführt')) && done()}>
-              Zusammenführen
-            </button>
+            <button className="btn" disabled={!form.of} onClick={async () => (await act(() => api.post(`/api/feedback/admin/items/${f.id}/duplicate`, { of: form.of }), "Merged")) && done()}>
+              Merge</button>
           }
         >
           <p className="muted small" style={{ marginTop: 0 }}>
@@ -344,16 +339,15 @@ export function BugTriagePanel({ ticketId, onChanged }: { ticketId: string; onCh
       )}
       {dialog === 'reply' && (
         <Modal
-          title="Öffentlich antworten"
+          title="Reply publicly"
           onClose={() => setDialog(null)}
           footer={
             <button className="btn" disabled={!form.reply.trim()} onClick={() => patch({ reply: form.reply }, 'Antwort gesendet')}>
-              Senden
-            </button>
+              Send</button>
           }
         >
           <Field
-            label="Antwort"
+            label="Answer"
             hint={f.kind === 'wish' ? 'Für alle sichtbar unter dem Wunsch; der Autor wird benachrichtigt.' : 'Der Melder sieht sie unter „Meine Meldungen“ und bekommt Push + E-Mail.'}
           >
             <Textarea value={form.reply} onChange={set('reply')} rows={4} autoFocus />
@@ -362,12 +356,11 @@ export function BugTriagePanel({ ticketId, onChanged }: { ticketId: string; onCh
       )}
       {dialog === 'decline' && (
         <Modal
-          title="Ablehnen"
+          title="Reject"
           onClose={() => setDialog(null)}
           footer={
             <button className="btn danger" onClick={() => patch({ status: 'abgelehnt', reason: form.reason }, 'Abgelehnt')}>
-              Ablehnen
-            </button>
+              Reject</button>
           }
         >
           <Field label="Begründung (öffentlich)" hint="Der Melder bzw. alle Abstimmenden sehen sie.">
@@ -391,11 +384,11 @@ function TriageTable({ params, empty }: { params: string; empty: string }) {
         <thead>
           <tr>
             <th>#</th>
-            <th>Titel</th>
+            <th>Title</th>
             <th>Status</th>
             <th>Stimmen / Vorkommen</th>
-            <th>Von</th>
-            <th>Zuletzt</th>
+            <th>From</th>
+            <th>Last</th>
           </tr>
         </thead>
         <tbody>
@@ -429,7 +422,7 @@ export function AgencyFeedback() {
   const [tab, setTab] = useState('reports');
   if (!data) return <Spinner />;
   const save = async (p: any) => {
-    const r = await act(() => api.put('/api/feedback/settings', p), 'Gespeichert');
+    const r = await act(() => api.put('/api/feedback/settings', p), "Saved");
     if (r) setData(r);
   };
   return (
@@ -442,7 +435,7 @@ export function AgencyFeedback() {
         </p>
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <div className="grow">
-            <Field label="Sub-Account">
+            <Field label="Sub-account">
               <Select
                 value={data.support_location_id}
                 onChange={(v) => save({ support_location_id: v })}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useT } from '../i18n';
 import { Modal } from '../ui';
 import { type InstallState, closeSheet, installKey, installOffer, installSteps, parseState } from './install';
 import { type InstallMethod } from './platform';
@@ -39,7 +40,7 @@ export function InstallIllustration({ ipad }: { ipad: boolean }) {
     </g>
   );
   return (
-    <svg className="ios-illu" viewBox="0 0 320 132" role="img" aria-label={ipad ? 'Teilen oben rechts in Safari, dann „Zum Home-Bildschirm“' : 'Teilen unten in Safari, dann „Zum Home-Bildschirm“'}>
+    <svg className="ios-illu" viewBox="0 0 320 132" role="img" aria-label={ipad ? 'Share at the top right in Safari, then Add to Home Screen' : 'Share at the bottom in Safari, then Add to Home Screen'}>
       {/* 1 – the browser bar with Share */}
       <rect x="4" y="6" width="140" height="120" rx="14" fill="var(--bg)" stroke="var(--line)" />
       {ipad ? (
@@ -60,7 +61,7 @@ export function InstallIllustration({ ipad }: { ipad: boolean }) {
       )}
       <path d={ipad ? 'M118 40 V58' : 'M84 92 V72'} stroke="var(--brand)" strokeWidth="2.5" strokeLinecap="round" fill="none" />
       <text x="74" y={ipad ? 82 : 52} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--brand)">
-        1 · Teilen
+        1 · Share
       </text>
       {/* 2 – the menu row */}
       <rect x="164" y="6" width="152" height="120" rx="14" fill="var(--bg)" stroke="var(--line)" />
@@ -71,17 +72,18 @@ export function InstallIllustration({ ipad }: { ipad: boolean }) {
         <path d="M9 5.5v7M5.5 9h7" />
       </g>
       <text x="202" y="63" fontSize="10" fontWeight="700" fill="#fff" textLength="98" lengthAdjust="spacingAndGlyphs">
-        Zum Home-Bildschirm
+        Add to Home Screen
       </text>
       <rect x="174" y="78" width="132" height="22" rx="8" fill="var(--panel)" stroke="var(--line)" />
       <text x="240" y="116" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--brand)">
-        2 · Hinzufügen
+        2 · Add
       </text>
     </svg>
   );
 }
 
 export function InstallSheet({ userId }: { userId: string }) {
+  const t = useT('settings');
   const [method, setMethod] = useState<InstallMethod | null>(null);
   // A few seconds after the app is up: not in the middle of loading.
   useEffect(() => {
@@ -101,31 +103,31 @@ export function InstallSheet({ userId }: { userId: string }) {
   };
   return (
     <Modal
-      title="Zum Home-Bildschirm hinzufügen"
+      title="Add to Home Screen"
       onClose={() => later()}
       className="ios-sheet"
       footer={
         <>
           <button className="btn ghost" onClick={() => later(true)}>
-            Nicht mehr zeigen
+            Don't show again
           </button>
           <button className="btn" onClick={() => later()} data-tour="ios-install-ok">
-            Verstanden
+            Got it
           </button>
         </>
       }
     >
       <div data-tour="ios-install">
         <p className="ios-lead">
-          So startet HyperLevel wie eine App: eigenes Fenster ohne Browserleisten, Mitteilungen bei neuen Nachrichten und eine Zahl auf dem Symbol.
+          This is how HyperLevel starts like an app: its own window without browser bars, notifications for new messages, and a number on the icon.
         </p>
         <InstallIllustration ipad={ipad} />
         <ol className="ios-steps">
           {installSteps(method, ipad).map((s) => (
-            <li key={s}>{s}</li>
+            <li key={s}>{t(s)}</li>
           ))}
         </ol>
-        <p className="muted small">Du bleibst angemeldet. Mitteilungen schaltest du danach in der App unter Einstellungen → Mein Konto ein.</p>
+        <p className="muted small">You stay signed in. Turn on notifications afterwards in the app under Settings → My account.</p>
       </div>
     </Modal>
   );

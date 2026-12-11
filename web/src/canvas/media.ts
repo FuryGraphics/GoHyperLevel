@@ -18,7 +18,7 @@ const readAsDataUrl = (file: Blob) =>
   new Promise<string>((res, rej) => {
     const fr = new FileReader();
     fr.onload = () => res(String(fr.result));
-    fr.onerror = () => rej(fr.error ?? new Error('Datei konnte nicht gelesen werden'));
+    fr.onerror = () => rej(fr.error ?? new Error("The file could not be read"));
     fr.readAsDataURL(file);
   });
 
@@ -34,7 +34,7 @@ export const imageSize = (src: string) =>
 /** Uploads an image file to the board's sub-account; throws a readable error for unsuitable files. */
 export async function uploadImage(boardId: string, file: File): Promise<BoardImage> {
   if (!IMAGE_TYPES.test(file.type)) throw new Error('Nur PNG, JPG, GIF oder WebP');
-  if (file.size > MAX_IMAGE_BYTES) throw new Error('Datei größer als 8 MB');
+  if (file.size > MAX_IMAGE_BYTES) throw new Error("File larger than 8 MB");
   const data = await readAsDataUrl(file);
   const up = await api.post(`/api/canvas/${boardId}/media`, { name: file.name || 'Bild', data });
   const size = up.w && up.h ? { w: up.w as number, h: up.h as number } : await imageSize(up.src);

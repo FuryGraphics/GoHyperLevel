@@ -196,7 +196,7 @@ export function PlanView({ b, me, onChange }: { b: Build; me?: WerkstattMe; onCh
         </p>
       )}
       {plan.model_gate && plan.model_gate.ok === false && me && <ModelGateNotice gate={{ ...me.model_gate, ok: false, message: plan.model_gate.message }} />}
-      <h4>Kosten</h4>
+      <h4>Costs</h4>
       {b.stage === 2 ? (
         <p className="small">
           Geschätzt etwa <strong>{usd(plan.estimate?.typical_usd ?? 0)}</strong> KI-Kosten (höchstens {usd(plan.estimate?.max_usd ?? 0)} mit Korrekturrunden)
@@ -212,8 +212,7 @@ export function PlanView({ b, me, onChange }: { b: Build; me?: WerkstattMe; onCh
           {me?.needs_approval && <p className="muted small">Ein Admin muss den Bau danach noch freigeben.</p>}
           <div className="actions">
             <button className="btn secondary" onClick={() => act(() => api.post(`/api/werkstatt/builds/${b.id}/cancel`)).then(onChange)}>
-              Verwerfen
-            </button>
+              Discard</button>
             {plan.model_gate?.ok === false && (
               <button className="btn secondary" disabled={busy} title="Plant den Wunsch noch einmal, z. B. nachdem ein Spitzenmodell eingestellt wurde" onClick={() => act(() => api.post<{ id: string }>(`/api/werkstatt/builds/${b.id}/replan`)).then((r) => r && (navigate(`werkstatt/${r.id}`), onChange()))}>
                 Plan neu erstellen
@@ -245,7 +244,7 @@ export function ResultView({ b, onChange }: { b: Build; onChange: () => void }) 
       {b.status === 'awaiting_approval' && <div className="card notice-card">Wartet auf die Freigabe eines Admins. Du bekommst Bescheid, sobald es losgeht.</div>}
       {(b.created ?? []).length > 0 && (
         <>
-          <h4>Angelegt</h4>
+          <h4>Created</h4>
           <ul className="wk-created">
             {b.created!.map((c, i) => (
               <li key={i} className={c.undone ? 'undone' : ''}>
@@ -254,7 +253,7 @@ export function ResultView({ b, onChange }: { b: Build; onChange: () => void }) 
             ))}
           </ul>
           {b.undoable && (
-            <button className="btn secondary small" disabled={busy} onClick={async () => (setBusy(true), await act(() => api.post(`/api/werkstatt/builds/${b.id}/undo`), 'Rückgängig gemacht'), setBusy(false), onChange())}>
+            <button className="btn secondary small" disabled={busy} onClick={async () => (setBusy(true), await act(() => api.post(`/api/werkstatt/builds/${b.id}/undo`), "Undone"), setBusy(false), onChange())}>
               <Icon name="undo" size={14} /> Alles rückgängig machen
             </button>
           )}
@@ -267,7 +266,7 @@ export function ResultView({ b, onChange }: { b: Build; onChange: () => void }) 
           </Link>
         </p>
       )}
-      <h4>Protokoll</h4>
+      <h4>Log</h4>
       <LogView log={b.log ?? []} />
     </>
   );
@@ -346,11 +345,9 @@ function BuildModal({ init, onClose }: { init: { wishId?: string; title?: string
         b ? (
           <>
             <button className="btn secondary" onClick={() => (onClose(), navigate(`werkstatt/${b.id}`))}>
-              In der {NAMES.werkstatt} öffnen
-            </button>
+              In der {NAMES.werkstatt} open</button>
             <button className="btn" onClick={onClose}>
-              Schließen
-            </button>
+              Close</button>
           </>
         ) : (
           <button className="btn" data-tour="wk-start" disabled={busy || !m?.can_build || !!m?.ai_problem || !!m?.budget_problem || (!init.wishId && text.trim().length < 8)} onClick={start}>

@@ -15,8 +15,7 @@ export function UmzugPointer({ kind }: { kind: 'umzug' | 'deliverability' }) {
       <strong>Kommen deine Mails an?</strong>
       <p className="muted">Prüfe SPF, DKIM und DMARC deiner Absender-Domain und kopiere die fehlenden DNS-Einträge.</p>
       <Link to="settings/deliverability" className="btn secondary">
-        E-Mail-Zustellung prüfen
-      </Link>
+        Check email delivery</Link>
     </div>
   );
 }

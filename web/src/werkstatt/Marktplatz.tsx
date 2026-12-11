@@ -113,8 +113,7 @@ function MarktList() {
       </div>
       <div className="chips" data-tour="mk-categories" style={{ marginBottom: 14 }}>
         <button className={`chip${cat === '' ? ' on' : ''}`} onClick={() => setCat('')}>
-          Alle
-        </button>
+          All</button>
         {(d?.categories ?? []).map((c) => (
           <button key={c.key} className={`chip${cat === c.key ? ' on' : ''}`} onClick={() => setCat(c.key)} disabled={!c.count && cat !== c.key}>
             {c.label} <b>{c.count}</b>
@@ -125,7 +124,7 @@ function MarktList() {
       {l.loading && !d ? (
         <Spinner />
       ) : !d?.plugins.length ? (
-        <Empty tour="mk-empty">{query || cat ? 'Nichts gefunden.' : `Im ${NAMES.marktplatz} ist noch nichts veröffentlicht. Admins veröffentlichen Plugins aus der ${NAMES.werkstatt}, sobald sie geprüft sind.`}</Empty>
+        <Empty tour="mk-empty">{query || cat ? "Nothing found." : `Im ${NAMES.marktplatz} ist noch nichts veröffentlicht. Admins veröffentlichen Plugins aus der ${NAMES.werkstatt}, sobald sie geprüft sind.`}</Empty>
       ) : (
         <div className="mk-grid" data-tour="mk-grid">
           {d.plugins.map((p) => (
@@ -225,8 +224,7 @@ function MarktDetail({ id }: { id: string }) {
                 </button>
               )}
               <Link to={`werkstatt/plugins/${p.id}`} className="btn secondary">
-                Verwalten
-              </Link>
+                Manage</Link>
             </>
           ) : (
             !p.killed && (
@@ -246,7 +244,7 @@ function MarktDetail({ id }: { id: string }) {
             <figure key={s}>
               <img src={s} alt={`Bildschirmfoto von ${p.name}`} loading="lazy" />
               {manage && (
-                <button className="icon-btn" aria-label="Bild entfernen" onClick={() => confirmAsk('Bild entfernen?') && act(() => api.del(s)).then((x) => x && reload())}>
+                <button className="icon-btn" aria-label="Remove image" onClick={() => confirmAsk('Bild entfernen?') && act(() => api.del(s)).then((x) => x && reload())}>
                   ✕
                 </button>
               )}
@@ -291,7 +289,7 @@ function MarktDetail({ id }: { id: string }) {
             {p.entries.page && <li>Seite im Menü: {p.entries.page.title}</li>}
             {p.entries.panels.map((x) => (
               <li key={x.id}>
-                Panel auf der {x.on === 'contact' ? 'Kontakt' : 'Deal'}-Seite: {x.title}
+                Panel auf der {x.on === 'contact' ? "Contact" : 'Deal'}-Seite: {x.title}
               </li>
             ))}
             {p.entries.widgets.map((x) => (
@@ -381,7 +379,7 @@ function UpdateModal({ p, onClose, onDone }: { p: Detail; onClose: () => void; o
   );
   if (added)
     return (
-      <ConsentModal title={`Update auf ${u.to}`} intro="Die neue Version fragt zusätzliche Berechtigungen an:" scopes={p.scopes.filter((s) => u.new_scopes.some((n) => n.key === s.key))} confirm="Aktualisieren" busy={busy} onConfirm={go} onClose={onClose}>
+      <ConsentModal title={`Update auf ${u.to}`} intro="Die neue Version fragt zusätzliche Berechtigungen an:" scopes={p.scopes.filter((s) => u.new_scopes.some((n) => n.key === s.key))} confirm="Update" busy={busy} onConfirm={go} onClose={onClose}>
         {changes}
       </ConsentModal>
     );
@@ -392,11 +390,9 @@ function UpdateModal({ p, onClose, onDone }: { p: Detail; onClose: () => void; o
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" disabled={busy} onClick={go}>
-            Aktualisieren
-          </button>
+            Update</button>
         </>
       }
     >
@@ -415,11 +411,9 @@ function ShotModal({ id, onClose, onDone }: { id: string; onClose: () => void; o
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn" disabled={!img} onClick={async () => (await act(() => api.post(`/api/marktplatz/${id}/screenshots`, { image: img }), 'Bild gespeichert')) && onDone()}>
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
@@ -454,7 +448,7 @@ export function RatingCard({ pluginId }: { pluginId: string }) {
       </div>
       {(l.data ?? []).length > 0 && (
         <p className="muted small">
-          {(l.data ?? []).length} Bewertung{(l.data ?? []).length === 1 ? '' : 'en'}, Durchschnitt <Stars value={Math.round(((l.data ?? []).reduce((a, r) => a + r.rating, 0) / (l.data ?? []).length) * 10) / 10} />
+          {(l.data ?? []).length} Rating{(l.data ?? []).length === 1 ? '' : 'en'}, Durchschnitt <Stars value={Math.round(((l.data ?? []).reduce((a, r) => a + r.rating, 0) / (l.data ?? []).length) * 10) / 10} />
         </p>
       )}
     </div>
@@ -463,7 +457,7 @@ export function RatingCard({ pluginId }: { pluginId: string }) {
 
 function PickStars({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
-    <span className="wk-stars pick" role="radiogroup" aria-label="Bewertung">
+    <span className="wk-stars pick" role="radiogroup" aria-label="Rating">
       {[1, 2, 3, 4, 5].map((n) => (
         <button key={n} type="button" role="radio" aria-checked={value === n} className={n <= value ? 'on' : ''} onClick={() => onChange(n)} aria-label={`${n} Stern${n === 1 ? '' : 'e'}`}>
           ★
@@ -478,7 +472,7 @@ function ReviewsCard({ p, reviews, admin, onChange }: { p: Detail; reviews: Revi
   const [text, setText] = useState(p.my_review?.body ?? '');
   return (
     <div className="card" data-tour="mk-reviews">
-      <h3>Bewertungen</h3>
+      <h3>Reviews</h3>
       {p.can_review ? (
         <div className="mk-review-form">
           <PickStars value={rating} onChange={setRating} />
@@ -489,8 +483,7 @@ function ReviewsCard({ p, reviews, admin, onChange }: { p: Detail; reviews: Revi
             </button>
             {p.my_review && (
               <button className="btn ghost small" onClick={async () => (await act(() => api.del(`/api/marktplatz/${p.id}/reviews`), 'Bewertung gelöscht')) && (setRating(0), setText(''), onChange())}>
-                Löschen
-              </button>
+                Delete</button>
             )}
           </div>
         </div>
@@ -503,11 +496,10 @@ function ReviewsCard({ p, reviews, admin, onChange }: { p: Detail; reviews: Revi
         <ul className="mk-reviews">
           {reviews.map((x) => (
             <li key={x.id}>
-              <Stars value={x.rating} /> <span className="muted small">{x.author || 'Jemand'} · {ago(x.updated_at)}</span>
+              <Stars value={x.rating} /> <span className="muted small">{x.author || "Someone"} · {ago(x.updated_at)}</span>
               {admin && !x.mine && (
                 <button className="btn ghost small" onClick={() => confirmAsk('Bewertung löschen?') && act(() => api.del(`/api/marktplatz/${p.id}/reviews?review=${x.id}`)).then((r) => r && onChange())}>
-                  Löschen
-                </button>
+                  Delete</button>
               )}
               {x.body && <p>{x.body}</p>}
             </li>
@@ -559,7 +551,7 @@ export function ReviewView({ r, compact }: { r: ReviewRow; compact?: boolean }) 
         <p className="small">{r.summary}</p>
         {r.checks.some((c) => !c.ok) && list(r.checks.filter((c) => !c.ok))}
         <details>
-          <summary className="small">Alle {r.checks.length} Punkte der Checkliste</summary>
+          <summary className="small">All{r.checks.length} Punkte der Checkliste</summary>
           {list(r.checks)}
         </details>
       </div>
@@ -667,8 +659,7 @@ export function PublishModal({ plugin, onClose, onDone }: { plugin: { id: string
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           {review && (
             <button className="btn secondary" disabled={busy} onClick={run}>
               Prüfung wiederholen
@@ -676,8 +667,7 @@ export function PublishModal({ plugin, onClose, onDone }: { plugin: { id: string
           )}
           {review ? (
             <button className="btn" data-tour="mk-publish-ok" disabled={busy || worst === 'fail' || !approve || (worst === 'warn' && !warned) || missingSecond} onClick={publish}>
-              <Icon name="store" size={14} /> Veröffentlichen
-            </button>
+              <Icon name="store" size={14} /> Publish</button>
           ) : (
             <button className="btn" disabled={busy} onClick={run}>
               <Icon name="shieldOk" size={14} /> {busy ? 'Die KI prüft …' : 'Sicherheitsprüfung starten'}

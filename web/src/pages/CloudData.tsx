@@ -25,8 +25,7 @@ function DeleteModal({ me, onClose, onDone }: { me: CloudMe; onClose: () => void
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button
             className="btn danger"
             disabled={confirm !== t.name}
@@ -48,7 +47,7 @@ function DeleteModal({ me, onClose, onDone }: { me: CloudMe; onClose: () => void
       <Field label={`Zur Bestätigung „${t.name}“ eintippen`}>
         <Input value={confirm} onChange={setConfirm} autoFocus />
       </Field>
-      <Field label="Passwort" hint="Bei Anmeldung nur mit Google bleibt das Feld leer.">
+      <Field label="Password" hint="Bei Anmeldung nur mit Google bleibt das Feld leer.">
         <Input type="password" value={password} onChange={setPassword} autoComplete="current-password" />
       </Field>
     </Modal>
@@ -82,15 +81,14 @@ export function CloudData({ me, reload }: { me: CloudMe; reload: () => void }) {
         </p>
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <div className="grow">
-            <Field label="Freigabe">
+            <Field label="Approval">
               <Select value={support} onChange={setSupport} options={SUPPORT} />
             </Field>
           </div>
-          <button className="btn" style={{ marginBottom: 12 }} onClick={async () => (await act(() => api.put('/api/cloud/support', { hours: Number(support) }), Number(support) ? 'Freigegeben' : 'Widerrufen')) && reload()}>
-            Speichern
-          </button>
+          <button className="btn" style={{ marginBottom: 12 }} onClick={async () => (await act(() => api.put('/api/cloud/support', { hours: Number(support) }), Number(support) ? "Approved" : "Revoke")) && reload()}>
+            Save</button>
           {t.support.active && (
-            <button className="btn secondary" style={{ marginBottom: 12 }} onClick={async () => (await act(() => api.put('/api/cloud/support', { hours: 0 }), 'Widerrufen')) && reload()}>
+            <button className="btn secondary" style={{ marginBottom: 12 }} onClick={async () => (await act(() => api.put('/api/cloud/support', { hours: 0 }), "Revoke")) && reload()}>
               Jetzt widerrufen
             </button>
           )}
@@ -98,7 +96,7 @@ export function CloudData({ me, reload }: { me: CloudMe; reload: () => void }) {
       </div>
 
       <div className="card" data-tour="cloud-contracts">
-        <h3 style={{ marginTop: 0 }}>Verträge</h3>
+        <h3 style={{ marginTop: 0 }}>Contracts</h3>
         <p className="muted">Der Auftragsverarbeitungsvertrag (AVV) mit deiner Firma, in der Version, der du zugestimmt hast.</p>
         <div className="actions">
           <a className="btn secondary" href="/api/cloud/avv" download>

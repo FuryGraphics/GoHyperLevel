@@ -22,7 +22,7 @@ export type Catalog = Record<string, string | PluralForms>;
 /** `intl`: the formatting locale when the browser asks for no regional variant of the language. */
 export const LOCALES = {
   de: { name: 'Deutsch', intl: 'de-DE' },
-  en: { name: 'English', intl: 'en-GB' },
+  en: { name: 'English', intl: 'en-US' },
 } as const;
 export type Locale = keyof typeof LOCALES;
 export const SOURCE_LOCALE = 'de' satisfies Locale;

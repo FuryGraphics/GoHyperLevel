@@ -27,7 +27,7 @@ function Checklist() {
   return (
     <div className="card cloud-check" data-tour="cloud-checklist">
       <h3 style={{ marginTop: 0 }}>
-        Los geht’s <span className="muted small">{x.done} von {x.total} erledigt</span>
+        Let’s go<span className="muted small">{x.done} von {x.total} erledigt</span>
       </h3>
       <ul>
         {x.items.map((i) => (
@@ -39,8 +39,7 @@ function Checklist() {
             </div>
             {!i.done && (
               <button className="btn small secondary" onClick={() => navigate(i.to)}>
-                Öffnen
-              </button>
+                Open</button>
             )}
           </li>
         ))}
@@ -134,8 +133,7 @@ function CancelModal({ t, onClose, onDone }: { t: Tenant; onClose: () => void; o
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
-            Abbrechen
-          </button>
+            Cancel</button>
           <button className="btn danger" onClick={async () => (await act(() => api.post('/api/cloud/cancel', { reason, comment }), 'Gekündigt')) && (onDone(), onClose())}>
             Zum Ende des Zeitraums kündigen
           </button>
@@ -166,7 +164,7 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
   const choose = async (c: Card) => {
     if (t.billing === 'stripe' && !t.read_only) {
       if (c.key === t.plan.key && interval === t.plan.interval) return;
-      if (!window.confirm(`Auf „${c.name}“ (${interval === 'year' ? 'jährlich' : 'monatlich'}) wechseln? Der Preis wird anteilig verrechnet.`)) return;
+      if (!window.confirm(`Auf „${c.name}“ (${interval === 'year' ? "yearly" : 'monatlich'}) wechseln? Der Preis wird anteilig verrechnet.`)) return;
       if (await act(() => api.post('/api/cloud/plan', { plan: c.key, interval }), 'Tarif geändert')) reload();
     } else if (t.billing === 'manual' && !t.read_only && t.status !== 'canceled' && t.stripe === false && t.phase !== 'comped') {
       // Trial without payment data: switch the plan first, paying is the next step.
@@ -182,12 +180,11 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
   const needsSubscribe = (t.billing === 'manual' && t.phase !== 'comped') || (t.phase === 'canceled' && !t.deletion);
   return (
     <>
-      <div className="cloud-interval" role="group" aria-label="Abrechnung">
+      <div className="cloud-interval" role="group" aria-label="Charged">
         <button className={interval === 'month' ? 'on' : ''} onClick={() => setInterval('month')}>
-          Monatlich
-        </button>
+          Monthly</button>
         <button className={interval === 'year' ? 'on' : ''} onClick={() => setInterval('year')}>
-          Jährlich {plans.data.yearly_discount_percent > 0 && <Badge tone="green">-{plans.data.yearly_discount_percent} %</Badge>}
+          Yearly{plans.data.yearly_discount_percent > 0 && <Badge tone="green">-{plans.data.yearly_discount_percent} %</Badge>}
         </button>
       </div>
       <div className="cloud-plans" data-tour="cloud-plans">
@@ -216,7 +213,7 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
                 </button>
               ) : (
                 <button className={`btn${current && interval === t.plan.interval ? ' secondary' : ''}`} disabled={(current && interval === t.plan.interval) || t.read_only} onClick={() => choose(c)}>
-                  {current && interval === t.plan.interval ? 'Dein Tarif' : current ? 'Intervall ändern' : 'Wechseln'}
+                  {current && interval === t.plan.interval ? 'Dein Tarif' : current ? 'Intervall ändern' : "Switch"}
                 </button>
               )}
             </div>
@@ -248,15 +245,15 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
         )}
       </div>
       <div className="card" data-tour="cloud-invoices">
-        <h3 style={{ marginTop: 0 }}>Rechnungen</h3>
+        <h3 style={{ marginTop: 0 }}>Invoices</h3>
         {invoices.data?.items.length ? (
           <div className="table-wrap">
 <table className="t">
             <thead>
               <tr>
-                <th>Nummer</th>
-                <th>Datum</th>
-                <th>Betrag</th>
+                <th>Number</th>
+                <th>Date</th>
+                <th>Amount</th>
                 <th>Status</th>
                 <th />
               </tr>
@@ -271,8 +268,7 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
                   <td className="nowrap">
                     {i.hosted_url && (
                       <a href={i.hosted_url} target="_blank" rel="noopener noreferrer">
-                        Ansehen
-                      </a>
+                        View</a>
                     )}{' '}
                     {i.pdf_url && (
                       <a href={i.pdf_url} target="_blank" rel="noopener noreferrer">
@@ -359,9 +355,8 @@ export function CloudAccount({ fallback }: { fallback?: ReactNode }) {
           <a href="/cloud/legal/agb" target="_blank" rel="noopener noreferrer">
             Lesen
           </a>
-          <button className="btn small" onClick={async () => (await act(() => api.post('/api/cloud/legal/accept', {}), 'Danke')) && reload()}>
-            Bestätigen
-          </button>
+          <button className="btn small" onClick={async () => (await act(() => api.post('/api/cloud/legal/accept', {}), "Thank you")) && reload()}>
+            Confirm</button>
         </div>
       )}
       <Tabs tabs={tabs} value={active} onChange={setTab} />

@@ -15,23 +15,16 @@ import { bad } from '../core/http.js';
 
 export const UI_LOCALES = ['de', 'en'] as const;
 export type UiLocale = (typeof UI_LOCALES)[number];
-const DEFAULT: UiLocale = 'de';
+const DEFAULT: UiLocale = 'en';
 const isUiLocale = (v: unknown): v is UiLocale => typeof v === 'string' && (UI_LOCALES as readonly string[]).includes(v);
 
-/** `en-US,en;q=0.9,de;q=0.8` → the supported language with the highest weight (ties: order of the header); German when none. */
+/**
+ * This fork is English-only. Accept-Language is ignored so a German browser cannot select German.
+ * `header` stays in the signature because callers pass the request header.
+ */
 export function pickLocale(header: string | string[] | undefined): UiLocale {
-  const raw = (Array.isArray(header) ? header.join(',') : (header ?? '')).slice(0, 1000);
-  const ranked = raw
-    .split(',')
-    .map((part, i) => {
-      const [tag, ...params] = part.trim().split(';');
-      const q = params.map((p) => /^\s*q=([01](?:\.\d{1,3})?)\s*$/.exec(p)?.[1]).find(Boolean);
-      return { base: tag.trim().toLowerCase().split(/[-_]/)[0], q: q === undefined ? 1 : Number(q), i };
-    })
-    .filter((x) => x.base && x.q > 0)
-    .sort((a, b) => b.q - a.q || a.i - b.i);
-  const hit = ranked.find((x) => isUiLocale(x.base));
-  return hit ? (hit.base as UiLocale) : DEFAULT;
+  void header;
+  return DEFAULT;
 }
 
 export const languageModule: Module = {

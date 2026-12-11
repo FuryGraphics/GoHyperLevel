@@ -43,7 +43,7 @@ const expires = (iso: string | null) => {
 };
 
 function StatusLine({ c }: { c: any }) {
-  return c.connected ? <Badge tone={c.last_error ? 'red' : 'green'}>{c.last_error ? 'Fehler' : 'verbunden'}</Badge> : c.needs_selection ? <Badge tone="yellow">Konto wählen</Badge> : <Badge>nicht verbunden</Badge>;
+  return c.connected ? <Badge tone={c.last_error ? 'red' : 'green'}>{c.last_error ? "error" : 'verbunden'}</Badge> : c.needs_selection ? <Badge tone="yellow">Konto wählen</Badge> : <Badge>nicht verbunden</Badge>;
 }
 
 function MetaCard({ c, reload }: { c: any; reload: () => void }) {
@@ -93,7 +93,7 @@ function MetaCard({ c, reload }: { c: any; reload: () => void }) {
       <Check checked={leadAds} onChange={setLeadAds} label="Auch Lead-Formulare (Lead Ads): Sofortformulare anlegen und Leads als Kontakte holen" />
       <div className="actions" style={{ marginTop: 10 }}>
         <button className="btn" disabled={busy || !c.agency.ready} onClick={start}>
-          {c.has_token ? 'Neu verbinden' : 'Mit Meta verbinden'}
+          {c.has_token ? "Reconnect" : 'Mit Meta verbinden'}
         </button>
         {c.has_token && !choose && (
           <button className="btn secondary" onClick={() => setChoose(true)}>
@@ -101,9 +101,8 @@ function MetaCard({ c, reload }: { c: any; reload: () => void }) {
           </button>
         )}
         {c.has_token && (
-          <button className="btn ghost" onClick={async () => confirmAsk('Meta trennen? Gespeicherte Werbezahlen von Meta werden gelöscht.') && (await act(() => api.del('/api/ads/connections/meta'), 'Getrennt'), reload())}>
-            Trennen
-          </button>
+          <button className="btn ghost" onClick={async () => confirmAsk('Meta trennen? Gespeicherte Werbezahlen von Meta werden gelöscht.') && (await act(() => api.del('/api/ads/connections/meta'), "Disconnected"), reload())}>
+            Disconnect</button>
         )}
       </div>
     </div>
@@ -122,7 +121,7 @@ function MetaSelect({ c, onDone }: { c: any; onDone: () => void }) {
   }, [opts.data]);
   const save = async () => {
     setBusy(true);
-    const r = await act(() => api.put('/api/ads/connections/meta/selection', { ad_account_id: acc || undefined, page_id: page, pixel_id: pixel }), 'Gespeichert');
+    const r = await act(() => api.put('/api/ads/connections/meta/selection', { ad_account_id: acc || undefined, page_id: page, pixel_id: pixel }), "Saved");
     setBusy(false);
     if (r) onDone();
   };
@@ -133,13 +132,13 @@ function MetaSelect({ c, onDone }: { c: any; onDone: () => void }) {
     <div className="ads-select">
       <div className="grid3">
         <Field label="Werbekonto">
-          <Select value={acc} onChange={(v) => (setAcc(v), setPixel(''))} placeholder="– wählen –" options={(d?.ad_accounts ?? []).map((a: any) => [a.id, `${a.name || a.id} (${a.currency}${a.status !== 'aktiv' ? `, ${a.status}` : ''})`] as [string, string])} />
+          <Select value={acc} onChange={(v) => (setAcc(v), setPixel(''))} placeholder="– choose –" options={(d?.ad_accounts ?? []).map((a: any) => [a.id, `${a.name || a.id} (${a.currency}${a.status !== 'aktiv' ? `, ${a.status}` : ''})`] as [string, string])} />
         </Field>
-        <Field label="Facebook-Seite" hint="Anzeigen erscheinen im Namen dieser Seite; für Lead-Anzeigen nötig">
-          <Select value={page} onChange={setPage} placeholder="– keine –" options={(d?.pages ?? []).map((p: any) => [p.id, p.name] as [string, string])} />
+        <Field label="Facebook page" hint="Anzeigen erscheinen im Namen dieser Seite; für Lead-Anzeigen nötig">
+          <Select value={page} onChange={setPage} placeholder="– none –" options={(d?.pages ?? []).map((p: any) => [p.id, p.name] as [string, string])} />
         </Field>
         <Field label="Pixel (optional)" hint="Für Website-Leads und Conversions">
-          <Select value={pixel} onChange={setPixel} placeholder="– keins –" options={(d?.pixels ?? []).map((p: any) => [p.id, `${p.name} (${p.id})`] as [string, string])} />
+          <Select value={pixel} onChange={setPixel} placeholder="– none –" options={(d?.pixels ?? []).map((p: any) => [p.id, `${p.name} (${p.id})`] as [string, string])} />
         </Field>
       </div>
       <button className="btn" disabled={busy || !acc} onClick={save}>
@@ -195,7 +194,7 @@ function GoogleCard({ c, reload }: { c: any; reload: () => void }) {
       )}
       <div className="actions" style={{ marginTop: 10 }}>
         <button className="btn" disabled={busy || !c.agency.ready} onClick={start}>
-          {c.has_token ? 'Neu verbinden' : 'Mit Google verbinden'}
+          {c.has_token ? "Reconnect" : "Connect with Google"}
         </button>
         {c.has_token && !choose && (
           <button className="btn secondary" onClick={() => setChoose(true)}>
@@ -203,9 +202,8 @@ function GoogleCard({ c, reload }: { c: any; reload: () => void }) {
           </button>
         )}
         {c.has_token && (
-          <button className="btn ghost" onClick={async () => confirmAsk('Google Ads trennen? Der Zugriff wird entzogen, gespeicherte Werbezahlen von Google werden gelöscht.') && (await act(() => api.del('/api/ads/connections/google'), 'Getrennt'), reload())}>
-            Trennen
-          </button>
+          <button className="btn ghost" onClick={async () => confirmAsk('Google Ads trennen? Der Zugriff wird entzogen, gespeicherte Werbezahlen von Google werden gelöscht.') && (await act(() => api.del('/api/ads/connections/google'), "Disconnected"), reload())}>
+            Disconnect</button>
         )}
       </div>
     </div>
@@ -218,7 +216,7 @@ function GoogleSelect({ c, onDone }: { c: any; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const save = async () => {
     setBusy(true);
-    const r = await act(() => api.put('/api/ads/connections/google/selection', { customer_id: cid }), 'Gespeichert');
+    const r = await act(() => api.put('/api/ads/connections/google/selection', { customer_id: cid }), "Saved");
     setBusy(false);
     if (r) onDone();
   };
@@ -228,7 +226,7 @@ function GoogleSelect({ c, onDone }: { c: any; onDone: () => void }) {
   return (
     <div className="ads-select">
       <Field label="Google-Ads-Konto" hint={list.length ? undefined : 'Dieses Login hat keinen Zugriff auf ein Werbekonto (oder der Developer-Token darf nur Testkonten lesen).'}>
-        <Select value={cid} onChange={setCid} placeholder="– wählen –" options={list.map((x: any) => [x.id, `${x.name} (${x.id}, ${x.currency})${x.test ? ' – Testkonto' : ''}${x.via_mcc ? ' – Verwaltungskonto' : ''}`] as [string, string])} />
+        <Select value={cid} onChange={setCid} placeholder="– choose –" options={list.map((x: any) => [x.id, `${x.name} (${x.id}, ${x.currency})${x.test ? ' – Testkonto' : ''}${x.via_mcc ? ' – Verwaltungskonto' : ''}`] as [string, string])} />
       </Field>
       <button className="btn" disabled={busy || !cid} onClick={save}>
         Auswahl speichern
@@ -249,9 +247,8 @@ function LimitCard({ cents, reload }: { cents: number; reload: () => void }) {
             <Input inputMode="decimal" value={v} onChange={setV} />
           </Field>
         </div>
-        <button className="btn secondary" style={{ marginBottom: 20 }} disabled={!toCents(v) || toCents(v) === cents} onClick={async () => (await act(() => api.put('/api/ads/settings', { max_daily_budget_cents: toCents(v) }), 'Gespeichert'), reload())}>
-          Speichern
-        </button>
+        <button className="btn secondary" style={{ marginBottom: 20 }} disabled={!toCents(v) || toCents(v) === cents} onClick={async () => (await act(() => api.put('/api/ads/settings', { max_daily_budget_cents: toCents(v) }), "Saved"), reload())}>
+          Save</button>
       </div>
     </div>
   );
@@ -267,7 +264,7 @@ function AgencyCard() {
     const google: Record<string, string> = {};
     for (const k of ['app_id', 'app_secret']) if (f[`meta.${k}`] !== undefined) meta[k] = f[`meta.${k}`];
     for (const k of ['developer_token', 'login_customer_id']) if (f[`google.${k}`] !== undefined) google[k] = f[`google.${k}`];
-    const r = await act(() => api.put('/api/ads/agency', { meta, google }), 'Gespeichert');
+    const r = await act(() => api.put('/api/ads/agency', { meta, google }), "Saved");
     if (r) (setF({}), reload());
   };
   return (
@@ -302,15 +299,14 @@ function AgencyCard() {
         </Field>
       </div>
       <p className="small muted">
-        {data.google.oauth_app ? <Badge tone="green">Google-App vorhanden</Badge> : <Badge tone="yellow">Google-App fehlt</Badge>} Die Google-App (OAuth-Client) trägst du unter <Link to="agency/integrations">Agentur → Integrationen</Link> ein; dort muss zusätzlich diese Weiterleitungs-URI stehen und der Bereich „Google Ads API“ aktiviert sein:
+        {data.google.oauth_app ? <Badge tone="green">Google-App vorhanden</Badge> : <Badge tone="yellow">Google-App fehlt</Badge>} Die Google-App (OAuth-Client) trägst du unter <Link to="agency/integrations">Agency → Integrations</Link> ein; dort muss zusätzlich diese Weiterleitungs-URI stehen und der Bereich „Google Ads API“ aktiviert sein:
       </p>
       {data.google.redirect_uris.map((u: string) => (
         <CodeBox key={u} text={u} />
       ))}
       <div className="actions" style={{ marginTop: 12 }}>
         <button className="btn" onClick={save} disabled={!Object.keys(f).length}>
-          Speichern
-        </button>
+          Save</button>
         <button className="btn ghost" onClick={async () => confirmAsk('Neues Verifizierungs-Token erzeugen? Es muss dann auch bei Meta eingetragen werden.') && (await act(() => api.put('/api/ads/agency', { meta: { regenerate_verify_token: true } }), 'Neues Token'), reload())}>
           Verifizierungs-Token erneuern
         </button>

@@ -34,7 +34,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
   const d = data.data;
   const set = (p: any) => setS({ ...s, ...p });
   const save = async () => {
-    if (await act(() => api.put('/api/call-intel/settings', s), 'Gespeichert')) onClose();
+    if (await act(() => api.put('/api/call-intel/settings', s), "Saved")) onClose();
   };
   return (
     <Modal
@@ -43,8 +43,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       footer={
         <button className="btn" onClick={save}>
-          Speichern
-        </button>
+          Save</button>
       }
     >
       {!d.stt_ready && <Callout tone="warn">Für die Transkription fehlt eine Sprach-Verbindung (Einstellungen → KI-Verbindungen, Art „Sprache zu Text“).</Callout>}
@@ -66,7 +65,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
       </div>
       {d.stt_connections.length > 1 && (
         <Field label="Sprachanbieter">
-          <Select value={s.stt_connection_id} onChange={(v) => set({ stt_connection_id: v })} placeholder="Standard" options={d.stt_connections.map((c: any) => [c.id, `${c.label} (${c.provider})`])} />
+          <Select value={s.stt_connection_id} onChange={(v) => set({ stt_connection_id: v })} placeholder="Default" options={d.stt_connections.map((c: any) => [c.id, `${c.label} (${c.provider})`])} />
         </Field>
       )}
       <Check checked={s.ai} onChange={(v) => set({ ai: v })} label="KI fasst zusammen und findet Aufgaben, Themen und Einwände" />
@@ -118,14 +117,14 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: s
       onClose={onClose}
       footer={
         <button className="btn" disabled={busy || (mode === 'audio' ? !consent : text.trim().length < 20)} onClick={send}>
-          {busy ? 'Wird hochgeladen …' : 'Auswerten'}
+          {busy ? "Uploading …" : 'Auswerten'}
         </button>
       }
     >
       <Field label="Was hast du?">
         <Select value={mode} onChange={setMode} options={[['audio', 'Eine Aufnahme (MP3, WAV, M4A, WebM …)'], ['text', 'Ein fertiges Transkript (Teams, Zoom, Meet)']]} />
       </Field>
-      <Field label="Titel (optional)">
+      <Field label="Title (optional)">
         <Input value={title} onChange={setTitle} maxLength={120} placeholder="z. B. Erstgespräch Müller GmbH" />
       </Field>
       {mode === 'audio' ? (
@@ -158,14 +157,14 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
   }, [running, id]);
   if (!d) {
     return (
-      <Modal title="Gespräch" wide onClose={onClose}>
+      <Modal title="Conversation" wide onClose={onClose}>
         {data.error ? <p className="cr-err">{data.error}</p> : <Spinner />}
       </Modal>
     );
   }
   const m = d.metrics ?? {};
   const task = async (i: number) => {
-    const r = await act(() => api.post(`/api/call-intel/${id}/action-items/${i}/task`), 'Aufgabe angelegt');
+    const r = await act(() => api.post(`/api/call-intel/${id}/action-items/${i}/task`), "Task created");
     if (r) data.setData({ ...d, action_items: r.items });
   };
   const done = async (i: number, on: boolean) => {
@@ -173,12 +172,12 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
     if (r) data.setData({ ...d, action_items: r.items });
   };
   return (
-    <Modal title={d.title || 'Gespräch'} wide onClose={onClose}>
+    <Modal title={d.title || "Conversation"} wide onClose={onClose}>
       <div className="cr-line" style={{ marginBottom: 10 }}>
         <Badge tone="blue">{SOURCE[d.source] ?? d.source}</Badge>
         {d.contact_id && (
           <Link to={`contacts/${d.contact_id}`} className="btn small secondary">
-            {d.contact_name || 'Kontakt'}
+            {d.contact_name || "Contact"}
           </Link>
         )}
         {d.user_name && <span className="muted small">{d.user_name}</span>}
@@ -211,13 +210,12 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
         <Callout tone="warn">
           Die KI konnte nicht zusammenfassen ({d.ai_error}). Redeanteile, Füllwörter und Stichwörter sind trotzdem gezählt.{' '}
           <button className="btn small secondary" onClick={async () => (await act(() => api.post(`/api/call-intel/${id}/retry`), 'Neuer Versuch gestartet')) && data.reload()}>
-            Erneut versuchen
-          </button>
+            Try again</button>
         </Callout>
       )}
       {d.status === 'done' && (
         <div className="cr-panels two">
-          <Panel title="Zusammenfassung" tour="intel-summary">
+          <Panel title="Summary" tour="intel-summary">
             {d.summary ? <p style={{ marginTop: 0 }}>{d.summary}</p> : <p className="muted">Keine Zusammenfassung (die KI war nicht erreichbar).</p>}
             {d.next_step && (
               <p>
@@ -246,7 +244,7 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
               </>
             )}
           </Panel>
-          <Panel title="Zahlen" tour="intel-metrics">
+          <Panel title="Numbers" tour="intel-metrics">
             {m.talk ? (
               <>
                 <div className="tl-talk" role="img" aria-label={`Redeanteil Mitarbeiter ${m.talk.agent_pct} Prozent`}>
@@ -255,7 +253,7 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
                 </div>
                 <div className="tl-legend">
                   <span>
-                    Mitarbeiter <b>{m.talk.agent_pct} %</b>
+                    Member<b>{m.talk.agent_pct} %</b>
                   </span>
                   <span>
                     Gegenüber <b>{m.talk.customer_pct} %</b>
@@ -272,8 +270,8 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
               <p className="muted small">Der Redeanteil lässt sich nur messen, wenn die Aufnahme eine Tonspur je Gesprächspartner hat (Anrufe mit Aufzeichnung haben sie).</p>
             )}
             <SortableGrid id="calls-intel.stats" className="stats" style={{ marginTop: 12 }}>
-              <Stat label="Wörter" value={m.words?.total ?? 0} sub={m.words?.agent !== undefined ? `${m.words.agent} / ${m.words.customer}` : undefined} />
-              <Stat label="Fragen" value={m.questions?.total ?? 0} sub={m.questions?.agent !== undefined ? `${m.questions.agent} / ${m.questions.customer}` : undefined} />
+              <Stat label="words" value={m.words?.total ?? 0} sub={m.words?.agent !== undefined ? `${m.words.agent} / ${m.words.customer}` : undefined} />
+              <Stat label="Ask" value={m.questions?.total ?? 0} sub={m.questions?.agent !== undefined ? `${m.questions.agent} / ${m.questions.customer}` : undefined} />
               <Stat label="Füllwörter je 100 Wörter" value={m.fillers?.per_100 ?? 0} sub={m.fillers?.agent ? `Mitarbeiter ${m.fillers.agent.per_100}` : undefined} />
               {m.wpm && <Stat label="Wörter pro Minute" value={m.wpm.agent} sub={`Gegenüber ${m.wpm.customer}`} />}
             </SortableGrid>
@@ -309,8 +307,7 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
                     <Badge tone="green">als Aufgabe angelegt</Badge>
                   ) : (
                     <button className="btn small secondary" onClick={() => task(i)}>
-                      <Icon name="todo" size={14} /> Aufgabe anlegen
-                    </button>
+                      <Icon name="todo" size={14} /> Create task</button>
                   )}
                 </div>
               ))
@@ -346,11 +343,10 @@ function Detail({ id, onClose, ready }: { id: string; onClose: () => void; ready
         <button
           className="btn danger"
           onClick={async () => {
-            if (confirmAsk('Auswertung mit Transkript löschen?') && (await act(() => api.del(`/api/call-intel/${id}`), 'Gelöscht'))) onClose();
+            if (confirmAsk('Auswertung mit Transkript löschen?') && (await act(() => api.del(`/api/call-intel/${id}`), "Deleted"))) onClose();
           }}
         >
-          <Icon name="trash" size={14} /> Löschen
-        </button>
+          <Icon name="trash" size={14} /> Delete</button>
       </div>
     </Modal>
   );
@@ -395,10 +391,10 @@ export function CallsIntel({ open }: { open?: string }) {
       )}
       <div className="tl-bar">
         <div className="grow" data-tour="intel-search">
-          <Input value={q} onChange={setQ} placeholder="Suchen in Titel, Zusammenfassung, Transkript …" aria-label="Suchen" />
+          <Input value={q} onChange={setQ} placeholder="Suchen in Titel, Zusammenfassung, Transkript …" aria-label="Search" />
         </div>
         <Select value={sentiment} onChange={setSentiment} placeholder="Jede Stimmung" options={['positiv', 'neutral', 'negativ', 'gemischt']} />
-        <Select value={source} onChange={setSource} placeholder="Jede Quelle" options={Object.entries(SOURCE)} />
+        <Select value={source} onChange={setSource} placeholder="Any source" options={Object.entries(SOURCE)} />
         <button className="btn" onClick={() => setUpload(true)} data-tour="intel-upload">
           <Icon name="upload" size={14} /> Aufnahme oder Transkript
         </button>
@@ -407,8 +403,7 @@ export function CallsIntel({ open }: { open?: string }) {
         </button>
         {can && (
           <button className="btn secondary" onClick={() => setPrefs(true)}>
-            <Icon name="settings" size={14} /> Einstellungen
-          </button>
+            <Icon name="settings" size={14} /> Settings</button>
         )}
       </div>
       {!list.data ? (
@@ -426,7 +421,7 @@ export function CallsIntel({ open }: { open?: string }) {
                 </>
               }
             >
-              <strong>{r.title || (r.source === 'call' ? 'Telefonat' : 'Gespräch')}</strong>{' '}
+              <strong>{r.title || (r.source === 'call' ? 'Telefonat' : "Conversation")}</strong>{' '}
               <span className="muted small">
                 {r.contact_name && `${r.contact_name} · `}
                 {dt(r.created_at)}

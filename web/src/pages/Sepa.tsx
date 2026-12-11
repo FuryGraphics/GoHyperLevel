@@ -30,13 +30,12 @@ function ContactPicker({ value, onChange }: { value: { id: string; name: string 
       <div className="sepa-picked">
         <strong>{value.name}</strong>
         <button type="button" className="btn secondary small" onClick={() => onChange(null)}>
-          Ändern
-        </button>
+          Change</button>
       </div>
     );
   return (
     <>
-      <Field label="Kontakt suchen">
+      <Field label="Find contact">
         <Input value={q} onChange={setQ} placeholder="Name, Firma oder E-Mail" autoFocus />
       </Field>
       <div className="cr-list">
@@ -109,10 +108,10 @@ function PaperDialog({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
               <Input value={f.street} onChange={set('street')} />
             </Field>
             <div className="row">
-              <Field label="PLZ">
+              <Field label="Postcode">
                 <Input value={f.postal_code} onChange={set('postal_code')} />
               </Field>
-              <Field label="Ort">
+              <Field label="City">
                 <Input value={f.city} onChange={set('city')} />
               </Field>
               <Field label="Land (Kürzel)">
@@ -143,8 +142,7 @@ function RequestDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
       footer={
         done ? (
           <button className="btn" onClick={onClose}>
-            Fertig
-          </button>
+            Done</button>
         ) : (
           <button className="btn" onClick={go} disabled={!c} data-tour="sepa-request-send">
             Link erzeugen
@@ -161,7 +159,7 @@ function RequestDialog({ onClose, onSaved }: { onClose: () => void; onSaved: () 
               <Copy text={done.capture_url} />
             </div>
           </Field>
-          <p className="muted small">Gültig bis {dt(done.capture_expires_at)}. Die Person liest den Mandatstext, trägt ihr Konto ein und bestätigt – gespeichert werden Zeitpunkt, IP-Netz, Browser-Fingerabdruck und die Prüfsumme des Textes.</p>
+          <p className="muted small">Valid until{dt(done.capture_expires_at)}. Die Person liest den Mandatstext, trägt ihr Konto ein und bestätigt – gespeichert werden Zeitpunkt, IP-Netz, Browser-Fingerabdruck und die Prüfsumme des Textes.</p>
         </>
       ) : (
         <>
@@ -222,8 +220,7 @@ function MandateDialog({ id, onClose, onChanged }: { id: string; onClose: () => 
           )}
           {live && (
             <button className="btn danger" onClick={revoke}>
-              Widerrufen
-            </button>
+              Revoke</button>
           )}
         </>
       }
@@ -285,7 +282,7 @@ function MandateDialog({ id, onClose, onChanged }: { id: string; onClose: () => 
       <div className="cr-list">
         {m.collections.map((x: any) => (
           <Item key={x.id} side={<Badge tone={x.status === 'paid' ? 'green' : x.status === 'returned' ? 'red' : x.status === 'dropped' ? 'gray' : 'yellow'}>{x.status === 'paid' ? 'bezahlt' : x.status === 'returned' ? `zurück ${x.return_code}` : x.status === 'dropped' ? 'entfernt' : x.status === 'draft' ? 'angekündigt' : 'eingereicht'}</Badge>}>
-            <strong>{x.invoice_number || 'Rechnung'}</strong> · {money(x.amount_cents)} · {x.seq} <span className="muted small">fällig {ymdDe(x.exec_date)}</span>
+            <strong>{x.invoice_number || "Invoice"}</strong> · {money(x.amount_cents)} · {x.seq} <span className="muted small">due{ymdDe(x.exec_date)}</span>
           </Item>
         ))}
         {!m.collections.length && <p className="muted">Noch keine Lastschrift mit diesem Mandat.</p>}
@@ -321,7 +318,7 @@ function MandatesTab({ reloadOverview }: { reloadOverview: () => void }) {
       }
     >
       <div className="row sepa-filter">
-        <Field label="Suchen">
+        <Field label="Search">
           <Input value={q} onChange={setQ} placeholder="Referenz, Inhaber, Kontakt" />
         </Field>
         <Field label="Status">
@@ -336,7 +333,7 @@ function MandatesTab({ reloadOverview }: { reloadOverview: () => void }) {
         <div className="cr-list">
           {list.data.map((m: any) => (
             <Item key={m.id} onClick={() => setOpen(m.id)} side={<>{m.next_seq && <SeqBadge seq={m.next_seq} />} <MandateBadge m={m} /></>}>
-              <strong>{m.contact?.name ?? m.holder ?? 'Kontakt'}</strong> <span className="muted small">{m.reference}</span>
+              <strong>{m.contact?.name ?? m.holder ?? "Contact"}</strong> <span className="muted small">{m.reference}</span>
               <div className="cr-sub">
                 {m.scheme} · {m.kind === 'OOFF' ? 'einmalig' : 'wiederkehrend'}
                 {m.iban && ` · ${m.iban}`}
@@ -366,7 +363,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
   const save = async () => {
     const cents = fee.trim() ? parseEuro(fee) : 0;
     if (cents === null) return act(() => Promise.reject(new Error('Gebühr: bitte einen Betrag wie 3,50 eingeben')));
-    if (await act(() => api.put('/api/sepa/settings', { ...f, return_fee_cents: cents, prenotify_days: Number(f.prenotify_days), capture_days: Number(f.capture_days) }), 'Einstellungen gespeichert')) (reload(), onSaved());
+    if (await act(() => api.put('/api/sepa/settings', { ...f, return_fee_cents: cents, prenotify_days: Number(f.prenotify_days), capture_days: Number(f.capture_days) }), "Settings saved")) (reload(), onSaved());
   };
   const cr = data.creditor;
   return (
@@ -395,7 +392,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
           <Input type="number" min={1} max={60} value={f.prenotify_days} onChange={set('prenotify_days')} />
         </Field>
         <Check checked={f.prenotify_email} onChange={set('prenotify_email')} label="Vorabankündigung beim Anlegen eines Laufs per E-Mail senden" />
-        <Field label="Betreff">
+        <Field label="Subject">
           <Input value={f.prenotify_subject} onChange={set('prenotify_subject')} />
         </Field>
         <Field label="Text" hint="Platzhalter: {{due_date}}, {{total}}, {{items}}, {{iban}} (maskiert), {{mandate_reference}}, {{creditor_id}}, {{creditor_name}}, {{contact.first_name}}, {{location.name}}">
@@ -418,8 +415,7 @@ function SettingsTab({ onSaved }: { onSaved: () => void }) {
       </Panel>
       <div className="sepa-savebar">
         <button className="btn" onClick={save} data-tour="sepa-save">
-          Einstellungen speichern
-        </button>
+          Save settings</button>
       </div>
     </div>
   );

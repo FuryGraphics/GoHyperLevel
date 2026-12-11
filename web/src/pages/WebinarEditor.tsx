@@ -78,7 +78,7 @@ export function WebinarEditor({ id, tab = 'basics' }: { id: string; tab?: string
         title={form.title || 'Webinar'}
         sub={
           <>
-            <Badge tone={published ? 'green' : 'gray'}>{published ? 'Veröffentlicht' : 'Entwurf'}</Badge> <a href={w.urls.page} target="_blank" rel="noreferrer">{w.urls.page}</a>
+            <Badge tone={published ? 'green' : 'gray'}>{published ? "Published" : "draft"}</Badge> <a href={w.urls.page} target="_blank" rel="noreferrer">{w.urls.page}</a>
           </>
         }
       >
@@ -86,7 +86,7 @@ export function WebinarEditor({ id, tab = 'basics' }: { id: string; tab?: string
           ← Alle Webinare
         </button>
         <button className="btn secondary" data-tour="webinar-save" disabled={!dirty || busy} onClick={() => save()}>
-          {dirty ? 'Speichern' : 'Gespeichert ✓'}
+          {dirty ? "Save" : "Saved ✓"}
         </button>
         {published ? (
           <button className="btn secondary" disabled={busy} onClick={() => save({ status: 'draft' }, 'Zurück im Entwurf – die Seite ist nicht mehr erreichbar')}>
@@ -94,8 +94,7 @@ export function WebinarEditor({ id, tab = 'basics' }: { id: string; tab?: string
           </button>
         ) : (
           <button className="btn" data-tour="webinar-publish" disabled={busy} onClick={() => save({ status: 'published' }, 'Veröffentlicht')}>
-            Veröffentlichen
-          </button>
+            Publish</button>
         )}
       </PageHead>
       {!published && w.problems?.length > 0 && (
@@ -123,8 +122,7 @@ export function WebinarEditor({ id, tab = 'basics' }: { id: string; tab?: string
         <div className="wb-savebar" role="status">
           <span>Ungespeicherte Änderungen</span>
           <button className="btn" disabled={busy} onClick={() => save()}>
-            Speichern
-          </button>
+            Save</button>
         </div>
       )}
     </>

@@ -49,7 +49,7 @@ const SAMPLE_ICONS: IconName[] = ['dashboard', 'contacts', 'calendars', 'invoice
 
 function Lock({ on }: { on?: boolean }) {
   return on ? (
-    <span className="ap-lock" title="Von deiner Agentur festgelegt">
+    <span className="ap-lock" title="Set by your agency">
       <Icon name="lock" size={13} /> Festgelegt
     </span>
   ) : null;
@@ -145,17 +145,14 @@ function AccentPicker({ p, lock }: { p: Prefs; lock: boolean }) {
           </button>
         ))}
         <label className="check small" style={{ margin: '0 0 0 8px' }}>
-          Eigene Farbe
-          <input type="color" value={isHex(picked) ? picked : '#2563eb'} disabled={lock} onChange={(e) => (setPicked(e.target.value), void update({ accent: e.target.value }, 350))} aria-label="Eigene Akzentfarbe" style={{ width: 44, height: 30, padding: 1 }} />
+          Custom colour<input type="color" value={isHex(picked) ? picked : '#2563eb'} disabled={lock} onChange={(e) => (setPicked(e.target.value), void update({ accent: e.target.value }, 350))} aria-label="Eigene Akzentfarbe" style={{ width: 44, height: 30, padding: 1 }} />
         </label>
       </div>
       <div className="ap-accent-preview" data-tour="appearance-accent-preview">
         <button className="btn" type="button">
-          Speichern
-        </button>
+          Save</button>
         <button className="btn secondary" type="button">
-          Abbrechen
-        </button>
+          Cancel</button>
         <a href="#" onClick={(e) => e.preventDefault()}>
           Ein Link
         </a>
@@ -251,8 +248,7 @@ function Modules({ p, lock }: { p: Prefs; lock: boolean }) {
               „{pick.label}“ übernehmen
             </button>
             <button className="btn secondary" onClick={() => setPick(null)}>
-              Abbrechen
-            </button>
+              Cancel</button>
           </div>
         </div>
       )}
@@ -291,7 +287,7 @@ export function Appearance() {
 
       <Section title="Theme" tour="appearance-theme" lock={L.theme} hint="Jedes Theme gibt es hell und dunkel; links die helle, rechts die dunkle Ansicht.">
         <div data-tour="appearance-mode" style={{ marginBottom: 12 }}>
-          <Seg label="Modus" value={p.mode} options={MODE_LABEL} onChange={(v) => void update({ mode: v })} disabled={L.theme} />
+          <Seg label="Mode" value={p.mode} options={MODE_LABEL} onChange={(v) => void update({ mode: v })} disabled={L.theme} />
         </div>
         <Themes p={p} lock={!!L.theme} />
       </Section>
@@ -306,9 +302,9 @@ export function Appearance() {
 
       <DeptSection p={p} lock={!!L.dept} />
 
-      <Section title="Seitenleiste" tour="appearance-sidebar" lock={L.sidebar} hint="„Nur Symbole“ macht die Leiste schmal – Namen erscheinen beim Darüberfahren. Umschalten mit Strg B (⌘ B). Am Handy bleibt das ausklappbare Menü.">
+      <Section title="Sidebar" tour="appearance-sidebar" lock={L.sidebar} hint="„Nur Symbole“ macht die Leiste schmal – Namen erscheinen beim Darüberfahren. Umschalten mit Strg B (⌘ B). Am Handy bleibt das ausklappbare Menü.">
         <Seg
-          label="Seitenleiste"
+          label="Sidebar"
           value={p.sidebar}
           options={[
             ['full', 'Voll'],
@@ -351,10 +347,9 @@ export function Appearance() {
           </div>
           <div>
             <div className="small muted" style={{ marginBottom: 4 }}>
-              Schriftgröße
-            </div>
+              Font size</div>
             <Seg
-              label="Schriftgröße"
+              label="Font size"
               value={p.font}
               options={[
                 ['small', 'Klein'],

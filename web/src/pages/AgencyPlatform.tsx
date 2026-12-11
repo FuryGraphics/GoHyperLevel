@@ -50,8 +50,7 @@ export function ApiAndMcp() {
                   </td>
                   <td className="actions">
                     <button className="btn small ghost" onClick={async () => confirmAsk(`Schlüssel „${k.name}“ widerrufen?`) && (await act(() => api.del(`/api/agency/api-keys/${k.id}`))) && keys.reload()}>
-                      Widerrufen
-                    </button>
+                      Revoke</button>
                   </td>
                 </tr>
               ))}
@@ -64,7 +63,7 @@ export function ApiAndMcp() {
       <div className="card" style={{ flex: '2 1 480px' }} data-tour="agency-mcp">
         <h2>MCP-Server (für Claude & andere KI-Assistenten)</h2>
         <p className="muted small">27 Werkzeuge: Projekte, Steckbriefe, Kontakte, Pipelines, Deals, Aufgaben, Posteingang, E-Mail-Import, Social-Posts, Protokoll. Jede Änderung landet im Protokoll („MCP / KI“).</p>
-        <Field label="Adresse">
+        <Field label="Address">
           <CodeBox text={`${base}/mcp`} />
         </Field>
         <Field label="Claude Code (Terminal)">
@@ -111,11 +110,11 @@ export function AuditLog() {
           <table className="t audit">
             <thead>
               <tr>
-                <th>Wann</th>
-                <th>Wer</th>
+                <th>When</th>
+                <th>Who</th>
                 <th>Was</th>
-                <th>Projekt</th>
-                <th>Wie</th>
+                <th>Project</th>
+                <th>How</th>
               </tr>
             </thead>
             <tbody>
@@ -169,16 +168,16 @@ export function AllTasks() {
             <thead>
               <tr>
                 <th style={{ width: 40 }}></th>
-                <th>Aufgabe</th>
-                <th>Projekt</th>
-                <th>Fällig</th>
+                <th>Task</th>
+                <th>Project</th>
+                <th>Due</th>
               </tr>
             </thead>
             <tbody>
               {shown.map((t) => (
                 <tr key={t.id}>
                   <td>
-                    <input type="checkbox" aria-label="Erledigt" onChange={() => toggle(t)} />
+                    <input type="checkbox" aria-label="Done" onChange={() => toggle(t)} />
                   </td>
                   <td>
                     <strong>{t.title}</strong>
@@ -222,7 +221,7 @@ export function MailAccounts() {
   const options = locs.data.map((l: any) => [l.id, l.name] as [string, string]);
   const save = async () => {
     const body = { ...edit };
-    const r = await act(() => (edit.id ? api.patch(`/api/agency/mail-accounts/${edit.id}`, body) : api.post('/api/agency/mail-accounts', body)), 'Gespeichert');
+    const r = await act(() => (edit.id ? api.patch(`/api/agency/mail-accounts/${edit.id}`, body) : api.post('/api/agency/mail-accounts', body)), "Saved");
     if (r) (setEdit(null), list.reload());
   };
   return (
@@ -254,11 +253,9 @@ export function MailAccounts() {
                     Jetzt abrufen
                   </button>
                   <button className="btn small secondary" onClick={() => setEdit({ ...a, password: '' })}>
-                    Bearbeiten
-                  </button>
+                    Edit</button>
                   <button className="btn small ghost" onClick={async () => confirmAsk(`Postfach „${a.name}“ entfernen? Importierte Mails bleiben.`) && (await act(() => api.del(`/api/agency/mail-accounts/${a.id}`))) && list.reload()}>
-                    Entfernen
-                  </button>
+                    Remove</button>
                 </td>
               </tr>
             ))}
@@ -266,7 +263,7 @@ export function MailAccounts() {
         </table>
       )}
       {edit && (
-        <Modal title={edit.id ? `Postfach: ${edit.name}` : 'Postfach verbinden'} onClose={() => setEdit(null)} wide footer={<button className="btn" onClick={save}>Speichern</button>}>
+        <Modal title={edit.id ? `Postfach: ${edit.name}` : 'Postfach verbinden'} onClose={() => setEdit(null)} wide footer={<button className="btn" onClick={save}>Save</button>}>
           <div className="grid2">
             <Field label="Name">
               <Input value={edit.name} onChange={(v) => setEdit({ ...edit, name: v })} />
@@ -290,14 +287,13 @@ export function MailAccounts() {
                 <Select value={r.field} onChange={(v) => setEdit({ ...edit, rules: edit.rules.map((x: any, j: number) => (j === i ? { ...x, field: v } : x)) })} options={RULE_FIELDS} />
                 <Input value={r.value} onChange={(v) => setEdit({ ...edit, rules: edit.rules.map((x: any, j: number) => (j === i ? { ...x, value: v } : x)) })} placeholder="z. B. partner-firma.de" />
                 <Select value={r.location_id} onChange={(v) => setEdit({ ...edit, rules: edit.rules.map((x: any, j: number) => (j === i ? { ...x, location_id: v } : x)) })} placeholder="→ Projekt" options={options} />
-                <button className="btn small ghost" aria-label="Regel entfernen" onClick={() => setEdit({ ...edit, rules: edit.rules.filter((_: any, j: number) => j !== i) })}>
+                <button className="btn small ghost" aria-label="Remove rule" onClick={() => setEdit({ ...edit, rules: edit.rules.filter((_: any, j: number) => j !== i) })}>
                   ✕
                 </button>
               </div>
             ))}
             <button className="btn small secondary" onClick={() => setEdit({ ...edit, rules: [...edit.rules, { field: 'domain', value: '', location_id: options[0]?.[0] ?? '' }] })}>
-              + Regel
-            </button>
+              + Rule</button>
           </Field>
         </Modal>
       )}

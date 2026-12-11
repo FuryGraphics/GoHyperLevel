@@ -60,7 +60,7 @@ export function GoogleReviewsPanel() {
     return (
       <div className="card google-connect" data-tour="google-panel">
         <Icon name="place" /> <strong>Google-Bewertungen hier anzeigen:</strong> Sterne, Anzahl und neue Rezensionen deines Google-Unternehmensprofils, täglich aktualisiert – mit verbundenem Profil auch antworten und Beiträge veröffentlichen.{' '}
-        <Link to="settings/reviews">Jetzt verbinden</Link>
+        <Link to="settings/reviews">Connect now</Link>
       </div>
     );
   }
@@ -124,7 +124,7 @@ export function GoogleReviewsPanel() {
           sub={
             <>
               <Delta value={g.change?.total} unit="" since={g.change?.since} />
-              <Sparkline points={trend.map((t) => ({ day: t.day, v: t.total }))} label="Anzahl" format={(v) => String(v)} />
+              <Sparkline points={trend.map((t) => ({ day: t.day, v: t.total }))} label="Count" format={(v) => String(v)} />
             </>
           }
         />
@@ -150,7 +150,7 @@ export function GoogleReviewsPanel() {
                 </span>
                 <span className="actions">
                   <Badge>Google</Badge>
-                  {r.contact_id && <Link to={`contacts/${r.contact_id}`}>Kontakt</Link>}
+                  {r.contact_id && <Link to={`contacts/${r.contact_id}`}>Contact</Link>}
                   {!(business && String(r.review_key).startsWith('accounts/')) && (
                     <a className="btn small secondary" href={r.link} target="_blank" rel="noopener noreferrer" title="Öffnet die Bewertung auf Google – als Inhaber des Profils kannst du dort antworten">
                       Auf Google antworten
@@ -209,7 +209,7 @@ export function GoogleReviewSettings() {
     data.setData(r);
     if (r.sync?.error) toast(`Gespeichert, aber der Abruf klappte nicht: ${r.sync.error}`);
     else if (r.sync) toast(`Verbunden: ${String(r.sync.rating ?? '–').replace('.', ',')} ★ aus ${r.sync.total ?? 0} Bewertungen`);
-    else toast('Gespeichert');
+    else toast("Saved");
   };
   return (
     <div className="card" style={{ maxWidth: 720 }} data-tour="google-places">
@@ -265,8 +265,7 @@ export function GoogleReviewSettings() {
                   void save({ place_id: p.place_id, place_name: p.name, place_address: p.address });
                 }}
               >
-                Übernehmen
-              </button>
+                Apply</button>
             </div>
           ))}
           {!found.length && <p className="muted small">Nichts gefunden – anders schreiben oder den Ort ergänzen.</p>}
@@ -274,15 +273,13 @@ export function GoogleReviewSettings() {
       )}
       <div className="actions" style={{ marginTop: 12 }}>
         <button className="btn" disabled={busy === 'save'} onClick={() => save()}>
-          Speichern
-        </button>
+          Save</button>
         {s.api_key_set && s.place_id && (
           <button
             className="btn danger"
-            onClick={async () => confirmAsk('Google-Bewertungen trennen? Gespeicherte Google-Rezensionen und der Verlauf werden gelöscht.') && (await act(() => api.del('/api/google-reviews/settings'), 'Getrennt')) && data.reload()}
+            onClick={async () => confirmAsk('Google-Bewertungen trennen? Gespeicherte Google-Rezensionen und der Verlauf werden gelöscht.') && (await act(() => api.del('/api/google-reviews/settings'), "Disconnected")) && data.reload()}
           >
-            Trennen
-          </button>
+            Disconnect</button>
         )}
         {s.last_sync_at && (
           <span className="muted small">

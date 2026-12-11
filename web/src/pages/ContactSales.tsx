@@ -37,15 +37,14 @@ export function ContactSequences({ contactId }: { contactId: string }) {
           </div>
           <Badge tone={TONE[e.status] ?? 'gray'}>{LABEL[e.status] ?? e.status}</Badge>
           {(e.status === 'active' || e.status === 'paused') && (
-            <button className="icon-btn" aria-label="Sequenz für diese Person beenden" title="Beenden" onClick={async () => confirmAsk('Sequenz für diese Person beenden?') && (await act(() => api.post(`/api/sequence-enrollments/${e.id}/stop`, {}), 'Beendet')) && list.reload()}>
+            <button className="icon-btn" aria-label="Sequenz für diese Person beenden" title="End" onClick={async () => confirmAsk('Sequenz für diese Person beenden?') && (await act(() => api.post(`/api/sequence-enrollments/${e.id}/stop`, {}), "Ended")) && list.reload()}>
               ✕
             </button>
           )}
         </div>
       ))}
       <button className="btn small secondary" onClick={() => setEnroll(true)}>
-        In Sequenz aufnehmen
-      </button>
+        Enrol in sequence</button>
       {enroll && <EnrollContact contactId={contactId} onClose={() => setEnroll(false)} onDone={() => (setEnroll(false), list.reload())} />}
     </div>
   );

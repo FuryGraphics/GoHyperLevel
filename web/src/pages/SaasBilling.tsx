@@ -67,7 +67,7 @@ export function SaasBanner({ account, onChange }: { account?: SaasAccount | null
           Kündigung zurücknehmen
         </button>
       )}
-      {b.action !== 'portal' && b.tone !== 'info' && <Link to="settings/subscription">Abo & Rechnung</Link>}
+      {b.action !== 'portal' && b.tone !== 'info' && <Link to="settings/subscription">Subscription & billing</Link>}
     </div>
   );
 }

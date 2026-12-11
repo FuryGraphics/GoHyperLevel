@@ -30,7 +30,7 @@ function NumberDialog({ n, reg, onClose, onSaved }: { n: any; reg: any; onClose:
     const body: any = { label: s.label, kind: s.kind, route_kind: s.route_kind, route_id: s.route_kind === 'default' || s.route_kind === 'ai' ? '' : s.route_id };
     if (s.kind === 'pool') body.pool_id = s.pool_id;
     if (s.kind === 'tracking') Object.assign(body, { source: s.source, medium: s.medium, campaign: s.campaign });
-    if (await act(() => api.patch(`/api/telephony/registry/${n.id}`, body), 'Gespeichert')) {
+    if (await act(() => api.patch(`/api/telephony/registry/${n.id}`, body), "Saved")) {
       onSaved();
       onClose();
     }
@@ -42,25 +42,24 @@ function NumberDialog({ n, reg, onClose, onSaved }: { n: any; reg: any; onClose:
       onClose={onClose}
       footer={
         <button className="btn" onClick={save}>
-          Speichern
-        </button>
+          Save</button>
       }
     >
       <Field label="Bezeichnung" hint="Zum Beispiel „Hauptnummer“ oder „Google-Anzeigen Herbst“.">
         <Input value={s.label} onChange={(v) => set({ label: v })} maxLength={80} />
       </Field>
-      <Field label="Art" hint="Eine Tracking-Nummer gehört fest zu einer Kampagne (Flyer, Anzeige). Pool-Nummern wechselt die Website je Besucher.">
+      <Field label="Type" hint="Eine Tracking-Nummer gehört fest zu einer Kampagne (Flyer, Anzeige). Pool-Nummern wechselt die Website je Besucher.">
         <Select value={s.kind} onChange={(v) => set({ kind: v })} options={Object.entries(KIND)} />
       </Field>
       {s.kind === 'tracking' && (
         <div className="cr-form-row">
-          <Field label="Quelle">
+          <Field label="Source">
             <Input value={s.source} onChange={(v) => set({ source: v })} placeholder="z. B. google" />
           </Field>
           <Field label="Medium">
             <Input value={s.medium} onChange={(v) => set({ medium: v })} placeholder="z. B. cpc, flyer" />
           </Field>
-          <Field label="Kampagne">
+          <Field label="Campaign">
             <Input value={s.campaign} onChange={(v) => set({ campaign: v })} placeholder="z. B. herbst-aktion" />
           </Field>
         </div>
@@ -132,10 +131,10 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
     <Modal title="Nummer kaufen" wide onClose={onClose}>
       <p className="muted small">Die Nummer wird über dein Twilio-Konto gekauft und kostet dort eine monatliche Gebühr. Es wird nichts gekauft, bevor du unten ausdrücklich bestätigst.</p>
       <div className="cr-form-row">
-        <Field label="Land" hint="Zwei Buchstaben, z. B. DE, AT, CH">
+        <Field label="Country" hint="Zwei Buchstaben, z. B. DE, AT, CH">
           <Input value={q.country} onChange={(v) => setQ({ ...q, country: v.toUpperCase().slice(0, 2) })} maxLength={2} />
         </Field>
-        <Field label="Art">
+        <Field label="Type">
           <Select value={q.type} onChange={(v) => setQ({ ...q, type: v })} options={TYPES} />
         </Field>
         <Field label="Vorwahl" hint="z. B. 30 für Berlin">
@@ -159,7 +158,7 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
                     <span className="tl-num">{phoneText(n.phone_number)}</span> <span className="muted small">{[n.locality, n.region].filter(Boolean).join(', ')}</span>
                   </span>
                   <span className="cr-line">
-                    {n.capabilities.voice && <Badge tone="green">Sprache</Badge>}
+                    {n.capabilities.voice && <Badge tone="green">Language</Badge>}
                     {n.capabilities.sms && <Badge>SMS</Badge>}
                     {n.beta && <Badge tone="yellow">Beta</Badge>}
                     {monthly && <span className="small">{monthly} {price.pricing.currency}/Monat</span>}
@@ -182,7 +181,7 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
           ) : (
             <>
               {(regu.rule?.address || regu.addresses.length > 0) && (
-                <Field label="Adresse" hint={regu.rule?.address && !regu.addresses.length ? 'In diesem Twilio-Konto gibt es noch keine Adresse für dieses Land.' : 'Die Adresse, die Twilio für diese Nummer nachweist.'}>
+                <Field label="Address" hint={regu.rule?.address && !regu.addresses.length ? 'In diesem Twilio-Konto gibt es noch keine Adresse für dieses Land.' : 'Die Adresse, die Twilio für diese Nummer nachweist.'}>
                   <Select value={f.address_sid} onChange={(v) => set({ address_sid: v })} placeholder="— keine —" options={regu.addresses.map((a: any) => [a.sid, `${a.name || a.street}, ${a.postal_code} ${a.city}${a.verified ? '' : ' (nicht bestätigt)'}`])} />
                 </Field>
               )}
@@ -201,8 +200,7 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
                   <p>
                     Lege beides in der Twilio-Konsole an:{' '}
                     <a href={regu.console.addresses} target="_blank" rel="noreferrer noopener">
-                      Adressen
-                    </a>
+                      Addresses</a>
                     {' · '}
                     <a href={regu.console.bundles} target="_blank" rel="noreferrer noopener">
                       Regulatory Bundles
@@ -229,13 +227,13 @@ function BuyDialog({ reg, onClose, onBought }: { reg: any; onClose: () => void; 
           </div>
           {f.kind === 'tracking' && (
             <div className="cr-form-row">
-              <Field label="Quelle">
+              <Field label="Source">
                 <Input value={f.source} onChange={(v) => set({ source: v })} placeholder="google" />
               </Field>
               <Field label="Medium">
                 <Input value={f.medium} onChange={(v) => set({ medium: v })} placeholder="cpc" />
               </Field>
-              <Field label="Kampagne">
+              <Field label="Campaign">
                 <Input value={f.campaign} onChange={(v) => set({ campaign: v })} placeholder="herbst-aktion" />
               </Field>
             </div>
@@ -263,7 +261,7 @@ function PoolDialog({ initial, reg, onClose, onSaved }: { initial: any | null; r
     const body = { name: p.name, enabled: p.enabled, default_number: p.default_number, fallback_number: p.fallback_number, session_minutes: p.session_minutes, attribution_minutes: p.attribution_minutes, sources: p.sources, on_funnels: p.on_funnels, exhausted: p.exhausted, selector: p.selector };
     const r = await act(() => (initial ? api.put(`/api/telephony/dni/pools/${initial.id}`, body) : api.post('/api/telephony/dni/pools', body)));
     if (!r) return;
-    if (await act(() => api.put(`/api/telephony/dni/pools/${r.id}/numbers`, { number_ids: ids }), 'Gespeichert')) {
+    if (await act(() => api.put(`/api/telephony/dni/pools/${r.id}/numbers`, { number_ids: ids }), "Saved")) {
       onSaved();
       onClose();
     }
@@ -275,8 +273,7 @@ function PoolDialog({ initial, reg, onClose, onSaved }: { initial: any | null; r
       onClose={onClose}
       footer={
         <button className="btn" disabled={!p.name.trim()} onClick={save}>
-          Speichern
-        </button>
+          Save</button>
       }
     >
       <p className="muted small">
@@ -353,13 +350,13 @@ function Pools({ reg, reload }: { reg: any; reload: () => void }) {
                 side={
                   <>
                     {!p.enabled && <Badge>aus</Badge>}
-                    <Badge tone="blue">{p.numbers.length} Nummer{p.numbers.length === 1 ? '' : 'n'}</Badge>
+                    <Badge tone="blue">{p.numbers.length} Number{p.numbers.length === 1 ? '' : 'n'}</Badge>
                     <button
                       className="icon-btn"
                       aria-label={`${p.name} löschen`}
                       onClick={async (e) => {
                         e.stopPropagation();
-                        if (confirmAsk(`Pool „${p.name}“ löschen? Die Nummern bleiben als Tracking-Nummern erhalten.`) && (await act(() => api.del(`/api/telephony/dni/pools/${p.id}`), 'Gelöscht'))) done();
+                        if (confirmAsk(`Pool „${p.name}“ löschen? Die Nummern bleiben als Tracking-Nummern erhalten.`) && (await act(() => api.del(`/api/telephony/dni/pools/${p.id}`), "Deleted"))) done();
                       }}
                     >
                       <Icon name="trash" size={16} />
@@ -398,7 +395,7 @@ function Report() {
   return (
     <Panel
       title="Anrufe nach Quelle"
-      sub={d ? `${d.from} bis ${d.to}` : 'Letzte 30 Tage'}
+      sub={d ? `${d.from} bis ${d.to}` : "Last 30 days"}
       wide
       tour="tracking-report"
       actions={
@@ -421,17 +418,17 @@ function Report() {
       ) : d.rows.length ? (
         <>
           <SortableGrid id="calls-numbers.stats" className="stats" style={{ margin: '12px 0' }}>
-            <Stat label="Anrufe" value={d.totals.calls} sub={`${d.totals.answered} angenommen · ${d.totals.missed} verpasst`} />
+            <Stat label="Calls" value={d.totals.calls} sub={`${d.totals.answered} angenommen · ${d.totals.missed} verpasst`} />
             <Stat label="Besuche mit eigener Nummer" value={d.totals.visits} />
           </SortableGrid>
           <div className="table-wrap">
             <table className="tl-report">
               <thead>
                 <tr>
-                  <th>{group === 'number' ? 'Nummer' : group === 'campaign' ? 'Quelle / Medium / Kampagne' : 'Quelle'}</th>
-                  <th className="n">Anrufe</th>
-                  <th className="n">Angenommen</th>
-                  <th className="n">Verpasst</th>
+                  <th>{group === 'number' ? "Number" : group === 'campaign' ? 'Quelle / Medium / Kampagne' : "Source"}</th>
+                  <th className="n">Calls</th>
+                  <th className="n">Answered</th>
+                  <th className="n">Missed</th>
                   <th className="n">Ø Dauer</th>
                   <th className="n">Anrufer</th>
                 </tr>

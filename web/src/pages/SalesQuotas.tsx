@@ -42,8 +42,7 @@ function QuotaEditor({ data, onClose, onSaved }: { data: any; onClose: () => voi
             Aus der Vorperiode übernehmen
           </button>
           <button className="btn" onClick={save} data-tour="quota-save">
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
@@ -90,10 +89,10 @@ export function SalesQuotas() {
         <thead>
           <tr>
             <th>Name</th>
-            <th className="r">Ziel</th>
+            <th className="r">Goal</th>
             <th className="r">Erreicht</th>
             <th style={{ minWidth: 150 }}>Erreichung</th>
-            <th>Stand</th>
+            <th>Status</th>
             <th className="r">Pipeline (gewichtet)</th>
             <th className="r">Fehlt noch</th>
           </tr>
@@ -146,7 +145,7 @@ export function SalesQuotas() {
             <Empty>Die Quoten sind in diesem Sub-Account ausgeschaltet.</Empty>
           ) : (
             <>
-              <Section title="Personen" tour="quota-table">{rows('user').length ? table(rows('user')) : <Empty action={data.can_edit && <button className="btn" onClick={() => setEdit(true)}>Quoten festlegen</button>}>Für diese Periode gibt es noch keine Quoten und nichts Gewonnenes.</Empty>}</Section>
+              <Section title="People" tour="quota-table">{rows('user').length ? table(rows('user')) : <Empty action={data.can_edit && <button className="btn" onClick={() => setEdit(true)}>Quoten festlegen</button>}>Für diese Periode gibt es noch keine Quoten und nichts Gewonnenes.</Empty>}</Section>
               {rows('team').length > 0 && <Section title="Teams">{table(rows('team'))}</Section>}
               <Section title="Rangliste" tour="quota-board">
                 {!board.length ? (

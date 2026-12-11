@@ -77,8 +77,7 @@ export function MergeDialog({ keepId, fromId, onClose, onDone }: { keepId: strin
             Rollen tauschen
           </button>
           <button className="btn" disabled={data.frozen_invoices > 0 && !detach} onClick={merge} data-tour="dupe-merge">
-            Zusammenführen
-          </button>
+            Merge</button>
         </>
       }
     >
@@ -93,7 +92,7 @@ export function MergeDialog({ keepId, fromId, onClose, onDone }: { keepId: strin
         <table className="merge-table">
           <thead>
             <tr>
-              <th>Feld</th>
+              <th>Field</th>
               <th>Behalten ({data.keep.name})</th>
               <th>Übernehmen ({data.from.name})</th>
             </tr>

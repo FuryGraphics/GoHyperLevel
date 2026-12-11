@@ -27,9 +27,9 @@ export function Inventory({ tab }: { tab?: string }) {
   const label = (k: string, l: string) => (k === 'stock' && st?.low ? `${l} (${st.low} knapp)` : k === 'orders' && st?.open_orders ? `${l} (${st.open_orders})` : l);
   return (
     <>
-      <PageHead title="Lager & Einkauf" sub="Artikel, Bestände, Bestellungen und Inventur – verknüpft mit Produkten und Rechnungen." />
+      <PageHead title="Inventory & purchasing" sub="Artikel, Bestände, Bestellungen und Inventur – verknüpft mit Produkten und Rechnungen." />
       <SortableGrid id="inv-stats" className="stats" data-tour="inv-stats">
-        <Stat label="Artikel" value={st?.articles ?? '–'} sub={`${st?.places ?? 0} Lagerorte`} />
+        <Stat label="Items" value={st?.articles ?? '–'} sub={`${st?.places ?? 0} Lagerorte`} />
         <Stat label="Unter Mindestbestand" value={<span className={st?.low ? 'bo-neg' : undefined}>{st?.low ?? '–'}</span>} sub="löst Benachrichtigung und Workflow aus" />
         <Stat label="Lagerwert" value={money(st?.value_cents ?? 0)} sub="gleitender Durchschnittspreis" />
         <Stat label="Offene Bestellungen" value={st?.open_orders ?? '–'} sub={st?.open_counts ? `${st.open_counts} Inventur läuft` : undefined} />
@@ -61,7 +61,7 @@ function Stock({ articles, places, loading, onChange }: { articles: any[]; place
     <>
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ width: 240 }}>
-          <Field label="Suche">
+          <Field label="Search">
             <Input value={q} onChange={setQ} placeholder="Nummer, Name, EAN, Lieferant" />
           </Field>
         </div>
@@ -85,11 +85,11 @@ function Stock({ articles, places, loading, onChange }: { articles: any[]; place
           <table className="t">
             <thead>
               <tr>
-                <th>Artikel</th>
+                <th>Items</th>
                 <th className="num">Bestand</th>
                 <th className="num">Minimum</th>
                 <th>Lagerorte</th>
-                <th className="num">Wert</th>
+                <th className="num">Value</th>
                 <th />
               </tr>
             </thead>
@@ -118,8 +118,7 @@ function Stock({ articles, places, loading, onChange }: { articles: any[]; place
                   <td className="num">{money(a.value_cents)}</td>
                   <td onClick={(e) => e.stopPropagation()} style={{ textAlign: 'right' }}>
                     <button className="btn small secondary" onClick={() => setMove({ article_id: a.id })}>
-                      Buchen
-                    </button>
+                      Book</button>
                   </td>
                 </tr>
               ))}
@@ -164,7 +163,7 @@ function ArticleModal({ article, articles, places, onClose, onDone }: { article?
     });
   }, [full.data]);
   const x = full.data;
-  if (!f) return <Modal title={article ? 'Artikel' : 'Neuer Artikel'} onClose={onClose}><Spinner /></Modal>;
+  if (!f) return <Modal title={article ? "Items" : 'Neuer Artikel'} onClose={onClose}><Spinner /></Modal>;
   const set = (k: string) => (v: any) => setF((s: any) => ({ ...s, [k]: v }));
   const body = () => ({
     sku: f.sku,
@@ -191,22 +190,20 @@ function ArticleModal({ article, articles, places, onClose, onDone }: { article?
       footer={
         <>
           {article && !x?.movements?.length && (
-            <button className="btn ghost danger-text" onClick={async () => confirmAsk('Artikel löschen?') && (await act(() => api.del(`/api/inventory/articles/${article.id}`), 'Gelöscht')) && onDone()}>
-              Löschen
-            </button>
+            <button className="btn ghost danger-text" onClick={async () => confirmAsk('Artikel löschen?') && (await act(() => api.del(`/api/inventory/articles/${article.id}`), "Deleted")) && onDone()}>
+              Delete</button>
           )}
           <span style={{ flex: 1 }} />
-          <button className="btn secondary" onClick={onClose}>Abbrechen</button>
+          <button className="btn secondary" onClick={onClose}>Cancel</button>
           <button
             className="btn"
             onClick={async () => {
               const b: any = body();
               if (!article) Object.assign(b, { initial_qty: f.initial_qty ? Number(String(f.initial_qty).replace(',', '.')) : 0, initial_cost_cents: parseEuro(f.initial_cost) ?? undefined });
-              if (await act(() => (article ? api.patch(`/api/inventory/articles/${article.id}`, b) : api.post('/api/inventory/articles', b)), 'Gespeichert')) onDone();
+              if (await act(() => (article ? api.patch(`/api/inventory/articles/${article.id}`, b) : api.post('/api/inventory/articles', b)), "Saved")) onDone();
             }}
           >
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
@@ -217,12 +214,12 @@ function ArticleModal({ article, articles, places, onClose, onDone }: { article?
         <Field label="Bezeichnung">
           <Input value={f.name} onChange={set('name')} />
         </Field>
-        <Field label="Einheit">
+        <Field label="Unit">
           <Input value={f.unit} onChange={set('unit')} placeholder="Stk, kg, m …" />
         </Field>
       </div>
       <div className="grid3">
-        <Field label="Variante" hint="z. B. Größe L, rot">
+        <Field label="Variant" hint="z. B. Größe L, rot">
           <Input value={f.variant} onChange={set('variant')} />
         </Field>
         <Field label="Gehört zu Hauptartikel">
@@ -240,12 +237,12 @@ function ArticleModal({ article, articles, places, onClose, onDone }: { article?
           <Input value={f.reorder_qty} onChange={set('reorder_qty')} inputMode="decimal" />
         </Field>
         <Field label="Produkt (für automatischen Warenausgang)">
-          <Select value={f.product_id} onChange={set('product_id')} placeholder="– keins –" options={(products.data ?? []).map((p: any) => [p.id, p.name] as [string, string])} />
+          <Select value={f.product_id} onChange={set('product_id')} placeholder="– none –" options={(products.data ?? []).map((p: any) => [p.id, p.name] as [string, string])} />
         </Field>
       </div>
       <div className="grid3">
         <Field label="Lieferant (Kontakt)">
-          <ContactPick value={f.supplier} onChange={set('supplier')} placeholder="Kontakt suchen …" />
+          <ContactPick value={f.supplier} onChange={set('supplier')} placeholder="Search contacts …" />
         </Field>
         <Field label="oder Lieferant (Name)">
           <Input value={f.supplier_name} onChange={set('supplier_name')} disabled={!!f.supplier} />
@@ -267,7 +264,7 @@ function ArticleModal({ article, articles, places, onClose, onDone }: { article?
       <div className="row">
         <Check checked={f.track} onChange={set('track')} label="Bestand führen und überwachen" />
         <Check checked={f.auto_issue} onChange={set('auto_issue')} label="Bei Rechnungen automatisch ausbuchen" />
-        {article && <Check checked={f.active} onChange={set('active')} label="Aktiv" />}
+        {article && <Check checked={f.active} onChange={set('active')} label="Active" />}
       </div>
       {x && (
         <>
@@ -280,11 +277,11 @@ function ArticleModal({ article, articles, places, onClose, onDone }: { article?
             <table className="t">
               <thead>
                 <tr>
-                  <th>Datum</th>
-                  <th>Art</th>
-                  <th className="num">Menge</th>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th className="num">Quantity</th>
                   <th>Lagerort</th>
-                  <th>Hinweis</th>
+                  <th>Note</th>
                 </tr>
               </thead>
               <tbody>
@@ -323,22 +320,22 @@ function Movements({ articles, places, onChange }: { articles: any[]; places: an
     <>
       <div className="row" style={{ alignItems: 'flex-end' }}>
         <div style={{ width: 240 }}>
-          <Field label="Artikel">
-            <Select value={article} onChange={setArticle} placeholder="Alle" options={articles.map((a) => [a.id, artLabel(a)] as [string, string])} />
+          <Field label="Items">
+            <Select value={article} onChange={setArticle} placeholder="All" options={articles.map((a) => [a.id, artLabel(a)] as [string, string])} />
           </Field>
         </div>
         <div style={{ width: 170 }}>
-          <Field label="Art">
-            <Select value={type} onChange={setType} placeholder="Alle" options={Object.entries(MOVE_LABEL)} />
+          <Field label="Type">
+            <Select value={type} onChange={setType} placeholder="All" options={Object.entries(MOVE_LABEL)} />
           </Field>
         </div>
         <div style={{ width: 140 }}>
-          <Field label="Von">
+          <Field label="From">
             <Input type="date" value={from} onChange={setFrom} />
           </Field>
         </div>
         <div style={{ width: 140 }}>
-          <Field label="Bis">
+          <Field label="To">
             <Input type="date" value={to} onChange={setTo} />
           </Field>
         </div>
@@ -355,14 +352,14 @@ function Movements({ articles, places, onChange }: { articles: any[]; places: an
           <table className="t">
             <thead>
               <tr>
-                <th>Datum</th>
-                <th>Art</th>
-                <th>Artikel</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Items</th>
                 <th>Lagerort</th>
-                <th className="num">Menge</th>
-                <th className="num">Preis</th>
+                <th className="num">Quantity</th>
+                <th className="num">Price</th>
                 <th className="num">Bestand danach</th>
-                <th>Hinweis</th>
+                <th>Note</th>
               </tr>
             </thead>
             <tbody>
@@ -404,7 +401,7 @@ function MovementModal({ articles, places, initial, onClose, onDone }: { article
       onClose={onClose}
       footer={
         <>
-          <button className="btn secondary" onClick={onClose}>Abbrechen</button>
+          <button className="btn secondary" onClick={onClose}>Cancel</button>
           <button
             className="btn"
             onClick={async () => {
@@ -412,20 +409,19 @@ function MovementModal({ articles, places, initial, onClose, onDone }: { article
               const ok =
                 f.type === 'transfer'
                   ? await act(() => api.post('/api/inventory/transfers', { article_id: f.article_id, from_place_id: f.place_id, to_place_id: f.to_place_id, qty: n, note: f.note }), 'Umgelagert')
-                  : await act(() => api.post('/api/inventory/movements', { article_id: f.article_id, type: f.type, place_id: f.place_id || undefined, qty: f.type === 'issue' ? Math.abs(n) : n, unit_cost_cents: f.type === 'receipt' && f.cost ? parseEuro(f.cost) : undefined, note: f.note }), 'Gebucht');
+                  : await act(() => api.post('/api/inventory/movements', { article_id: f.article_id, type: f.type, place_id: f.place_id || undefined, qty: f.type === 'issue' ? Math.abs(n) : n, unit_cost_cents: f.type === 'receipt' && f.cost ? parseEuro(f.cost) : undefined, note: f.note }), "Booked");
               if (ok) onDone();
             }}
           >
-            Buchen
-          </button>
+            Book</button>
         </>
       }
     >
-      <Field label="Artikel">
+      <Field label="Items">
         <Select value={f.article_id} onChange={set('article_id')} placeholder="Artikel wählen" options={articles.filter((a) => a.active).map((a) => [a.id, `${artLabel(a)} · ${qty(a.qty)} ${a.unit}`] as [string, string])} />
       </Field>
       <div className="grid2">
-        <Field label="Art">
+        <Field label="Type">
           <Select value={f.type} onChange={set('type')} options={[['receipt', 'Wareneingang'], ['issue', 'Warenausgang'], ['correction', 'Korrektur (+/−)'], ['transfer', 'Umlagerung']]} />
         </Field>
         <Field label={`Menge${art ? ` (${art.unit})` : ''}`}>
@@ -448,7 +444,7 @@ function MovementModal({ articles, places, initial, onClose, onDone }: { article
           <div />
         )}
       </div>
-      <Field label="Hinweis">
+      <Field label="Note">
         <Input value={f.note} onChange={set('note')} />
       </Field>
     </Modal>
@@ -487,11 +483,11 @@ function Orders({ articles, places, onChange }: { articles: any[]; places: any[]
           <table className="t">
             <thead>
               <tr>
-                <th>Nummer</th>
+                <th>Number</th>
                 <th>Lieferant</th>
                 <th>Status</th>
                 <th className="num">Positionen</th>
-                <th className="num">Summe</th>
+                <th className="num">Total</th>
                 <th>Erwartet</th>
               </tr>
             </thead>
@@ -537,16 +533,15 @@ function OrderEditor({ order, articles, onClose, onDone }: { order?: any; articl
       onClose={onClose}
       footer={
         <>
-          <button className="btn secondary" onClick={onClose}>Abbrechen</button>
+          <button className="btn secondary" onClick={onClose}>Cancel</button>
           <button
             className="btn"
             onClick={async () => {
               const body = { contact_id: f.supplier?.id ?? null, supplier_name: f.supplier ? f.supplier.name : f.supplier_name, expected_at: f.expected_at || null, notes: f.notes, lines: lines.filter((l) => l.article_id).map((l) => ({ article_id: l.article_id, qty: Number(l.qty.replace(',', '.')), unit_cost_cents: l.cost ? parseEuro(l.cost) : undefined })) };
-              if (await act(() => (order ? api.patch(`/api/inventory/orders/${order.id}`, body) : api.post('/api/inventory/orders', body)), 'Gespeichert')) onDone();
+              if (await act(() => (order ? api.patch(`/api/inventory/orders/${order.id}`, body) : api.post('/api/inventory/orders', body)), "Saved")) onDone();
             }}
           >
-            Speichern
-          </button>
+            Save</button>
         </>
       }
     >
@@ -568,8 +563,8 @@ function OrderEditor({ order, articles, onClose, onDone }: { order?: any; articl
         <table className="t">
           <thead>
             <tr>
-              <th>Artikel</th>
-              <th style={{ width: 110 }}>Menge</th>
+              <th>Items</th>
+              <th style={{ width: 110 }}>Quantity</th>
               <th style={{ width: 130 }}>Preis je Einheit (€)</th>
               <th />
             </tr>
@@ -588,7 +583,7 @@ function OrderEditor({ order, articles, onClose, onDone }: { order?: any; articl
                 </td>
                 <td>
                   {lines.length > 1 && (
-                    <button className="icon-btn" aria-label="Zeile entfernen" onClick={() => setLines((r) => r.filter((_, j) => j !== i))}>
+                    <button className="icon-btn" aria-label="Remove row" onClick={() => setLines((r) => r.filter((_, j) => j !== i))}>
                       ✕
                     </button>
                   )}
@@ -613,7 +608,7 @@ function OrderView({ id, places, onClose, onEdit, onDone }: { id: string; places
   const o = r.data;
   const [recv, setRecv] = useState<Record<string, string>>({});
   const [place, setPlace] = useState('');
-  if (!o) return <Modal title="Bestellung" onClose={onClose}><Spinner /></Modal>;
+  if (!o) return <Modal title="Order" onClose={onClose}><Spinner /></Modal>;
   const can = ['draft', 'ordered', 'partial'].includes(o.status);
   const act2 = async (fn: () => Promise<unknown>, ok: string) => (await act(fn, ok)) && (void r.reload(), onDone());
   return (
@@ -623,11 +618,10 @@ function OrderView({ id, places, onClose, onEdit, onDone }: { id: string; places
       onClose={onClose}
       footer={
         <>
-          {o.status === 'draft' && <button className="btn secondary" onClick={() => onEdit(o)}>Bearbeiten</button>}
+          {o.status === 'draft' && <button className="btn secondary" onClick={() => onEdit(o)}>Edit</button>}
           {['draft', 'ordered'].includes(o.status) && !o.lines.some((l: any) => l.received > 0) && (
             <button className="btn ghost danger-text" onClick={async () => confirmAsk('Bestellung stornieren?') && (await act2(() => api.post(`/api/inventory/orders/${id}/cancel`, {}), 'Storniert'))}>
-              Stornieren
-            </button>
+              Cancel invoice</button>
           )}
           <span style={{ flex: 1 }} />
           {o.status === 'draft' && (
@@ -668,10 +662,10 @@ function OrderView({ id, places, onClose, onEdit, onDone }: { id: string; places
       <table className="t">
         <thead>
           <tr>
-            <th>Artikel</th>
+            <th>Items</th>
             <th className="num">Bestellt</th>
             <th className="num">Geliefert</th>
-            <th className="num">Preis</th>
+            <th className="num">Price</th>
             {['ordered', 'partial'].includes(o.status) && <th style={{ width: 120 }}>Jetzt geliefert</th>}
           </tr>
         </thead>
@@ -693,7 +687,7 @@ function OrderView({ id, places, onClose, onEdit, onDone }: { id: string; places
           ))}
           <tr className="total">
             <td colSpan={3}>
-              <strong>Summe</strong>
+              <strong>Total</strong>
             </td>
             <td className="num">
               <strong>{money(o.total_cents)}</strong>
@@ -738,7 +732,7 @@ function Counts({ places, onChange }: { places: any[]; onChange: () => void }) {
                 <th>Lagerort</th>
                 <th>Status</th>
                 <th className="num">Gezählt</th>
-                <th>Gestartet</th>
+                <th>Started</th>
               </tr>
             </thead>
             <tbody>
@@ -778,10 +772,9 @@ function CountCreate({ places, onClose, onDone }: { places: any[]; onClose: () =
       onClose={onClose}
       footer={
         <>
-          <button className="btn secondary" onClick={onClose}>Abbrechen</button>
+          <button className="btn secondary" onClick={onClose}>Cancel</button>
           <button className="btn" onClick={async () => { const c = await act(() => api.post('/api/inventory/counts', { name, place_id: place || undefined })); if (c) onDone(c.id); }}>
-            Starten
-          </button>
+            Start</button>
         </>
       }
     >
@@ -789,7 +782,7 @@ function CountCreate({ places, onClose, onDone }: { places: any[]; onClose: () =
         <Input value={name} onChange={setName} />
       </Field>
       <Field label="Lagerort" hint="Leer = alle Lagerorte">
-        <Select value={place} onChange={setPlace} placeholder="Alle" options={places.filter((p) => p.active).map((p) => [p.id, p.name] as [string, string])} />
+        <Select value={place} onChange={setPlace} placeholder="All" options={places.filter((p) => p.active).map((p) => [p.id, p.name] as [string, string])} />
       </Field>
     </Modal>
   );
@@ -818,10 +811,9 @@ function CountView({ id, onClose }: { id: string; onClose: () => void }) {
         isOpen ? (
           <>
             <button className="btn ghost danger-text" onClick={async () => confirmAsk('Inventur verwerfen?') && (await act(() => api.post(`/api/inventory/counts/${id}/cancel`, {}), 'Verworfen')) && onClose()}>
-              Verwerfen
-            </button>
+              Discard</button>
             <span style={{ flex: 1 }} />
-            <button className="btn secondary" onClick={async () => (await save()) && toast('Gespeichert')}>Zählstand speichern</button>
+            <button className="btn secondary" onClick={async () => (await save()) && toast("Saved")}>Zählstand speichern</button>
             <button
               className="btn"
               onClick={async () => {
@@ -835,7 +827,7 @@ function CountView({ id, onClose }: { id: string; onClose: () => void }) {
             </button>
           </>
         ) : (
-          <button className="btn secondary" onClick={onClose}>Schließen</button>
+          <button className="btn secondary" onClick={onClose}>Close</button>
         )
       }
     >
@@ -847,7 +839,7 @@ function CountView({ id, onClose }: { id: string; onClose: () => void }) {
         <table className="t">
           <thead>
             <tr>
-              <th>Artikel</th>
+              <th>Items</th>
               <th>Lagerort</th>
               <th className="num">Soll</th>
               <th style={{ width: 120 }}>Gezählt</th>
@@ -904,10 +896,10 @@ function Valuation() {
           <table className="t">
             <thead>
               <tr>
-                <th>Artikel</th>
+                <th>Items</th>
                 <th className="num">Bestand</th>
                 <th className="num">Ø Einkaufspreis</th>
-                <th className="num">Wert</th>
+                <th className="num">Value</th>
               </tr>
             </thead>
             <tbody>
@@ -954,8 +946,8 @@ function Places({ places, onChange }: { places: any[]; onChange: () => void }) {
           <thead>
             <tr>
               <th>Lagerort</th>
-              <th>Kürzel</th>
-              <th className="num">Artikel</th>
+              <th>Shortcuts</th>
+              <th className="num">Items</th>
               <th />
             </tr>
           </thead>
@@ -963,12 +955,12 @@ function Places({ places, onChange }: { places: any[]; onChange: () => void }) {
             {places.map((p) => (
               <tr key={p.id} style={p.active ? undefined : { opacity: 0.55 }}>
                 <td>
-                  <strong>{p.name}</strong> {p.is_default ? <Badge tone="blue">Standard</Badge> : null}
+                  <strong>{p.name}</strong> {p.is_default ? <Badge tone="blue">Default</Badge> : null}
                 </td>
                 <td className="mono">{p.code}</td>
                 <td className="num">{p.articles}</td>
                 <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                  <button className="btn small secondary" onClick={() => setEdit(p)}>Umbenennen</button>{' '}
+                  <button className="btn small secondary" onClick={() => setEdit(p)}>Rename</button>{' '}
                   {!p.is_default && (
                     <button className="btn small secondary" onClick={async () => (await act(() => api.patch(`/api/inventory/places/${p.id}`, { is_default: true }))) && onChange()}>
                       Als Standard
@@ -976,7 +968,7 @@ function Places({ places, onChange }: { places: any[]; onChange: () => void }) {
                   )}{' '}
                   {!p.is_default && (
                     <button className="btn small ghost" onClick={async () => (await act(() => api.patch(`/api/inventory/places/${p.id}`, { active: !p.active }))) && onChange()}>
-                      {p.active ? 'Deaktivieren' : 'Aktivieren'}
+                      {p.active ? "Deactivate" : "Turn on"}
                     </button>
                   )}
                 </td>
@@ -999,10 +991,9 @@ function PlaceModal({ place, onClose, onDone }: { place?: any; onClose: () => vo
       onClose={onClose}
       footer={
         <>
-          <button className="btn secondary" onClick={onClose}>Abbrechen</button>
-          <button className="btn" onClick={async () => (await act(() => (place ? api.patch(`/api/inventory/places/${place.id}`, { name, code }) : api.post('/api/inventory/places', { name, code })), 'Gespeichert')) && onDone()}>
-            Speichern
-          </button>
+          <button className="btn secondary" onClick={onClose}>Cancel</button>
+          <button className="btn" onClick={async () => (await act(() => (place ? api.patch(`/api/inventory/places/${place.id}`, { name, code }) : api.post('/api/inventory/places', { name, code })), "Saved")) && onDone()}>
+            Save</button>
         </>
       }
     >
@@ -1010,7 +1001,7 @@ function PlaceModal({ place, onClose, onDone }: { place?: any; onClose: () => vo
         <Field label="Name">
           <Input value={name} onChange={setName} placeholder="z. B. Regal A, Transporter" />
         </Field>
-        <Field label="Kürzel">
+        <Field label="Shortcuts">
           <Input value={code} onChange={setCode} />
         </Field>
       </div>
@@ -1036,9 +1027,8 @@ function InvSettings() {
       </Field>
       <Check checked={f.allow_negative} onChange={(v) => setF({ ...f, allow_negative: v })} label="Negativen Bestand erlauben (sonst wird ein zu großer Warenausgang abgelehnt)" />
       <div style={{ marginTop: 12 }}>
-        <button className="btn" onClick={async () => (await act(() => api.put('/api/inventory/settings', f), 'Gespeichert')) && void s.reload()}>
-          Speichern
-        </button>
+        <button className="btn" onClick={async () => (await act(() => api.put('/api/inventory/settings', f), "Saved")) && void s.reload()}>
+          Save</button>
       </div>
     </div>
   );

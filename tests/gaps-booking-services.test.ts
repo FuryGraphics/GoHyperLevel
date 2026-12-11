@@ -237,7 +237,7 @@ describe('several appointments in one booking', () => {
     const many = (body: Record<string, unknown>) => t.api.post(`/api/public/team-calendars/${cal.slug}/book-many`, { first_name: 'Mona', email: 'mona@example.com', consent: true, ...body });
     expect((await many({ starts: ['2026-11-09T08:00:00Z', '2026-11-10T08:00:00Z'] })).data.error).toContain('nur eine Zeit');
     expect((await t.api.put(`/api/team-calendars/${cal.id}`, { config: { multi_max: 3 } })).status).toBe(200);
-    expect(await (await t.api.raw(`/book/${cal.slug}`)).text()).toContain('Weitere Zeit hinzufügen');
+    expect(await (await t.api.raw(`/book/${cal.slug}`)).text()).toContain('Add another time');
     expect((await many({ starts: ['2026-11-09T08:00:00Z'] })).status).toBe(400);
     expect((await many({ starts: ['2026-11-09T08:00:00Z', '2026-11-10T08:00:00Z', '2026-11-11T08:00:00Z', '2026-11-12T08:00:00Z'] })).data.error).toContain('Höchstens 3');
     expect((await many({ starts: ['2026-11-09T08:00:00Z', '2026-11-09T08:30:00Z'] })).data.error).toContain('überschneiden');

@@ -19,6 +19,11 @@ import { installOutboundGuard, uninstallOutboundGuard } from '../server/services
  * (d) a tool call stays in the sub-account and within the member's areas.
  */
 
+// appointment days relative to today: the MCP list shows 7 days back to 60 days ahead
+const dayAt = (days: number, hour: number) => { const d = new Date(Date.now() + days * 86_400_000); d.setUTCHours(hour, 0, 0, 0); return d.toISOString(); };
+const DAY1 = dayAt(10, 10);
+const DAY1_14 = dayAt(10, 14);
+const DAY2 = dayAt(11, 10);
 const AKEY = 'sk-ant-api03-agentcoverage-abcdefghijklmnopqrstuvwxyz';
 const model = fakeModel();
 let t: Awaited<ReturnType<typeof startTestApp>>;
@@ -56,14 +61,14 @@ beforeAll(async () => {
   contactA = (await t.api.post('/api/contacts', { first_name: 'Max', last_name: 'Muster', email: 'max@kunde.example' })).data.id;
   taskA = (await t.api.post('/api/tasks', { title: 'Angebot nachfassen', contact_id: contactA })).data.id;
   const calA = (await t.api.post('/api/calendars', { name: 'Beratung' })).data.id;
-  apptA = (await t.api.post('/api/appointments', { calendar_id: calA, contact_id: contactA, start: '2026-12-01T10:00:00Z', force: true })).data.id;
+  apptA = (await t.api.post('/api/appointments', { calendar_id: calA, contact_id: contactA, start: DAY1, force: true })).data.id;
   expect((await t.api.post('/api/ai-connections', { provider: 'anthropic', api_key: AKEY, models: { text: 'claude-sonnet-5-5' } })).status).toBe(200);
   locB = (await t.api.post('/api/locations', { name: 'Andere Firma' })).data.id;
   t.api.setLocation(locB);
   contactB = (await t.api.post('/api/contacts', { first_name: 'Geheim', last_name: 'B', email: 'geheim@b.example' })).data.id;
   taskB = (await t.api.post('/api/tasks', { title: 'Geheime Aufgabe' })).data.id;
   const calB = (await t.api.post('/api/calendars', { name: 'B-Kalender' })).data.id;
-  apptB = (await t.api.post('/api/appointments', { calendar_id: calB, contact_id: contactB, start: '2026-12-02T10:00:00Z', force: true })).data.id;
+  apptB = (await t.api.post('/api/appointments', { calendar_id: calB, contact_id: contactB, start: DAY2, force: true })).data.id;
   t.api.setLocation(locA);
   await t.api.post('/api/users', { email: 'mia@example.com', name: 'Mia Mitarbeiterin', password: 'geheim123', role: 'member', locations: [locA], permissions: ['contacts', 'conversations'] });
   infos = await toolInfos(t.app, { trace: true });
@@ -237,14 +242,14 @@ describe('(c) confirmations exactly per the rules', () => {
   });
 
   it('the confirmation card runs the change once', async () => {
-    model.reply(sse(anthropicSse([tool('tu_2', 'ghl_update_appointment', { appointment_id: apptA, start: '2026-12-01T14:00:00Z' })])));
+    model.reply(sse(anthropicSse([tool('tu_2', 'ghl_update_appointment', { appointment_id: apptA, start: DAY1_14 })])));
     const card = (await chat({ message: 'Verschiebe den Termin auf 15 Uhr' })).find((e) => e.type === 'confirm');
     expect(card).toMatchObject({ tool: 'ghl_update_appointment' });
-    expect(appt(apptA).start_at).toBe('2026-12-01T10:00:00.000Z');
+    expect(appt(apptA).start_at).toBe(DAY1);
     model.reply(sse(anthropicSse([say('Verschoben.')])));
     const ev = events((await t.api.post('/api/agent/confirm', { pending_id: card.pending_id, token: card.token, approve: true, args_hash: card.args_hash })).data);
     expect(ev.find((e) => e.type === 'tool_result')).toMatchObject({ status: 'ok' });
-    expect(appt(apptA).start_at).toBe('2026-12-01T14:00:00.000Z');
+    expect(appt(apptA).start_at).toBe(DAY1_14);
   });
 
   it('"Nur lesen" reaches every readable area through ghl_api – and nothing else', async () => {
@@ -347,7 +352,7 @@ describe('the everyday tools do what they say (MCP, real data)', () => {
   });
 
   it('tasks, appointments, contacts', async () => {
-    expect(await call('ghl_update_task', { task_id: taskA, due_at: '2026-12-24T09:00:00Z', done: true })).toMatchObject({ id: taskA, done: 1 });
+    expect(await call('ghl_update_task', { task_id: taskA, due_at: '2036-12-24T09:00:00Z', done: true })).toMatchObject({ id: taskA, done: 1 });
     const list = await call('ghl_list_appointments', {});
     expect(list.appointments.find((a: any) => a.id === apptA)).toMatchObject({ contact: 'Max Muster', calendar: 'Beratung', contact_id: contactA });
     expect(list.appointments[0]).not.toHaveProperty('manage_token');

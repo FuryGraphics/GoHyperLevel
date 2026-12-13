@@ -120,8 +120,8 @@ describe('registering', () => {
   it('needs consent, a valid e-mail, a name and an offered session', async () => {
     expect((await registerPublic('a@example.com', { consent: false })).data.error).toMatch(/agree|consent/i);
     expect((await registerPublic('kein-mail')).data.error).toMatch(/email/i);
-    expect((await registerPublic('b@example.com', { first_name: '' })).data.error).toMatch(/Vornamen/);
-    expect((await registerPublic('c@example.com', { session: '2026-11-10T18:00:00.000Z' })).data.error).toMatch(/Termin/);
+    expect((await registerPublic('b@example.com', { first_name: '' })).data.error).toMatch(/first name/);
+    expect((await registerPublic('c@example.com', { session: '2026-11-10T18:00:00.000Z' })).data.error).toMatch(/date/);
     expect(t.app.db.get('SELECT COUNT(*) n FROM webinar_registrations WHERE webinar_id = ?', wid)!.n).toBe(0);
   });
 

@@ -271,19 +271,19 @@ describe('absences: request, approval, balance', () => {
     expect(tooMuch.status).toBe(400);
     expect(tooMuch.data.error).toMatch(/Not enough holiday 2030: 25 days left/);
     expect((await r({ type: 'vacation', start_date: '2030-05-15', end_date: '2030-05-20' })).data.error).toMatch(/already an absence/);
-    expect((await r({ type: 'vacation', start_date: '2030-05-18', end_date: '2030-05-19' })).data.error).toMatch(/kein Arbeitstag/);
+    expect((await r({ type: 'vacation', start_date: '2030-05-18', end_date: '2030-05-19' })).data.error).toMatch(/no working day/);
     expect((await r({ type: 'vacation', start_date: '2025-12-25', end_date: '2025-12-26' })).status).toBe(400);
-    expect((await r({ type: 'vacation', start_date: '2030-05-20', end_date: '2030-05-17' })).data.error).toMatch(/Ende liegt vor/);
+    expect((await r({ type: 'vacation', start_date: '2030-05-20', end_date: '2030-05-17' })).data.error).toMatch(/end is before/);
     expect((await r({ type: 'vacation', start_date: '2030-5-20' })).status).toBe(400);
     expect((await r({ type: 'urlaub', start_date: '2030-05-20' })).status).toBe(400);
-    expect((await r({ type: 'vacation', start_date: '2030-05-20', end_date: '2032-05-20' })).data.error).toMatch(/ein Jahr/);
+    expect((await r({ type: 'vacation', start_date: '2030-05-20', end_date: '2032-05-20' })).data.error).toMatch(/one year/);
     // The past is HR's business; before the start of employment nobody can book.
-    expect((await r({ type: 'vacation', start_date: '2020-02-03', end_date: '2020-02-04' })).data.error).toMatch(/Vergangenheit/);
+    expect((await r({ type: 'vacation', start_date: '2020-02-03', end_date: '2020-02-04' })).data.error).toMatch(/in the past/);
     expect((await t.api.post('/api/hr/absences', { employee_id: anna.id, type: 'vacation', start_date: '2019-12-02', end_date: '2019-12-03' })).data.error).toMatch(/vor dem Eintritt/);
     // Two half days on the same day fit, a third thing does not.
     expect((await r({ type: 'vacation', start_date: '2030-05-20', half_start: true })).status).toBe(200);
     expect((await t.api.post('/api/hr/absences', { employee_id: anna.id, type: 'other', label: 'Arzttermin', start_date: '2030-05-20', half_start: true })).status).toBe(200);
-    expect((await t.api.post('/api/hr/absences', { employee_id: anna.id, type: 'other', label: 'Noch was', start_date: '2030-05-20', half_start: true })).data.error).toMatch(/already an absence/);
+    expect((await t.api.post('/api/hr/absences', { employee_id: anna.id, type: 'other', label: 'Noch was', start_date: '2030-05-20', half_start: true })).data.error).toMatch(/schon eine Abwesenheit/);
     // HR may exceed the balance on purpose.
     const forced = await t.api.post('/api/hr/absences', { employee_id: anna.id, type: 'vacation', start_date: '2030-09-02', end_date: '2030-10-25', force: true });
     expect(forced.status, JSON.stringify(forced.data)).toBe(200);

@@ -165,7 +165,7 @@ describe('abuse handling', () => {
     expect((await t.api.post(`/api/cloud/console/tenants/${c.tenantId}/abuse`, { action: 'suspend', reason: 'Wiederholter Missbrauch' })).status).toBe(200);
     const blocked = await c.b.api('GET', '/api/contacts', undefined, c.h);
     expect(blocked.status).toBe(403);
-    expect(blocked.data.error).toContain('gesperrt: Wiederholter Missbrauch');
+    expect(blocked.data.error).toContain('suspended: Wiederholter Missbrauch');
     expect((await c.b.api('GET', '/api/cloud/me')).status).toBe(200);
     expect((await c.b.api('GET', '/api/me')).status).toBe(200);
     expect((await hostGet(`${slug}.kundenseiten.example`, '/')).status).toBe(410);

@@ -198,7 +198,7 @@ describe('Marktplatz: publish and install', () => {
     const keys = (await api(outsider, 'GET', `/api/board-templates/${tpl.id}`, undefined, other)).data.review.needs.map((n: any) => n.key);
     const tampered = await api(outsider, 'POST', `/api/board-templates/${tpl.id}/install`, { consent: keys }, other);
     expect(tampered.status).toBe(409);
-    expect(tampered.data.error).toMatch(/verändert/);
+    expect(tampered.data.error).toMatch(/changed/);
     expect((await t.api.post(`/api/board-templates/${tpl.id}/unpublish`, {})).data.scope).toBe('location');
     expect((await api(outsider, 'GET', `/api/board-templates/${tpl.id}`, undefined, other)).status).toBe(404);
   });

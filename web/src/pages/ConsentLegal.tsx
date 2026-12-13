@@ -176,7 +176,7 @@ export function LegalWizard() {
       <div className="card" data-tour="legal-services">
         <h2>Services you use</h2>
         <p className="muted">
-          The privacy policy only names what you actually use. That is detected from your settings and data. Services outside HyperLevel (for example a tool in your website code that wasn’t detected) you can turn on here by hand — or turn off something that was detected.
+          The privacy policy only names what you actually use. That is detected from your settings and data. Services outside Hyperanking by Local Cascade (for example a tool in your website code that wasn’t detected) you can turn on here by hand — or turn off something that was detected.
         </p>
         {!services.data ? (
           <Spinner />
@@ -219,7 +219,7 @@ export function LegalWizard() {
 
       <div className="card" data-tour="legal-external">
         <h2>External text source (optional)</h2>
-        <p className="muted small">A placeholder for services like eRecht24. Until an integration is set up, nothing is fetched and HyperLevel’s templates are used.</p>
+        <p className="muted small">A placeholder for services like eRecht24. Until an integration is set up, nothing is fetched and Hyperanking by Local Cascade’s templates are used.</p>
         <Check checked={p.external.enabled} onChange={(v) => set({ external: { ...p.external, enabled: v } })} label="Use an external source for the imprint and privacy policy as soon as it’s available" />
         {p.external.enabled && (
           <div className="grid2">

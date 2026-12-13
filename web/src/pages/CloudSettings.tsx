@@ -248,7 +248,7 @@ export function CloudSettingsForm() {
           Stripe {der.stripe_connected ? <span className="cloud-ok">connected</span> : <span className="cloud-todo">not connected</span>}
         </h3>
         <p className="muted small">
-          Enter the secret key and the webhook secret under Agency → SaaS → Settings, or set them as environment variables (<code>PGHL_CLOUD_STRIPE_SECRET_KEY</code>, <code>PGHL_CLOUD_STRIPE_WEBHOOK_SECRET</code>). HyperLevel creates the prices in Stripe itself — you don’t have to prepare products.
+          Enter the secret key and the webhook secret under Agency → SaaS → Settings, or set them as environment variables (<code>PGHL_CLOUD_STRIPE_SECRET_KEY</code>, <code>PGHL_CLOUD_STRIPE_WEBHOOK_SECRET</code>). Hyperanking by Local Cascade creates the prices in Stripe itself — you don’t have to prepare products.
         </p>
         <Field label="Webhook URL in Stripe">
           <div className="row" style={{ flexWrap: 'nowrap' }}>

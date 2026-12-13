@@ -80,12 +80,12 @@ self.addEventListener('activate', (event) => {
 const offlineJson = () => new Response(JSON.stringify({ error: 'Offline – no connection to the server' }), { status: 503, headers: { 'content-type': 'application/json; charset=utf-8' } });
 /** Offline and no cached app yet: a page of its own (light/dark, safe areas, a big retry button), nothing from the app is needed. */
 const OFFLINE_HTML =
-  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>Offline</title>' +
+  '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark"><title>Offline · Hyperanking by Local Cascade</title>' +
   '<style>html,body{margin:0;height:100%}body{display:grid;place-items:center;box-sizing:border-box;padding:max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left));font:16px/1.5 system-ui,-apple-system,sans-serif;background:#f4f6fa;color:#111827;text-align:center}' +
   '.c{max-width:360px}h1{font-size:22px;margin:8px 0}p{color:#475569;margin:0 0 20px}.i{font-size:48px}' +
   'button{font:inherit;font-weight:700;min-height:48px;padding:0 28px;border:0;border-radius:12px;background:#2563eb;color:#fff;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
   '@media(prefers-color-scheme:dark){body{background:#0b1020;color:#e5e7eb}p{color:#94a3b8}}</style></head>' +
-  '<body><div class="c"><div class="i" aria-hidden="true">&#128225;</div><h1>You are offline</h1><p>The app needs a connection to load data. It will continue here as soon as you are back online.</p><button type="button" onclick="location.reload()">Try again</button></div></body></html>';
+  '<body><div class="c"><div class="i" aria-hidden="true">&#128225;</div><p style="margin:0;font-weight:700">Hyperanking by Local Cascade</p><h1>You are offline</h1><p>The app needs a connection to load data. It will continue here as soon as you are back online.</p><button type="button" onclick="location.reload()">Try again</button></div></body></html>';
 const offlinePage = () => new Response(OFFLINE_HTML, { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
 
 /** The cached shell – only when every file it names is cached too (otherwise null: better "Offline" than a blank page). */

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { PRODUCT_NAME, PRODUCT_SHORT_NAME } from '../../../server/brand-name';
 import {
   DENSITIES,
   DEPT_LEVELS,
@@ -117,10 +118,10 @@ export function LogoSet({ v, fb, set, client }: { v: Branding; fb: Partial<Brand
 
 /** Live mock of the sidebar (full and narrow) with the logos and the name as they will appear. */
 export function LogoPreview({ shown }: { shown: Branding }) {
-  const name = shown.name || 'HyperLevel';
+  const name = shown.name || PRODUCT_NAME;
   const wide = shown.logo_dark_url || shown.logo_url;
   const mark = shown.mark_dark_url || shown.mark_url;
-  // No logo yet: the HyperLevel icon, as in the real sidebar (never an initial).
+  // No logo yet: the Hyperanking by Local Cascade icon, as in the real sidebar (never an initial).
   const icon = <img src={PRODUCT_ICON} alt="" style={{ width: 24, height: 24, flex: 'none' }} />;
   return (
     <div className="row" style={{ alignItems: 'flex-start', gap: 12 }} data-tour="branding-live">
@@ -128,7 +129,7 @@ export function LogoPreview({ shown }: { shown: Branding }) {
         <div className="ap-live-side" style={{ alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', gap: 6, alignItems: 'center', fontWeight: 700, fontSize: 13, minWidth: 0 }}>
             {wide ? <img src={wide} alt="" style={{ height: 22, width: 'auto', maxWidth: 84, flex: 'none' }} /> : mark ? <img src={mark} alt="" style={{ width: 24, height: 24, flex: 'none' }} /> : icon}
-            {shown.show_name !== 'no' && <span style={{ background: 'none', width: 'auto', height: 'auto', display: 'inline', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'inherit' }}>{name}</span>}
+            {shown.show_name !== 'no' && <span title={name} style={{ background: 'none', width: 'auto', height: 'auto', display: 'inline', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'inherit' }}>{name}</span>}
           </div>
           <i style={{ width: 80 }} />
           <i style={{ width: 64 }} />
@@ -142,7 +143,17 @@ export function LogoPreview({ shown }: { shown: Branding }) {
         </div>
       </div>
       <div className="ap-live" style={{ flex: '0 0 96px', gridTemplateColumns: '48px 1fr', height: 150 }} aria-label="Narrow sidebar preview">
-        <div className="ap-live-side">{mark || wide ? <img src={mark || wide} alt="" style={{ width: 28, height: 28, flex: 'none', objectFit: mark ? 'contain' : 'cover', objectPosition: 'left' }} /> : icon}<i style={{ width: 22 }} /><i style={{ width: 22 }} /><i style={{ width: 22 }} /></div>
+        <div className="ap-live-side">
+          {mark || wide ? <img src={mark || wide} alt="" title={name} style={{ width: 28, height: 28, flex: 'none', objectFit: mark ? 'contain' : 'cover', objectPosition: 'left' }} /> : icon}
+          {shown.show_name !== 'no' && name === PRODUCT_NAME && (
+            <span title={PRODUCT_NAME} style={{ fontSize: 8, fontWeight: 700, maxWidth: 44, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {PRODUCT_SHORT_NAME}
+            </span>
+          )}
+          <i style={{ width: 22 }} />
+          <i style={{ width: 22 }} />
+          <i style={{ width: 22 }} />
+        </div>
         <div className="ap-live-main" />
       </div>
     </div>

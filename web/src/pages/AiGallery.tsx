@@ -211,7 +211,7 @@ export function ModelsModal({ conn, preset, onClose, onChanged }: { conn: any; p
           </div>
           <p className="aisub-note" style={{ marginTop: 8 }}>
             {r.total > rows.length ? `${rows.length} of ${r.total} models — search above to narrow the list. ` : `${rows.length} models. `}
-            Prices are US dollars per million tokens, as the provider lists them. HyperLevel uses them for the cost estimate until you enter your own.
+            Prices are US dollars per million tokens, as the provider lists them. Hyperanking by Local Cascade uses them for the cost estimate until you enter your own.
           </p>
         </>
       )}

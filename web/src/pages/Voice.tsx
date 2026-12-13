@@ -10,7 +10,7 @@ import { SortableGrid } from '../sortable/Sortable';
  * Einstellungen → Stimme: the voice layer on top of KI-Anbieter (BYOK). Which provider speaks and listens, the voice
  * (listed by the provider, free text allowed), "Stimme testen" and a microphone test, the phone agent's engine
  * (Twilio's voices or the own provider, live stream or recorded turns) with the latency of recent calls, the defaults of
- * the HyperLevel Agent's push-to-talk, and voicemail transcription.
+ * the Hyperanking by Local Cascade Agent's push-to-talk, and voicemail transcription.
  */
 
 const LANGS: [string, string][] = [
@@ -392,7 +392,7 @@ export function VoiceSettingsPage() {
 
       <div className="card" data-tour="voice-agent">
         <h2>
-          <Icon name="bot" size={18} /> HyperLevel Agent
+          <Icon name="bot" size={18} /> Hyperanking by Local Cascade Agent
         </h2>
         <p className="muted small">Microphone button in the agent window: record, recognize, review the text, and send. Everyone can set this differently for themselves. You always confirm CRM changes yourself – spoken commands confirm nothing.</p>
         <div className="row" style={{ gap: 18, flexWrap: 'wrap' }}>
@@ -417,7 +417,7 @@ export function VoiceSettingsPage() {
         <p className="small">
           {d.usage.tts_chars.toLocaleString('en-US')} characters spoken ({d.usage.tts_calls} calls) · {d.usage.stt_calls} recordings recognized · {d.usage.phone_calls} calls with your own voice ({Math.round(d.usage.phone_seconds / 60)} min)
         </p>
-        <p className="muted small">Billing happens at the provider; here you only see how much HyperLevel requested.</p>
+        <p className="muted small">Billing happens at the provider; here you only see how much Hyperanking by Local Cascade requested.</p>
       </div>
 
       <div className="row voice-save">

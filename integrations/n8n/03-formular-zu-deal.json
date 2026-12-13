@@ -1,5 +1,5 @@
 {
-  "name": "HyperLevel: Formular → Opportunity",
+  "name": "Hyperanking by Local Cascade: Formular → Opportunity",
   "nodes": [
     {
       "parameters": {
@@ -42,7 +42,7 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
-          "name": "HyperLevel API"
+          "name": "Hyperanking by Local Cascade API"
         }
       }
     }

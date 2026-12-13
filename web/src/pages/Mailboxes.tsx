@@ -265,13 +265,13 @@ function MailboxEditor({ mb, locations, push, onClose, onChanged }: { mb: any; l
         </Field>
       </div>
       <Check checked={f.enabled} onChange={(v) => setF({ ...f, enabled: v })} label="Mailbox on (sync and send)" />
-      <Field label="Signature" hint="Added under emails you send from HyperLevel through this mailbox.">
+      <Field label="Signature" hint="Added under emails you send from Hyperanking by Local Cascade through this mailbox.">
         <Textarea value={f.signature} onChange={(v) => setF({ ...f, signature: v })} rows={3} />
       </Field>
       <MoreFields id="mailbox-editor" values={[f.track_engagement, f.contact_policy !== 'all' && f.contact_policy, f.skip_promotions, f.trigger_workflows, picked, mb.folders]}>
       <div data-tour="mailbox-tracking">
         <Check checked={f.track_engagement} onChange={(v) => setF({ ...f, track_engagement: v })} label="Track opens and clicks" />
-        <p className="muted small">Default: off. When it’s on, mail from HyperLevel gets a tracking pixel and rewritten links — that can require the recipient’s consent (privacy policy).</p>
+        <p className="muted small">Default: off. When it’s on, mail from Hyperanking by Local Cascade gets a tracking pixel and rewritten links — that can require the recipient’s consent (privacy policy).</p>
       </div>
 
       {mb.can_read && (
@@ -330,7 +330,7 @@ function MailboxEditor({ mb, locations, push, onClose, onChanged }: { mb: any; l
         <>
           <h3>Push</h3>
           <p className="muted small">
-            {mb.push.active ? `Push is on (${mb.push.kind === 'gmail_watch' ? 'Gmail → Pub/Sub' : 'Microsoft notifications'}) — new mail shows up in seconds.` : `No push: HyperLevel checks every 3 minutes. ${mb.push.error ?? ''}`}
+            {mb.push.active ? `Push is on (${mb.push.kind === 'gmail_watch' ? 'Gmail → Pub/Sub' : 'Microsoft notifications'}) — new mail shows up in seconds.` : `No push: Hyperanking by Local Cascade checks every 3 minutes. ${mb.push.error ?? ''}`}
             {mb.provider === 'google' && !push?.gmail && ' For Gmail push, the agency enters a Pub/Sub topic (Agency → Integrations).'}
             {mb.provider === 'microsoft' && !push?.graph && ' Microsoft push needs a public https address.'}
           </p>
@@ -385,7 +385,7 @@ export function MailboxAgencyCard() {
         <Icon name="email" size={18} /> Mailbox sync: push (Gmail & Outlook)
       </h2>
       <p className="muted small">
-        Mailbox sync works without these settings: HyperLevel then checks for new mail every 3 minutes. With push, it shows up in seconds. Each team connects mailboxes under <em>Settings → Email & SMS</em> with the Google/Microsoft app above (extra permissions: Gmail <code>gmail.modify</code>, <code>gmail.send</code>, or Graph <code>Mail.ReadWrite</code>, <code>Mail.Send</code>; the same redirect URIs). Guide: <code>docs/mailbox-sync.md</code>.
+        Mailbox sync works without these settings: Hyperanking by Local Cascade then checks for new mail every 3 minutes. With push, it shows up in seconds. Each team connects mailboxes under <em>Settings → Email & SMS</em> with the Google/Microsoft app above (extra permissions: Gmail <code>gmail.modify</code>, <code>gmail.send</code>, or Graph <code>Mail.ReadWrite</code>, <code>Mail.Send</code>; the same redirect URIs). Guide: <code>docs/mailbox-sync.md</code>.
       </p>
       <div className="grid2">
         <div>

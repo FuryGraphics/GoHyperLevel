@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * What the HyperLevel server offers (GET /api/hooks/triggers and /api/hooks/actions), as Zapier
+ * What the Hyperanking by Local Cascade server offers (GET /api/hooks/triggers and /api/hooks/actions), as Zapier
  * definitions. Kept in sync with server/services/rest-hooks.ts by the repo's test suite.
  */
 

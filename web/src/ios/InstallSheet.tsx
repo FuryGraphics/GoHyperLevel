@@ -119,7 +119,7 @@ export function InstallSheet({ userId }: { userId: string }) {
     >
       <div data-tour="ios-install">
         <p className="ios-lead">
-          This is how HyperLevel starts like an app: its own window without browser bars, notifications for new messages, and a number on the icon.
+          This is how Hyperanking by Local Cascade starts like an app: its own window without browser bars, notifications for new messages, and a number on the icon.
         </p>
         <InstallIllustration ipad={ipad} />
         <ol className="ios-steps">

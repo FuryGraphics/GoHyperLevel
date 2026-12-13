@@ -89,7 +89,7 @@ export default {
   'Geöffnet: {name}': 'Opened: {name}',
   // the panel
   'KI-Agent': 'AI agent',
-  'HyperLevel Agent': 'HyperLevel Agent',
+  'Hyperanking by Local Cascade Agent': 'Hyperanking by Local Cascade Agent',
   'Agent wählen': 'Choose agent',
   Verlauf: 'History',
   'Neuer Chat': 'New chat',

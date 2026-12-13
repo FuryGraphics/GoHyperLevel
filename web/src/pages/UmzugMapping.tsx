@@ -41,7 +41,7 @@ function NewFieldModal({ field, initial, onSave, onClose }: { field: SourceField
       <p className="muted small">
         The “{field.label}” field from the source gets a new contact field. It’s created during the import — existing fields with the same name are reused.
       </p>
-      <Field label="Name in HyperLevel">
+      <Field label="Name in Hyperanking by Local Cascade">
         <Input value={label} onChange={setLabel} maxLength={100} autoFocus />
       </Field>
       <Field label="Field type">

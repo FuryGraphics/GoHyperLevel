@@ -13,6 +13,7 @@ import { BASE, act, navigate } from '../ui';
 import { useSizeClass } from '../ios/viewport';
 import { luminance } from './color';
 import { modeTokens } from './css';
+import { PRODUCT_NAME, PRODUCT_SHORT_NAME } from '../../../server/brand-name';
 import { PRODUCT_ICON } from './brand-icon';
 import { DEPT_OF_ROUTE } from './depts';
 import { resolveDark, setShowAll, toggleSidebar, useLook } from './store';
@@ -134,7 +135,7 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
   const wideLogo = (sideDark ? b.logo_dark_url : '') || b.logo_url;
   const mark = (sideDark ? b.mark_dark_url : '') || b.mark_url;
   const showName = b.show_name !== 'no' || (!wideLogo && !mark);
-  // No own logo: the HyperLevel icon, never an initial (theme/brand-icon.ts).
+  // No own logo: the Hyperanking by Local Cascade icon, never an initial (theme/brand-icon.ts).
   const fallback = <img className="brand-mark" src={PRODUCT_ICON} alt="" />;
 
   // Menu: entries the person may use, minus the hidden ones (unless "show all"), headings only above a visible entry.
@@ -188,15 +189,26 @@ export function Sidebar({ session, cur, route, open, entries, childrenOf, preloa
     <aside id="side-nav" className={`side${open ? ' open' : ''}`} role={open ? 'dialog' : undefined} aria-modal={open || undefined} aria-label={open ? t('Menü') : undefined} data-tour="sidebar" onScroll={() => (setTip(null), setFly(null))}>
       <div className="brand" data-tour="brand">
         {rail ? (
-          mark || wideLogo ? (
-            <img className={mark ? 'brand-mark' : 'brand-wide'} src={mark || wideLogo} alt={b.name} />
-          ) : (
-            fallback
-          )
+          <>
+            {mark || wideLogo ? (
+              <img className={mark ? 'brand-mark' : 'brand-wide'} src={mark || wideLogo} alt={showName && b.name === PRODUCT_NAME ? '' : b.name} title={b.name} />
+            ) : (
+              <span title={b.name}>{fallback}</span>
+            )}
+            {showName && b.name === PRODUCT_NAME && (
+              <span className="brand-short" title={PRODUCT_NAME}>
+                {PRODUCT_SHORT_NAME}
+              </span>
+            )}
+          </>
         ) : (
           <>
             {wideLogo ? <img className="brand-wide" src={wideLogo} alt={showName ? '' : b.name} /> : mark ? <img className="brand-mark" src={mark} alt="" /> : fallback}
-            {showName && <span className="brand-name">{b.name}</span>}
+            {showName && (
+              <span className="brand-name" title={b.name}>
+                {b.name}
+              </span>
+            )}
             <QuickMenuButton />
           </>
         )}

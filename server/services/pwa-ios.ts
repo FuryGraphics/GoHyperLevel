@@ -15,7 +15,7 @@ import { DEFAULT_NAME, SPLASH_BG, type Scheme } from './pwa-devices.js';
  * Routes and the badge count: modules/pwa-ios.ts.
  */
 
-export { DEFAULT_NAME, SCHEMES, SPLASH_BG, IOS_DEVICES, IOS_HEAD_MARKER, SPLASH_SIZES, TOUCH_SIZES, iosHead, parseSplashFile, splashFile, splashMedia, splashSpecs } from './pwa-devices.js';
+export { DEFAULT_NAME, DEFAULT_SHORT_NAME, SCHEMES, SPLASH_BG, IOS_DEVICES, IOS_HEAD_MARKER, SPLASH_SIZES, TOUCH_SIZES, iosHead, parseSplashFile, splashFile, splashMedia, splashSpecs } from './pwa-devices.js';
 export type { IosDevice, Orientation, Scheme, SplashSpec } from './pwa-devices.js';
 
 export const DEFAULT_COLOR = '#2563eb';

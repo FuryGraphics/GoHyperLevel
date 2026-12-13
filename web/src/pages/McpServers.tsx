@@ -61,8 +61,8 @@ export function McpServers({ agency = false }: { agency?: boolean }) {
         </div>
         <p className="muted small">
           {agency
-            ? 'External MCP servers for all or selected sub-accounts: HyperLevel reads their tools, and you enable them one by one – usable in workflows (“Run MCP tool”), in the AI agent, and optionally through HyperLevel’s own /mcp for Claude & Codex.'
-            : 'Tools from other MCP servers for this sub-account – your own and the ones the agency has shared. Only enabled tools run; HyperLevel calls them on the server and treats replies as data.'}
+            ? 'External MCP servers for all or selected sub-accounts: Hyperanking by Local Cascade reads their tools, and you enable them one by one – usable in workflows (“Run MCP tool”), in the AI agent, and optionally through Hyperanking by Local Cascade’s own /mcp for Claude & Codex.'
+            : 'Tools from other MCP servers for this sub-account – your own and the ones the agency has shared. Only enabled tools run; Hyperanking by Local Cascade calls them on the server and treats replies as data.'}
         </p>
         {servers.length ? (
           <div className="cx-conns">
@@ -217,7 +217,7 @@ function ServerForm({ agency, base, initial, canInternal, locations, callbackUrl
               </Field>
             </div>
             <div className="grow">
-              <Field label="Token" hint={f.token_hint || 'For “Authorization”, HyperLevel puts “Bearer ” in front. Stored encrypted and never shown again.'}>
+              <Field label="Token" hint={f.token_hint || 'For “Authorization”, Hyperanking by Local Cascade puts “Bearer ” in front. Stored encrypted and never shown again.'}>
                 <Input type="password" value={f.secret} onChange={(v) => set({ secret: v })} autoComplete="off" placeholder={f.secret_set ? `saved ${f.secret_hint}` : ''} />
               </Field>
             </div>
@@ -231,7 +231,7 @@ function ServerForm({ agency, base, initial, canInternal, locations, callbackUrl
             <Field label="Scopes (optional)" hint="Blank = whatever the server suggests.">
               <Input value={f.oauth_scope ?? ''} onChange={(v) => set({ oauth_scope: v })} placeholder="e.g. read write" />
             </Field>
-            <p className="muted small">Most servers register HyperLevel automatically (dynamic client registration). Otherwise create your own OAuth app at the provider – redirect address:</p>
+            <p className="muted small">Most servers register Hyperanking by Local Cascade automatically (dynamic client registration). Otherwise create your own OAuth app at the provider – redirect address:</p>
             <CodeBox text={callbackUrl} />
             <div className="row">
               <div className="grow">
@@ -260,7 +260,7 @@ function ServerForm({ agency, base, initial, canInternal, locations, callbackUrl
           </Field>
         )}
         <Check checked={!!f.expose_agent} onChange={(v) => set({ expose_agent: v })} label="Offer enabled tools in the AI agent" />
-        <Check checked={!!f.expose_mcp} onChange={(v) => set({ expose_mcp: v })} label="Pass them on through HyperLevel’s /mcp to Claude, Codex, and similar (as ext_…)" />
+        <Check checked={!!f.expose_mcp} onChange={(v) => set({ expose_mcp: v })} label="Pass them on through Hyperanking by Local Cascade’s /mcp to Claude, Codex, and similar (as ext_…)" />
         {canInternal && <Check checked={!!f.allow_private} onChange={(v) => set({ allow_private: v })} label={`Allow an internal network (a server on the LAN or Docker network${f.self_hosted ? ' – usual for self-hosted servers' : ''}) – agency only`} />}
       </div>
     </Modal>
@@ -391,7 +391,7 @@ function ServerDetail({ agency, base, id, onClose, onEdit }: { agency: boolean; 
         {v.editable && (
           <div className="row" style={{ gap: 16, marginTop: 8 }}>
             <Check checked={v.expose_agent} onChange={async (x) => (await act(() => api.patch(`${base}/${id}`, { expose_agent: x }))) && s.reload()} label="In the AI agent" />
-            <Check checked={v.expose_mcp} onChange={async (x) => (await act(() => api.patch(`${base}/${id}`, { expose_mcp: x }))) && s.reload()} label="Through HyperLevel’s /mcp (Claude, Codex)" />
+            <Check checked={v.expose_mcp} onChange={async (x) => (await act(() => api.patch(`${base}/${id}`, { expose_mcp: x }))) && s.reload()} label="Through Hyperanking by Local Cascade’s /mcp (Claude, Codex)" />
           </div>
         )}
         {!agency && v.tools.some((t: Json) => t.enabled) && <TryTool server={v} />}

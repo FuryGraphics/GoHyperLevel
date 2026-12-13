@@ -78,7 +78,7 @@ const DEFAULTS: CompanionState = {
   default_name: 'Assistent',
   avatar: '✨',
   wake_phrase: 'Hey Assistent',
-  agent: { id: null, name: 'HyperLevel Agent', emoji: '✨' },
+  agent: { id: null, name: 'Hyperanking by Local Cascade Agent', emoji: '✨' },
   agent_missing: false,
   tz: '',
   intervals: [5, 10, 15, 20, 30, 45, 60, 120, 180, 240],

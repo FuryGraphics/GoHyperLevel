@@ -350,7 +350,7 @@ const translator = (lang: HandbookLang) => (s: string) => (lang === 'en' ? (HAND
 /** A tour text (title, summary, group, chapter step) in the UI language – what the handbook translates; the rest stays German. */
 export const tourText = (s: string, lang: HandbookLang): string => translator(lang)(s);
 
-export function handbookMarkdown(brand = 'HyperLevel', lang: HandbookLang = 'de'): string {
+export function handbookMarkdown(brand = 'Hyperanking by Local Cascade', lang: HandbookLang = 'de'): string {
   const w = WORDS[lang];
   const tr = translator(lang);
   const plain = (s: string) => tr(s).replace(/\{brand\}/g, brand).replace(/\s+/g, ' ').trim();
@@ -385,7 +385,7 @@ export function handbookMarkdown(brand = 'HyperLevel', lang: HandbookLang = 'de'
 export const HANDBOOK_FILES: Record<HandbookLang, string> = { en: 'docs/handbook.md', de: 'docs/handbook.de.md' };
 
 /** A file in docs/: the handbook with the language switcher on top (docs/self-hosting.md does the same by hand). */
-export function handbookDoc(lang: HandbookLang, brand = 'HyperLevel'): string {
+export function handbookDoc(lang: HandbookLang, brand = 'Hyperanking by Local Cascade'): string {
   const switcher = lang === 'en' ? '**English** · [Deutsch](handbook.de.md)' : '[English](handbook.md) · **Deutsch**';
   return `${switcher}\n\n${handbookMarkdown(brand, lang)}`;
 }

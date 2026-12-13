@@ -534,7 +534,7 @@ export const HANDBOOK_EN: Record<string, string> = {
   'Canvas: zeichnen, planen, gestalten': 'Canvas: draw, plan, design',
   'Unendliche Boards mit Formen, Pfeilen, Notizen und Designs – mit Live-Karten aus dem CRM, KI-Zeichnen und gemeinsamer Arbeit.': 'Infinite boards with shapes, arrows, notes and designs – with live cards from the CRM, AI drawing and working together.',
   'Anzeigen: Meta & Google': 'Ads: Meta & Google',
-  'Kampagnen bei Facebook, Instagram und Google direkt in HyperLevel anlegen, prüfen, steuern – alles startet pausiert, Geld fließt erst nach deiner Bestätigung.': 'Create, review and manage campaigns on Facebook, Instagram and Google directly in HyperLevel – everything starts paused, and money is only spent after your confirmation.',
+  'Kampagnen bei Facebook, Instagram und Google direkt in Hyperanking by Local Cascade anlegen, prüfen, steuern – alles startet pausiert, Geld fließt erst nach deiner Bestätigung.': 'Create, review and manage campaigns on Facebook, Instagram and Google directly in Hyperanking by Local Cascade – everything starts paused, and money is only spent after your confirmation.',
   'Webinare: Automatisiert anmelden und verkaufen': 'Webinars: automated sign-ups and sales',
   'Ein Video zum Termin abspielen, Anmeldungen einsammeln, erinnern, Fragen und Angebot einblenden – und sehen, wer wie lange dabei war.': 'Play a video at the scheduled time, collect sign-ups, send reminders, show questions and an offer – and see who attended and for how long.',
   'Kommentar-zu-DM auf Instagram und Facebook': 'Comment-to-DM on Instagram and Facebook',
@@ -635,7 +635,7 @@ export const HANDBOOK_EN: Record<string, string> = {
   'Nummern kaufen, zuordnen und Anrufe nach Quelle': 'Buying and assigning numbers, and calls by source',
   'Rufnummern bei Twilio kaufen und freigeben, jeder Nummer ein Ziel geben, Tracking-Nummern je Kampagne und Pool-Nummern für die Website – mit Auswertung der Anrufe nach Quelle.': 'Buy and release phone numbers at Twilio, give each number a destination, tracking numbers per campaign and pool numbers for the website – with call reports by source.',
   'Postfach verbinden: Gmail & Outlook': 'Connecting a mailbox: Gmail & Outlook',
-  'Gmail oder Outlook direkt verbinden: Mails im Posteingang, aus HyperLevel im selben Thread antworten, archivieren, Labels, Entwürfe und geplantes Senden.': 'Connect Gmail or Outlook directly: e-mails in the inbox, reply from HyperLevel in the same thread, archive, labels, drafts and scheduled sending.',
+  'Gmail oder Outlook direkt verbinden: Mails im Posteingang, aus Hyperanking by Local Cascade im selben Thread antworten, archivieren, Labels, Entwürfe und geplantes Senden.': 'Connect Gmail or Outlook directly: e-mails in the inbox, reply from Hyperanking by Local Cascade in the same thread, archive, labels, drafts and scheduled sending.',
   'Raum-Modus und XR: mit Blick, Pinch und Brille arbeiten': 'Spatial mode and XR: working with gaze, pinch and headset',
   'Große Ziele für Vision Pro, Quest und Android XR, vier Seiten nebeneinander auf dem Riesen-Bildschirm der Brille – und Boards als schwebende Panels im Raum.': 'Large targets for Vision Pro, Quest and Android XR, four pages side by side on the headset\'s giant screen – and boards as floating panels in the room.',
   'Dein Konto absichern': 'Securing your account',
@@ -679,7 +679,7 @@ export const HANDBOOK_EN: Record<string, string> = {
   'Kontakte, Firmen, Deals, Notizen, Aufgaben, Aktivitäten und Tickets aus HubSpot holen – mit Probelauf und Fortschritt.': 'Fetch contacts, companies, deals, notes, tasks, activities and tickets from HubSpot – with a dry run and progress.',
   'App fürs Handy & Widgets': 'App for your phone & widgets',
   'Die Android-App installieren und koppeln, gekoppelte Geräte verwalten, Widgets und Benachrichtigungen.': 'Install and pair the Android app, manage paired devices, widgets and notifications.',
-  'iPhone & iPad: HyperLevel als App': 'iPhone & iPad: HyperLevel as an app',
+  'iPhone & iPad: Hyperanking by Local Cascade als App': 'iPhone & iPad: Hyperanking by Local Cascade as an app',
   'Zum Home-Bildschirm hinzufügen, Mitteilungen und Zahl auf dem Symbol einschalten, iPad-Ansicht und Tastaturkürzel.': 'Add to the home screen, turn on notifications and the badge on the icon, iPad view and keyboard shortcuts.',
 
   // Agentur & Betrieb

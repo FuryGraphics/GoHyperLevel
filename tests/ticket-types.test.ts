@@ -103,7 +103,7 @@ describe('free tickets: quota, QR per ticket, check-in, report', () => {
     // VIP is sold out now, Stehplatz has one left
     const over = await pub('/api/public/ticket-events/sommerfest/order', { ...buyer, items: [{ type_id: steh.id, qty: 2 }] });
     expect(over.status).toBe(409);
-    expect(over.data.error).toMatch(/nur noch 1/);
+    expect(over.data.error).toMatch(/only 1 left/);
     const vipAgain = await pub('/api/public/ticket-events/sommerfest/order', { ...buyer, items: [{ type_id: vip.id, qty: 1 }] });
     expect(vipAgain.status).toBe(409);
     expect(vipAgain.data.error).toMatch(/Ausverkauft/);
@@ -157,7 +157,7 @@ describe('free tickets: quota, QR per ticket, check-in, report', () => {
     const order = (type_id: string, qty: number) => pub('/api/public/ticket-events/workshop/order', { ...buyer, items: [{ type_id, qty }] });
     expect((await order(early.id, 1)).data.error).toMatch(/Verkauf beendet/);
     expect((await order(later.id, 1)).data.error).toMatch(/noch nicht gestartet/);
-    expect((await order(normal.id, 3)).data.error).toMatch(/höchstens 2/);
+    expect((await order(normal.id, 3)).data.error).toMatch(/at most 2/);
     expect((await order(normal.id, 2)).status).toBe(200);
     const html = (await pub('/book/event/workshop')).data as string;
     expect(html).toContain('Verkauf ab');
@@ -178,7 +178,7 @@ describe('paid tickets through the payment registry', () => {
     // no provider set up: refused, nothing reserved
     const none = await pub('/api/public/ticket-events/ohne-zahlung/order', { ...buyer, items: [{ type_id: free.types[0].id, qty: 1 }] });
     expect(none.status).toBe(409);
-    expect(none.data.error).toMatch(/nicht eingerichtet/);
+    expect(none.data.error).toMatch(/not set up/);
     expect(Number(t.app.db.get<any>('SELECT COUNT(*) AS n FROM tix_tickets WHERE event_id = ?', free.id).n)).toBe(0);
 
     expect((await t.api.put('/api/pay/providers/mollie', { api_key: MOLLIE_KEY })).status).toBe(200);

@@ -115,7 +115,7 @@ describe('/agent in the Team-Chat', () => {
     for (const c of [vera, maria]) {
       const denied = await c('POST', `/api/team-chat/messages/${m.id}/agent`, { approve: true });
       expect(denied.status).toBe(403);
-      expect(denied.data.error).toContain('Nur wer den Agenten gefragt hat');
+      expect(denied.data.error).toContain('Only the person who asked the agent');
     }
     await t.app.services.collabIdle();
     expect(tasks('Kunde Müller zurückrufen')).toHaveLength(0);
@@ -191,7 +191,7 @@ describe('/agent in the Team-Chat', () => {
     await admin('PUT', '/api/agent/settings', { enabled: false });
     const off = await admin('POST', `/api/team-chat/channels/${channel}/messages`, { body: '/agent Hallo?' });
     expect(off.status).toBe(409);
-    expect(off.data.error).toContain('ausgeschaltet');
+    expect(off.data.error).toContain('turned off');
     await admin('PUT', '/api/agent/settings', { enabled: true });
     // nothing was posted for the refused ones
     expect(((await admin('GET', `/api/team-chat/channels/${channel}/messages?limit=100`)).data.messages as any[]).length).toBe(before);

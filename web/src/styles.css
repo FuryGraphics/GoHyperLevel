@@ -1859,7 +1859,7 @@ body.fb-capturing .modal-bg { visibility: hidden; }
   :root:not([data-theme='light']) .demo-banner, :root:not([data-theme='light']) .demo-login { background: #2e1065; color: #ddd6fe; border-color: #5b21b6; }
   :root:not([data-theme='light']) .demo-login code { background: rgba(0, 0, 0, 0.3); }
 }
-.version-tag { display: inline-block; margin-top: 6px; font-size: 11px; opacity: 0.65; }
+.version-tag { display: block; margin-top: 6px; font-size: 11px; line-height: 1.35; opacity: 0.65; overflow-wrap: anywhere; }
 @media print { .demo-banner { display: none !important; } }
 /* Provider sign-up links („Konto anlegen ↗“, referrals.tsx) and the partner-link chip */
 .signup-link { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; vertical-align: middle; line-height: 1.4; }

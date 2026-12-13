@@ -238,7 +238,7 @@ function ConnectDialog({ preset, onClose }: { preset: { bank?: string; country?:
         </Field>
       </div>
       <p className="muted small">
-        Du meldest dich gleich direkt bei deiner Bank an und gibst die Umsätze frei – HyperLevel sieht dein Bank-Passwort nie. Der Zugriff ist nur lesend (Kontostand und gebuchte Umsätze) und endet spätestens nach {chosen?.max_days ? Math.min(180, chosen.max_days) : 180} Tagen.
+        Du meldest dich gleich direkt bei deiner Bank an und gibst die Umsätze frei – Hyperanking by Local Cascade sieht dein Bank-Passwort nie. Der Zugriff ist nur lesend (Kontostand und gebuchte Umsätze) und endet spätestens nach {chosen?.max_days ? Math.min(180, chosen.max_days) : 180} Tagen.
         Der erste Abruf beginnt nach dem letzten schon importierten Umsatz dieses Kontos (sonst 90 Tage zurück) – so entstehen keine Doppelten.
       </p>
     </Modal>

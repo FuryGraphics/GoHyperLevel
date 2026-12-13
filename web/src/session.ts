@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { PRODUCT_NAME, PRODUCT_SHORT_NAME } from '../../server/brand-name';
 import { setBrandColor } from './theme/store';
 
 export interface Branding {
@@ -42,13 +43,14 @@ export function can(s: Pick<Session, 'user'> & { saas?: Session['saas']; hr?: Se
   return s.user.role === 'admin' || !s.user.permissions || s.user.permissions.includes(perm) || (perm === 'tasks' && s.user.permissions.includes('contacts'));
 }
 
-export const DEFAULT_BRANDING: Branding = { name: 'HyperLevel', logo_url: '', logo_dark_url: '', mark_url: '', mark_dark_url: '', show_name: '', favicon_url: '', color: '#2563eb', login_title: '', login_text: '', support_email: '' };
+export const DEFAULT_BRANDING: Branding = { name: PRODUCT_NAME, logo_url: '', logo_dark_url: '', mark_url: '', mark_dark_url: '', show_name: '', favicon_url: '', color: '#2563eb', login_title: '', login_text: '', support_email: '' };
 
 /** Puts the agency's name, colour and icon on the page. */
 export function applyBranding(b: Branding) {
-  document.title = b.name;
-  // iOS reads the name for the home-screen icon from here when the app is added.
-  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', b.name);
+  document.title = b.name || PRODUCT_NAME;
+  // The home-screen label is short. A white-label name the agency set is kept as typed.
+  const apple = !b.name || b.name === PRODUCT_NAME ? PRODUCT_SHORT_NAME : b.name;
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', apple);
   // The agency's colour is the accent of the standard theme (theme/css.ts), not an inline override of everything.
   setBrandColor(/^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '');
   const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');

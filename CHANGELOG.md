@@ -1,12 +1,13 @@
 # Changelog
 
-All notable changes to HyperLevel (formerly GoHigh, then GoHyperLevel) are documented here. The format follows
+All notable changes to Hyperanking by Local Cascade (formerly HyperLevel, GoHigh, then GoHyperLevel) are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions were `0.0.N` up to 0.0.43; from 1.0.44 on they are `1.0.N`, one step per
 production deploy. The Android app keeps its own version (`versionName` 1.0.x).
 
 ## [Unreleased]
 
 ### Changed
+- The user-facing product name is **Hyperanking by Local Cascade** (short label **Hyperanking** on the home screen, the PWA `short_name`, and the collapsed sidebar). Unconfigured installs and saved defaults `GoHigh` / `HyperLevel` show the new name. A white-label name set in the UI is kept. `LICENSE`, `NOTICE`, package name `gohigh`, `PGHL_*` / `GOHIGH_*`, Docker image names, database tables, and API routes are unchanged.
 - Settings, agency, and the core CRM screens no longer show leftover hardcoded German (AI providers, channels, telephony, migration, white-label, snapshots, and the rest of Settings). The app shell and other served HTML use `lang="en"`.
 - The app is English-only. English is forced on load (saved language, this device, and the browser no longer switch the UI to German). Guided tours, the agency project list, the install banner, public forms, booking, reviews, and live chat use US English. API errors are English unless a client sends `x-pghl-lang: de`.
 

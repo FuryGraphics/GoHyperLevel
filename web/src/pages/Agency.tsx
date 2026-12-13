@@ -527,7 +527,7 @@ function BrandingSettings({ locationId, onSaved }: { locationId?: string; onSave
       <div className="card" style={{ flex: '1 1 260px' }} data-tour="branding-preview">
         <h2>Preview</h2>
         <LogoPreview shown={{ ...merged, name: shown.name, color: shown.color }} />
-        <p className="muted small">{locationId ? 'This is what this client’s logins see. Empty fields use your agency branding.' : '“HyperLevel” no longer appears anywhere after this — including on client logins.'}</p>
+        <p className="muted small">{locationId ? 'This is what this client’s logins see. Empty fields use your agency branding.' : '“Hyperanking by Local Cascade” no longer appears anywhere after this — including on client logins.'}</p>
       </div>
     </div>
     <BrandingLook locationId={locationId} />

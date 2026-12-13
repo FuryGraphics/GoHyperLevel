@@ -212,7 +212,7 @@ function ConnectionForm({ preset, conn, meta, agency, onClose, onSaved }: { pres
             )}
           </div>
           {preset.wire === 'http' && (
-            <Field label="Webhook secret (optional)" hint={`${conn?.webhook_secret_set ? 'Saved – leave blank to keep it. ' : ''}HyperLevel uses this to verify signatures on provider callbacks (for kie.ai, the “webhookHmacKey”). Stored encrypted and never shown again.`}>
+            <Field label="Webhook secret (optional)" hint={`${conn?.webhook_secret_set ? 'Saved – leave blank to keep it. ' : ''}Hyperanking by Local Cascade uses this to verify signatures on provider callbacks (for kie.ai, the “webhookHmacKey”). Stored encrypted and never shown again.`}>
               <Input type="password" autoComplete="off" value={f.webhook_secret} onChange={(v) => set({ webhook_secret: v })} />
             </Field>
           )}

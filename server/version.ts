@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PRODUCT_NAME } from './brand-name.js';
 
 /** Product name and version from package.json (source tree, dist-server/ build or the Docker image). */
 function readPackage(): { name: string; version: string } {
@@ -20,6 +21,6 @@ function readPackage(): { name: string; version: string } {
 
 const pkg = readPackage();
 
-export const APP_NAME = 'HyperLevel';
+export const APP_NAME = PRODUCT_NAME;
 export const APP_PACKAGE = pkg.name;
 export const APP_VERSION = pkg.version;

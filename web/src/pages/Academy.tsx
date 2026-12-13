@@ -32,7 +32,7 @@ function Progress({ value, label }: { value: number; label?: string }) {
 /** A tour's title or summary in the UI language (the English lines of the handbook), with the brand filled in. */
 function useTourText() {
   const locale = useLocale();
-  const brand = useSession().branding.name || 'HyperLevel';
+  const brand = useSession().branding.name || 'Hyperanking by Local Cascade';
   return (s: string) => tourText(s, locale).replace(/\{brand\}/g, brand);
 }
 

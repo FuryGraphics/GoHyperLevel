@@ -152,7 +152,7 @@ export function CmpEditor() {
           <Preview settings={s} />
           <div className="card" data-tour="cmp-howto">
             <h3>Control your own scripts</h3>
-            <p className="muted small">Put scripts into the page’s head code or into HTML blocks like this. HyperLevel’s own statistics and reach cookies follow the choice automatically.</p>
+            <p className="muted small">Put scripts into the page’s head code or into HTML blocks like this. Hyperanking by Local Cascade’s own statistics and reach cookies follow the choice automatically.</p>
             <CodeBox text={SNIPPET} />
           </div>
         </div>

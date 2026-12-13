@@ -1,5 +1,5 @@
 {
-  "name": "HyperLevel: Ereignisse empfangen",
+  "name": "Hyperanking by Local Cascade: Ereignisse empfangen",
   "nodes": [
     {
       "parameters": {
@@ -9,7 +9,7 @@
         "options": {}
       },
       "id": "fecb0006-1fc0-48ee-a24e-d057d5798799",
-      "name": "HyperLevel-Ereignis",
+      "name": "Hyperanking by Local Cascade Ereignis",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
@@ -42,13 +42,13 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "",
-          "name": "HyperLevel API"
+          "name": "Hyperanking by Local Cascade API"
         }
       }
     }
   ],
   "connections": {
-    "HyperLevel-Ereignis": {
+    "Hyperanking by Local Cascade Ereignis": {
       "main": [
         [
           {

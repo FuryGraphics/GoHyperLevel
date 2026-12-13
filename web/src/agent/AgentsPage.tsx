@@ -18,7 +18,7 @@ const { AgentAiCreate } = lazyPages(() => import('./AgentAiCreate'), 'AgentAiCre
 
 /**
  * „KI-Agenten“: your own AI co-workers (like Custom GPTs) with a template gallery, approvals from
- * automations, how to use HyperLevel from ChatGPT/Claude with your subscription (connector, Custom GPT
+ * automations, how to use Hyperanking by Local Cascade from ChatGPT/Claude with your subscription (connector, Custom GPT
  * actions, local bridge), models (KI-Anbieter) and usage.
  */
 
@@ -261,7 +261,7 @@ function Approvals() {
 }
 
 const LEGAL =
-  'ChatGPT and Claude subscriptions (Plus, Pro, Max) are meant for personal use in the providers’ apps. HyperLevel uses them only on the official paths: as a tool in ChatGPT/Claude (connector, custom GPT) or through the official CLIs on your own computer. HyperLevel does not store subscription credentials. For automations, teams, and customers, please use API keys (AI providers).';
+  'ChatGPT and Claude subscriptions (Plus, Pro, Max) are meant for personal use in the providers’ apps. Hyperanking by Local Cascade uses them only on the official paths: as a tool in ChatGPT/Claude (connector, custom GPT) or through the official CLIs on your own computer. Hyperanking by Local Cascade does not store subscription credentials. For automations, teams, and customers, please use API keys (AI providers).';
 
 function ConnectInfo() {
   const session = useSession();
@@ -271,7 +271,7 @@ function ConnectInfo() {
   const [creating, setCreating] = useState(false);
   const [sel, setSel] = useState<string[] | null>(null);
   const [allowWrite, setAllowWrite] = useState(false);
-  const [name, setName] = useState('My HyperLevel GPT');
+  const [name, setName] = useState('My Hyperanking by Local Cascade GPT');
   const [fresh, setFresh] = useState<any>(null);
   if (!info.data) return <Spinner />;
   const i = info.data;
@@ -279,9 +279,9 @@ function ConnectInfo() {
   return (
     <>
       <div className="card" data-tour="agent-connector">
-        <h2>1. HyperLevel as a tool in ChatGPT or Claude (recommended)</h2>
+        <h2>1. Hyperanking by Local Cascade as a tool in ChatGPT or Claude (recommended)</h2>
         <p>
-          You chat in <strong>ChatGPT</strong> or <strong>Claude.ai</strong> with your own subscription – HyperLevel is a connector there (MCP, sign-in with OAuth). Setup is on the page{' '}
+          You chat in <strong>ChatGPT</strong> or <strong>Claude.ai</strong> with your own subscription – Hyperanking by Local Cascade is a connector there (MCP, sign-in with OAuth). Setup is on the page{' '}
           <a href={`/app/${i.ai_tools_page}`} onClick={(e) => (e.preventDefault(), navigate(i.ai_tools_page))}>
             AI tools</a>
           .
@@ -292,12 +292,12 @@ function ConnectInfo() {
         <ol className="agent-steps small">
           <li>ChatGPT: Settings → Apps & connectors → Developer mode → “Create” → paste the URL, authentication OAuth.</li>
           <li>Claude.ai: Settings → Connectors → “Add custom connector” → paste the URL.</li>
-          <li>Sign in to HyperLevel, choose a sub-account, “Allow” – done. The AI can then search contacts, update deals, create tasks … with your permissions.</li>
+          <li>Sign in to Hyperanking by Local Cascade, choose a sub-account, “Allow” – done. The AI can then search contacts, update deals, create tasks … with your permissions.</li>
         </ol>
         {!i.oauth && <p className="muted small">Note: OAuth for MCP is not active on this server – connect with a key (AI tools) instead.</p>}
       </div>
       <div className="card" data-tour="agent-gpt-actions">
-        <h2>2. Your own custom GPT with HyperLevel actions</h2>
+        <h2>2. Your own custom GPT with Hyperanking by Local Cascade actions</h2>
         <p className="small">In ChatGPT under “Create GPTs” → Configure → “Create action”: import the schema by URL, authentication “API key” → type “Bearer”, and enter the key from here. ChatGPT asks before every action that changes something.</p>
         {!i.gpt_actions.enabled && <p className="muted">Custom GPT actions are turned off for this agency.</p>}
         {fresh && (
@@ -428,7 +428,7 @@ function Bridge() {
           <Badge tone="yellow">Experimental</Badge> <strong>Runs on your computer with your own subscription – only for you.</strong>
         </p>
         <p className="small">
-          The bridge is a small Node script with no dependencies. It keeps an outbound connection to HyperLevel (no open ports), takes your chat tasks, and starts the official CLI you are already signed in to: <strong>Codex CLI</strong> (“Sign in with ChatGPT”, Plus/Pro) or <strong>Claude Code</strong> (Claude Pro/Max). The CLI only works with HyperLevel’s tools – with your permissions and confirmations here in the chat. Your subscription sign-in never leaves your computer.
+          The bridge is a small Node script with no dependencies. It keeps an outbound connection to Hyperanking by Local Cascade (no open ports), takes your chat tasks, and starts the official CLI you are already signed in to: <strong>Codex CLI</strong> (“Sign in with ChatGPT”, Plus/Pro) or <strong>Claude Code</strong> (Claude Pro/Max). The CLI only works with Hyperanking by Local Cascade’s tools – with your permissions and confirmations here in the chat. Your subscription sign-in never leaves your computer.
         </p>
         {!st.data.enabled ? (
           <p className="muted">{session.user.role === 'admin' ? 'First turn it on under “In ChatGPT & Claude” → “Allow the local bridge”.' : 'The bridge is not enabled for this agency – ask your agency admin.'}</p>
@@ -536,10 +536,10 @@ function Usage() {
         <div className="card">
           <h3>Settings for this sub-account</h3>
           <Check checked={s.data.enabled !== false} onChange={(v) => void saveSettings({ enabled: v })} label="Turn the AI agent on in this sub-account" />
-          <Field label="Mode of the built-in HyperLevel Agent">
+          <Field label="Mode of the built-in Hyperanking by Local Cascade Agent">
             <Select value={s.data.default_mode} onChange={(v) => void saveSettings({ default_mode: v })} options={Object.entries(MODE_NAME)} />
           </Field>
-          <Check checked={!!s.data.web_fetch} onChange={(v) => void saveSettings({ web_fetch: v })} label="HyperLevel Agent may read public web pages" />
+          <Check checked={!!s.data.web_fetch} onChange={(v) => void saveSettings({ web_fetch: v })} label="Hyperanking by Local Cascade Agent may read public web pages" />
         </div>
       )}
       <div className="card">

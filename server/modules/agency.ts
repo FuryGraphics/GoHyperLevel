@@ -10,6 +10,7 @@ import { knowledgeSummary, translateKnowledge, withoutKnowledge } from './knowle
 import { createLocation } from './core.js';
 import { sealSettings } from '../core/secrets.js';
 import { locationStats, overviewExtras } from '../services/location-stats.js';
+import { PRODUCT_NAME, isLegacyProductName } from '../brand-name.js';
 
 /** The white-label look of the whole app (agency level). */
 export interface Branding {
@@ -32,7 +33,7 @@ export interface Branding {
 }
 
 const DEFAULT_BRANDING: Branding = {
-  name: 'HyperLevel',
+  name: PRODUCT_NAME,
   logo_url: '',
   logo_dark_url: '',
   mark_url: '',
@@ -49,8 +50,8 @@ const DEFAULT_BRANDING: Branding = {
 export function getBranding(app: App): Branding {
   const row = app.db.get('SELECT value FROM agency_settings WHERE key = ?', 'branding');
   const b: Branding = { ...DEFAULT_BRANDING, ...(row ? JSON.parse(row.value) : {}) };
-  // Saved before the rename with the old default name: show the new one.
-  if (b.name === 'GoHigh' || b.name === 'HyperLevel') b.name = DEFAULT_BRANDING.name;
+  // Saved before a rename with the old default name. Any other name was set in the UI and stays.
+  if (isLegacyProductName(b.name)) b.name = DEFAULT_BRANDING.name;
   return b;
 }
 

@@ -58,7 +58,7 @@ object Sha256 {
 
 /**
  * In-app updater: `GET /api/mobile/app` → download the APK → verify sha256 → hand it to the system installer
- * through a FileProvider URI (needs "Unbekannte Apps installieren" for HyperLevel once).
+ * through a FileProvider URI (needs "Unbekannte Apps installieren" for Hyperanking by Local Cascade once).
  */
 class Updater(
     private val context: Context,

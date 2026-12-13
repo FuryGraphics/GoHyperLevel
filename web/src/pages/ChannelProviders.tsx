@@ -34,7 +34,7 @@ const WEBHOOK_HINT: Record<string, string> = {
   seven: 'seven.io → Developer → Webhooks: this URL for “SMS status” (dlr) and “Inbound SMS” (sms_mo).',
   bird: 'Bird → Developer → Webhooks: subscribe to sms.outbound (status) and sms.inbound with this URL.',
   vonage: 'Vonage application → Messages: Inbound URL and Status URL = this URL; “Signed webhooks” with the signature secret.',
-  plivo: 'Plivo → Messaging → Applications: Message URL = this URL (POST). HyperLevel sends status callbacks with every SMS.',
+  plivo: 'Plivo → Messaging → Applications: Message URL = this URL (POST). Hyperanking by Local Cascade sends status callbacks with every SMS.',
 };
 
 export function ProviderPanel({ kind, provider, onSaved }: { kind: 'mail' | 'sms'; provider: string; onSaved: (patch: Record<string, string>) => void }) {

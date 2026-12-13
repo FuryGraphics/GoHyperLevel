@@ -361,7 +361,7 @@ export function TelephonySettings() {
                       <button
                         className="btn small"
                         onClick={async () => {
-                          if (n.voice_url && !confirmAsk(`This number currently points to ${n.voice_url}. Point it at HyperLevel?`)) return;
+                          if (n.voice_url && !confirmAsk(`This number currently points to ${n.voice_url}. Point it at Hyperanking by Local Cascade?`)) return;
                           const r = await act(() => api.post(`/api/telephony/numbers/${n.sid}/connect`), 'Webhooks saved');
                           if (r) {
                             data.setData(r.settings);

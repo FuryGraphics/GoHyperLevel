@@ -161,7 +161,7 @@ function Opt({ cfg, status, onSaved }: { cfg: Json; status: Json; onSaved: (r: J
         ))}
       </div>
       <Check checked={d.members_ask} onChange={(x) => setD({ ...d, members_ask: x })} label="Members (customer logins) may query the memory – only areas they can access" />
-      {d.enabled && personalOn.length > 0 && <Note level="warning">Personal data is shared: {personalOn.map((c) => c.label).join(', ')}. A data-processing agreement and a legal basis should be in place. When a person is deleted under the GDPR, HyperLevel also deletes their data in Cognee.</Note>}
+      {d.enabled && personalOn.length > 0 && <Note level="warning">Personal data is shared: {personalOn.map((c) => c.label).join(', ')}. A data-processing agreement and a legal basis should be in place. When a person is deleted under the GDPR, Hyperanking by Local Cascade also deletes their data in Cognee.</Note>}
       <p className="muted small">Redaction is a safeguard, not anonymization: names and free text remain. Turning redaction on or off later resends everything affected and replaces the old version.</p>
       <button
         className="btn"
@@ -274,7 +274,7 @@ function Status({ status, labels, onChange, onPurge }: { status: Json; labels: R
           </button>
         )}
       </div>
-      {status.pending_deletions > 0 && <p className="muted small">{status.pending_deletions} deletion{status.pending_deletions === 1 ? '' : 's'} will be sent to Cognee (HyperLevel retries them automatically if they fail).</p>}
+      {status.pending_deletions > 0 && <p className="muted small">{status.pending_deletions} deletion{status.pending_deletions === 1 ? '' : 's'} will be sent to Cognee (Hyperanking by Local Cascade retries them automatically if they fail).</p>}
       {leftovers.length > 0 && <p className="muted small">Still in Cognee, but no longer shared: {leftovers.map((t) => labels[t.key] ?? t.key).join(', ')}.</p>}
       <h3 style={{ margin: '14px 0 2px' }}>Recent activity</h3>
       {(status.audit as Json[]).length === 0 ? (

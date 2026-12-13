@@ -33,7 +33,7 @@ class Notifier(private val context: Context, private val settings: AppSettings) 
             }
             NotificationChannel(c.channelId, c.label, importance).apply { description = channelDescription(c) }
         } + listOf(
-            NotificationChannel(CH_UPDATES, "App-Updates", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "Neue Version von HyperLevel verfügbar" },
+            NotificationChannel(CH_UPDATES, "App-Updates", NotificationManager.IMPORTANCE_DEFAULT).apply { description = "Neue Version von Hyperanking by Local Cascade verfügbar" },
             NotificationChannel(CH_SYNC, "Synchronisierung", NotificationManager.IMPORTANCE_MIN).apply { description = "Kurz sichtbar, während Widgets aktualisiert werden" },
         )
         manager.createNotificationChannels(channels)
@@ -78,7 +78,7 @@ class Notifier(private val context: Context, private val settings: AppSettings) 
             .setSmallIcon(R.drawable.ic_logo_mark)
             .setColor(0xFF2563EB.toInt())
             .setContentTitle("Update verfügbar")
-            .setContentText("HyperLevel $versionName ist bereit. Tippen zum Installieren.")
+            .setContentText("Hyperanking by Local Cascade $versionName ist bereit. Tippen zum Installieren.")
             .setAutoCancel(true)
             .setContentIntent(
                 PendingIntent.getActivity(
@@ -93,7 +93,7 @@ class Notifier(private val context: Context, private val settings: AppSettings) 
 
     fun syncNotification(): Notification = NotificationCompat.Builder(context, CH_SYNC)
         .setSmallIcon(R.drawable.ic_logo_mark)
-        .setContentTitle("HyperLevel aktualisiert…")
+        .setContentTitle("Hyperanking by Local Cascade aktualisiert…")
         .setPriority(NotificationCompat.PRIORITY_MIN)
         .setOngoing(true)
         .build()

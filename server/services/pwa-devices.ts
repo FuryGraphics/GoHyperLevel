@@ -3,7 +3,9 @@
  * (scripts/vite-ios-head.ts) pulls this file into vite.config.ts, the server draws the pictures (pwa-ios.ts).
  */
 
-export const DEFAULT_NAME = 'HyperLevel';
+export const DEFAULT_NAME = 'Hyperanking by Local Cascade';
+/** Home-screen label. The full {@link DEFAULT_NAME} does not fit under an icon. */
+export const DEFAULT_SHORT_NAME = 'Hyperanking';
 export type Scheme = 'light' | 'dark';
 export const SCHEMES: Scheme[] = ['light', 'dark'];
 /** Launch image background = the app's own page background, so launch → app has no flash. */
@@ -90,6 +92,13 @@ export const TOUCH_SIZES = [120, 152, 167, 180] as const;
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+/** The name under a home-screen icon. The stock product name is shortened; a white-label name is kept. */
+export function homeScreenName(name?: string): string {
+  const n = String(name ?? '').trim();
+  if (!n || n === DEFAULT_NAME) return DEFAULT_SHORT_NAME;
+  return n;
+}
+
 export const splashMedia = (s: SplashSpec, scheme: Scheme) =>
   `(device-width: ${s.device.w}px) and (device-height: ${s.device.h}px) and (-webkit-device-pixel-ratio: ${s.device.dpr}) and (orientation: ${s.orientation}) and (prefers-color-scheme: ${scheme})`;
 
@@ -101,7 +110,7 @@ export function iosHead(opts: { name?: string; statusBar?: 'default' | 'black' |
   const lines = [
     '<meta name="apple-mobile-web-app-capable" content="yes" />',
     '<meta name="mobile-web-app-capable" content="yes" />',
-    `<meta name="apple-mobile-web-app-title" content="${esc(opts.name ?? DEFAULT_NAME)}" />`,
+    `<meta name="apple-mobile-web-app-title" content="${esc(homeScreenName(opts.name))}" />`,
     // "default": the status bar keeps its own light/dark look. "black-translucent" would draw white text over our light header.
     `<meta name="apple-mobile-web-app-status-bar-style" content="${opts.statusBar ?? 'default'}" />`,
     '<meta name="apple-touch-fullscreen" content="yes" />',

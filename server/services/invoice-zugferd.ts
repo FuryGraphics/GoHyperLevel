@@ -51,10 +51,10 @@ export function zugferdOf(app: App, inv: Inv, profile: FxProfile = 'en16931'): Z
     profile,
     meta: {
       title,
-      author: doc.seller.name || 'HyperLevel',
+      author: doc.seller.name || 'Hyperanking by Local Cascade',
       subject: `${title} an ${doc.buyer.company || doc.buyer.name || 'Kunde'}`,
-      creator: 'HyperLevel Rechnungen',
-      producer: `HyperLevel (ZUGFeRD 2.3 / Factur-X 1.07, ${fx.conformance})`,
+      creator: 'Hyperanking by Local Cascade Rechnungen',
+      producer: `Hyperanking by Local Cascade (ZUGFeRD 2.3 / Factur-X 1.07, ${fx.conformance})`,
       date: String(inv.finalised_at),
     },
   });

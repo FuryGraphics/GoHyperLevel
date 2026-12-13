@@ -37,9 +37,9 @@ interface Overview {
   providers: Row[];
 }
 
-const SOURCE: Record<string, string> = { agency: 'Your own link', env: 'PGHL_REFERRALS', default: 'HyperLevel partner link', signup: 'Sign-up page' };
+const SOURCE: Record<string, string> = { agency: 'Your own link', env: 'PGHL_REFERRALS', default: 'Hyperanking by Local Cascade partner link', signup: 'Sign-up page' };
 /** Whose partner link is active right now. */
-const BY: Record<string, string> = { agency: 'yours', env: 'Server', default: 'HyperLevel' };
+const BY: Record<string, string> = { agency: 'yours', env: 'Server', default: 'Hyperanking by Local Cascade' };
 const host = (u: string) => {
   try {
     const x = new URL(u);
@@ -70,7 +70,7 @@ function Fallback({ r }: { r: Row }) {
   if (r.default_url)
     return (
       <>
-        <Ext url={r.default_url} /> <span className="muted small">HyperLevel-Partner-Link</span>
+        <Ext url={r.default_url} /> <span className="muted small">Hyperanking by Local Cascade Partner-Link</span>
       </>
     );
   return r.signup ? (
@@ -125,7 +125,7 @@ export function PartnerLinks() {
           Wherever {brand} asks for a key or an account with a provider, there’s a <b>“Create account ↗”</b> link. If a <b>partner link</b> is saved for that provider, it goes through their partner program and shows the <span className="partner-chip">Partner link</span> mark. Nothing else changes for you or your clients.
         </p>
         <p className="muted small">
-          The HyperLevel maintainer’s partner links are the default; the mark explains: “{PARTNER_HINT}” You can replace any of them with your own link, or turn them off one by one or all at once — then the normal sign-up page appears. Only clicks per provider through <code>/go/…</code> are counted, not people, IP addresses, or browser data. Turn them off for the whole server: <code>PGHL_REFERRALS_DISABLED=1</code>; your own links via the environment: <code>PGHL_REFERRALS</code> (JSON). Guide: <code>docs/referrals.md</code>.
+          The Hyperanking by Local Cascade maintainer’s partner links are the default; the mark explains: “{PARTNER_HINT}” You can replace any of them with your own link, or turn them off one by one or all at once — then the normal sign-up page appears. Only clicks per provider through <code>/go/…</code> are counted, not people, IP addresses, or browser data. Turn them off for the whole server: <code>PGHL_REFERRALS_DISABLED=1</code>; your own links via the environment: <code>PGHL_REFERRALS</code> (JSON). Guide: <code>docs/referrals.md</code>.
         </p>
         <div className="pl-global" data-tour="partner-links-toggle">
           <Check checked={v.enabled} onChange={(enabled) => put({ enabled }, enabled ? 'Partner links on' : 'Plain sign-up links only')} label={<b>Use partner links</b>} />

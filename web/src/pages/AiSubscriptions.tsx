@@ -103,7 +103,7 @@ function ChatGptConnect({ onClose, onDone, again }: { onClose: () => void; onDon
         <>
           <div className="aisub-callout ok">
             <strong>You’re using your ChatGPT subscription now.</strong>
-            Eligible requests in HyperLevel run on your ChatGPT plan. You manage usage and limits in ChatGPT under{' '}
+            Eligible requests in Hyperanking by Local Cascade run on your ChatGPT plan. You manage usage and limits in ChatGPT under{' '}
             <a href={USAGE_URL} target="_blank" rel="noopener noreferrer">
               Settings → Usage ↗
             </a>
@@ -116,7 +116,7 @@ function ChatGptConnect({ onClose, onDone, again }: { onClose: () => void; onDon
         <>
           <div className="aisub-callout">
             <strong>How it works</strong>
-            You sign in to ChatGPT directly and allow HyperLevel to send model requests through your plan (Plus, Pro, Team). HyperLevel never gets your conversations or an API key – and never your password. The connection is yours alone: other people, agency admins, API keys, workflows, and automatic runs cannot use it.
+            You sign in to ChatGPT directly and allow Hyperanking by Local Cascade to send model requests through your plan (Plus, Pro, Team). Hyperanking by Local Cascade never gets your conversations or an API key – and never your password. The connection is yours alone: other people, agency admins, API keys, workflows, and automatic runs cannot use it.
           </div>
           <ol className="aisub-steps">
             <li className={step === 'paste' ? 'done' : ''}>
@@ -165,7 +165,7 @@ function ChatGptConnect({ onClose, onDone, again }: { onClose: () => void; onDon
           </ol>
           {step === 'intro' && error && <p className="aisub-err" role="alert">{error}</p>}
           <p className="aisub-note" style={{ marginTop: 14 }}>
-            The code in the address works only once, and only together with a secret that stays on the HyperLevel server (PKCE). This uses OpenAI’s “Sign in with ChatGPT” for open-source apps (
+            The code in the address works only once, and only together with a secret that stays on the Hyperanking by Local Cascade server (PKCE). This uses OpenAI’s “Sign in with ChatGPT” for open-source apps (
             <a href={OPENAI_POLICY_URL} target="_blank" rel="noopener noreferrer">
               Documentation ↗
             </a>
@@ -295,7 +295,7 @@ function ChatGptCard({ data, reload, onBridge, open, setOpen }: { data: any; rel
             <button
               className="btn ghost aisub-btn"
               onClick={async () => {
-                if (!confirmAsk('Disconnect the ChatGPT subscription? HyperLevel revokes the grant at OpenAI and deletes the credentials.')) return;
+                if (!confirmAsk('Disconnect the ChatGPT subscription? Hyperanking by Local Cascade revokes the grant at OpenAI and deletes the credentials.')) return;
                 const r = await act(() => api.del('/api/ai-subscriptions/chatgpt'));
                 if (r) toast(r.revoked ? 'Disconnected – grant revoked at OpenAI' : r.note);
                 reload();
@@ -369,7 +369,7 @@ export function BridgeConnect({ cli, onClose }: { cli: 'claude' | 'codex'; onClo
       {cli === 'claude' ? (
         <div className="aisub-callout">
           <strong>Why does this run on your computer?</strong>
-          Anthropic does not allow third parties a “Sign in with Claude” flow, or requests through Free, Pro, or Max access. So you sign in to <strong>Claude Code on your own computer</strong> – your subscription login stays there, and HyperLevel never sees it. The bridge only forwards your chat tasks to Claude Code (
+          Anthropic does not allow third parties a “Sign in with Claude” flow, or requests through Free, Pro, or Max access. So you sign in to <strong>Claude Code on your own computer</strong> – your subscription login stays there, and Hyperanking by Local Cascade never sees it. The bridge only forwards your chat tasks to Claude Code (
           <a href={POLICY_URL} target="_blank" rel="noopener noreferrer">
             Anthropic’s rule ↗
           </a>
@@ -378,7 +378,7 @@ export function BridgeConnect({ cli, onClose }: { cli: 'claude' | 'codex'; onClo
       ) : (
         <div className="aisub-callout">
           <strong>The alternative to signing in directly</strong>
-          The official Codex CLI runs with your ChatGPT subscription on your own computer. HyperLevel gives it the tasks – your login never leaves the computer. This also helps when “Sign in with ChatGPT” is not available on this installation.
+          The official Codex CLI runs with your ChatGPT subscription on your own computer. Hyperanking by Local Cascade gives it the tasks – your login never leaves the computer. This also helps when “Sign in with ChatGPT” is not available on this installation.
         </div>
       )}
       <div className="aisub-callout warn">
@@ -442,7 +442,7 @@ export function BridgeConnect({ cli, onClose }: { cli: 'claude' | 'codex'; onClo
                 </div>
                 <Code text={cmd} label="Copy command" />
                 <p className="aisub-note">
-                  The command downloads the bridge from your HyperLevel, pairs it, and starts it – then leave the terminal open. The QR code contains the pairing command: scan it with your phone and send it to your computer. Pair only, without a download: <code>{code.command}</code>
+                  The command downloads the bridge from your Hyperanking by Local Cascade, pairs it, and starts it – then leave the terminal open. The QR code contains the pairing command: scan it with your phone and send it to your computer. Pair only, without a download: <code>{code.command}</code>
                 </p>
               </>
             )}
@@ -498,7 +498,7 @@ export function BridgeConnect({ cli, onClose }: { cli: 'claude' | 'codex'; onClo
         </li>
       </ol>
       <p className="aisub-note" style={{ marginTop: 12 }}>
-        The bridge reconnects on its own, after network problems and after HyperLevel restarts. To start it when the computer signs in, see the docs “AI providers → Bridge”.
+        The bridge reconnects on its own, after network problems and after Hyperanking by Local Cascade restarts. To start it when the computer signs in, see the docs “AI providers → Bridge”.
       </p>
     </Modal>
   );

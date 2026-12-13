@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { decodePng } from '../server/services/canvas-png.js';
 import {
   DEFAULT_NAME,
+  DEFAULT_SHORT_NAME,
   IOS_DEVICES,
   SPLASH_SIZES,
   appManifest,
@@ -37,7 +38,7 @@ describe('device table and head lines', () => {
   it('opens as a standalone app with its name and a status bar that stays readable', () => {
     expect(head).toContain('<meta name="apple-mobile-web-app-capable" content="yes" />');
     expect(head).toContain('<meta name="mobile-web-app-capable" content="yes" />');
-    expect(head).toContain(`<meta name="apple-mobile-web-app-title" content="${DEFAULT_NAME}" />`);
+    expect(head).toContain(`<meta name="apple-mobile-web-app-title" content="${DEFAULT_SHORT_NAME}" />`);
     expect(head).toContain('<meta name="apple-mobile-web-app-status-bar-style" content="default" />');
     expect(iosHead({ name: 'Müller & "Söhne" <GmbH>' })).toContain('content="Müller &amp; &quot;Söhne&quot; &lt;GmbH>"');
   });
@@ -91,7 +92,7 @@ describe('device table and head lines', () => {
 describe('manifest and white label', () => {
   it('stock look: standalone window, any orientation, the shipped icons', () => {
     const m = appManifest(pwaBrand({}));
-    expect(m).toMatchObject({ id: '/app', scope: '/app', start_url: '/app', display: 'standalone', orientation: 'any', name: DEFAULT_NAME, short_name: DEFAULT_NAME, lang: 'de' });
+    expect(m).toMatchObject({ id: '/app', scope: '/app', start_url: '/app', display: 'standalone', orientation: 'any', name: DEFAULT_NAME, short_name: DEFAULT_SHORT_NAME, lang: 'de' });
     expect(m.icons.map((i) => i.src)).toEqual(['/icon-192.png', '/icon-512.png', '/icon-1024.png', '/icon-maskable-512.png', '/icon.svg']);
     expect(m.icons.some((i) => i.purpose === 'maskable')).toBe(true);
     expect(m.shortcuts.every((s) => s.icons[0].src === '/icon-192.png')).toBe(true);
@@ -109,10 +110,10 @@ describe('manifest and white label', () => {
   });
 
   it('treats the stock name and colours as "not customised" and ignores broken input', () => {
-    expect(pwaBrand({ name: 'HyperLevel', color: '#2563eb' }).custom).toBe(false);
-    expect(pwaBrand({ name: 'HyperLevel', color: '#1d4ed8' }).custom).toBe(false);
-    expect(pwaBrand({ name: 'HyperLevel', color: '#ff0000' }).custom).toBe(true);
-    expect(pwaBrand({ name: '  ', color: 'javascript:alert(1)' })).toMatchObject({ name: 'HyperLevel', color: '#2563eb', custom: false });
+    expect(pwaBrand({ name: 'Hyperanking by Local Cascade', color: '#2563eb' }).custom).toBe(false);
+    expect(pwaBrand({ name: 'Hyperanking by Local Cascade', color: '#1d4ed8' }).custom).toBe(false);
+    expect(pwaBrand({ name: 'Hyperanking by Local Cascade', color: '#ff0000' }).custom).toBe(true);
+    expect(pwaBrand({ name: '  ', color: 'javascript:alert(1)' })).toMatchObject({ name: 'Hyperanking by Local Cascade', color: '#2563eb', custom: false });
     expect(pwaBrand({ name: 'x'.repeat(100) }).name).toHaveLength(45);
   });
 });
@@ -201,7 +202,7 @@ describe('routes', () => {
     for (let dy = -120; dy <= 120; dy += 8) for (let dx = -120; dx <= 120; dx += 8) seen.add(pixel(splash.buf, cx + dx, cy + dy).join(','));
     expect(seen.has('225,29,72')).toBe(true);
     // back to the stock look
-    await t.api.patch('/api/agency/branding', { name: 'HyperLevel', color: '#2563eb' });
+    await t.api.patch('/api/agency/branding', { name: 'Hyperanking by Local Cascade', color: '#2563eb' });
     expect((await (await t.api.raw('/manifest.webmanifest')).json()).icons[0].src).toBe('/icon-192.png');
   });
 

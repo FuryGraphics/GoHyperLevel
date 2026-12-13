@@ -119,7 +119,7 @@ describe('with the (fake) engines', () => {
     expect((await admin('POST', `/api/office/files/${pdf.data.id}/export-pdf`, {})).status).toBe(400);
     expect((await admin('POST', `/api/office/files/${x.id}/edit`, { writes: 'x' })).status).toBe(400);
     const doc = (await admin('POST', '/api/office/files', { kind: 'docx', name: 'Kein Blatt' })).data;
-    expect((await admin('POST', `/api/office/files/${doc.id}/edit`, { writes: [{ range: 'A1', values: [[1]] }] })).data.error).toContain('nur bei Tabellen');
+    expect((await admin('POST', `/api/office/files/${doc.id}/edit`, { writes: [{ range: 'A1', values: [[1]] }] })).data.error).toContain('only exists for spreadsheets');
   });
 
   it('edits a PDF through a script confined to its folder', async () => {
@@ -196,7 +196,7 @@ describe('with the (fake) engines', () => {
     expect(edit.data).toMatchObject({ saved: true, version: 3 });
     const stale = await mcp('ghl_office_edit', { location_id: A, file_id: created.data.id, writes: [{ range: 'C1', values: [['x']] }], base_version: 2 });
     expect(stale.ok).toBe(false);
-    expect(stale.text).toContain('neuere Version');
+    expect(stale.text).toContain('newer version');
     const pdf = await mcp('ghl_office_export_pdf', { location_id: A, file_id: created.data.id, name: 'Budget als PDF' });
     expect(pdf.data).toMatchObject({ kind: 'pdf', name: 'Budget als PDF.pdf' });
     const versions = (await admin('GET', `/api/office/files/${created.data.id}/versions`)).data;

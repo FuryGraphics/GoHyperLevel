@@ -119,7 +119,7 @@ export function httpActions(app: App): ActionDef[] {
           await sleep(backoffMs(attempt + 1, undefined, app.services.wfxRandom));
         }
       }
-      if (!res) throw new Error(`${method} ${url.origin}${url.pathname}: ${lastError} (${attempts} Versuch${attempts === 1 ? '' : 'e'})`);
+      if (!res) throw new Error(`${method} ${url.origin}${url.pathname}: ${lastError} (${attempts} Versuch(e))`);
       const raw = await res.text();
       let data: unknown = raw;
       const ct = String(res.headers['content-type'] ?? '');

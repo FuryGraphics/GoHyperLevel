@@ -37,9 +37,9 @@ interface Overview {
   providers: Row[];
 }
 
-const SOURCE: Record<string, string> = { agency: 'Eigener Link', env: 'PGHL_REFERRALS', default: 'HyperLevel-Partner-Link', signup: 'Anmelde-Seite' };
+const SOURCE: Record<string, string> = { agency: 'Your own link', env: 'PGHL_REFERRALS', default: 'HyperLevel partner link', signup: 'Sign-up page' };
 /** Whose partner link is active right now. */
-const BY: Record<string, string> = { agency: 'eigener', env: 'Server', default: 'HyperLevel' };
+const BY: Record<string, string> = { agency: 'yours', env: 'Server', default: 'HyperLevel' };
 const host = (u: string) => {
   try {
     const x = new URL(u);
@@ -119,26 +119,26 @@ export function PartnerLinks() {
     <div className="partner-links" data-tour="partner-links">
       <div className="card pl-intro">
         <h2>
-          <Icon name="link" size={18} /> Partner-Links
+          <Icon name="link" size={18} /> Partner links
         </h2>
         <p>
-          Wo {brand} nach einem Schlüssel oder Konto bei einem Anbieter fragt, steht ein Link <b>„Konto anlegen ↗“</b>. Ist für den Anbieter ein <b>Partner link</b> hinterlegt, führt er über dessen Partnerprogramm und trägt das Kennzeichen <span className="partner-chip">Partner link</span>. Für dich und deine Kunden ändert sich dadurch nichts.
+          Wherever {brand} asks for a key or an account with a provider, there’s a <b>“Create account ↗”</b> link. If a <b>partner link</b> is saved for that provider, it goes through their partner program and shows the <span className="partner-chip">Partner link</span> mark. Nothing else changes for you or your clients.
         </p>
         <p className="muted small">
-          Voreingestellt sind die Partner-Links des HyperLevel-Maintainers; die Kennzeichnung erklärt: „{PARTNER_HINT}“ Du kannst jeden durch einen eigenen Link ersetzen, einzeln oder ganz abschalten – dann erscheint die normale Anmelde-Seite. Gezählt werden nur Klicks je Anbieter über <code>/go/…</code>, keine Personen, IP-Adressen oder Browser-Daten. Server-weit abschalten: <code>PGHL_REFERRALS_DISABLED=1</code>; eigene Links per Umgebung: <code>PGHL_REFERRALS</code> (JSON). Anleitung: <code>docs/referrals.md</code>.
+          The HyperLevel maintainer’s partner links are the default; the mark explains: “{PARTNER_HINT}” You can replace any of them with your own link, or turn them off one by one or all at once — then the normal sign-up page appears. Only clicks per provider through <code>/go/…</code> are counted, not people, IP addresses, or browser data. Turn them off for the whole server: <code>PGHL_REFERRALS_DISABLED=1</code>; your own links via the environment: <code>PGHL_REFERRALS</code> (JSON). Guide: <code>docs/referrals.md</code>.
         </p>
         <div className="pl-global" data-tour="partner-links-toggle">
-          <Check checked={v.enabled} onChange={(enabled) => put({ enabled }, enabled ? 'Partner-Links an' : 'Nur noch normale Anmelde-Links')} label={<b>Partner-Links verwenden</b>} />
+          <Check checked={v.enabled} onChange={(enabled) => put({ enabled }, enabled ? 'Partner links on' : 'Plain sign-up links only')} label={<b>Use partner links</b>} />
           <span className="muted small">
-            {active ? `${partners} von ${v.providers.length} Anbietern mit Partner-Link` : 'Aus – überall die normale Anmelde-Seite'} · {v.total_clicks} Klicks gesamt
+            {active ? `${partners} of ${v.providers.length} providers with a partner link` : 'Off — the normal sign-up page everywhere'} · {v.total_clicks} clicks total
           </span>
         </div>
-        {v.disabled_by_env && <p className="pl-warn">Auf dem Server ist <code>PGHL_REFERRALS_DISABLED=1</code> gesetzt – es werden nur normale Anmelde-Links gezeigt, egal was hier steht.</p>}
-        {v.env_invalid && <p className="pl-warn"><code>PGHL_REFERRALS</code> ist kein gültiges JSON-Objekt und wird ignoriert.</p>}
+        {v.disabled_by_env && <p className="pl-warn"><code>PGHL_REFERRALS_DISABLED=1</code> is set on the server — only normal sign-up links are shown, no matter what you set here.</p>}
+        {v.env_invalid && <p className="pl-warn"><code>PGHL_REFERRALS</code> is not valid JSON and is ignored.</p>}
       </div>
 
       <div className="integ-toolbar" data-tour="partner-links-filter">
-        <input type="search" placeholder="Anbieter suchen …" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Anbieter suchen" />
+        <input type="search" placeholder="Search providers…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search providers" />
         <div className="chips">
           <button className={`chip${cat === '' ? ' on' : ''}`} onClick={() => setCat('')}>
             All</button>
@@ -157,9 +157,9 @@ export function PartnerLinks() {
               <tr>
                 <th>Provider</th>
                 <th>Default</th>
-                <th>Eigener Link</th>
+                <th>Your link</th>
                 <th>Partner link</th>
-                <th>Ziel jetzt</th>
+                <th>Goes to</th>
                 <th className="num">Clicks</th>
               </tr>
             </thead>
@@ -171,40 +171,40 @@ export function PartnerLinks() {
                 const offered = !!own || (r.env_url === null ? !!r.default_url : !!r.env_url);
                 return (
                   <tr key={r.id}>
-                    <td data-label="Anbieter">
+                    <td data-label="Provider">
                       <b>{r.name}</b>
                       <div className="muted small">{r.category}</div>
                     </td>
                     <td data-label="Standard" className="pl-default">
                       <Fallback r={r} />
                     </td>
-                    <td data-label="Eigener Link">
+                    <td data-label="Your link">
                       <input
                         type="url"
                         inputMode="url"
                         value={own ?? ''}
                         onChange={(e) => setLink(r.id, e.target.value.trim() ? e.target.value : null)}
-                        placeholder="https://… (leer = Standard)"
-                        aria-label={`Eigener Link für ${r.name}`}
+                        placeholder="https://… (blank = default)"
+                        aria-label={`Your link for ${r.name}`}
                       />
                     </td>
-                    <td data-label="Partner-Link">
-                      <Check checked={!plain} onChange={(on) => setLink(r.id, on ? null : '')} label={plain ? 'aus' : offered ? 'an' : 'erlaubt'} />
+                    <td data-label="Partner link">
+                      <Check checked={!plain} onChange={(on) => setLink(r.id, on ? null : '')} label={plain ? 'off' : offered ? 'on' : 'allowed'} />
                     </td>
-                    <td data-label="Ziel jetzt" className="pl-target">
+                    <td data-label="Goes to" className="pl-target">
                       {r.url ? (
                         <>
                           {r.is_referral ? <span className="partner-chip">Partner link</span> : <Badge>{SOURCE[r.source ?? 'signup']}</Badge>}
                           {r.is_referral && <span className="muted small"> {BY[r.source!]}</span>}
                         </>
                       ) : (
-                        <span className="muted small">kein Link</span>
+                        <span className="muted small">no link</span>
                       )}
                     </td>
-                    <td data-label="Klicks" className="num">
+                    <td data-label="Clicks" className="num">
                       <b>{r.clicks}</b>
-                      {r.partner_clicks > 0 && <div className="muted small">{r.partner_clicks} als Partner-Link</div>}
-                      {r.last_click_on && <div className="muted small">zuletzt {d(r.last_click_on)}</div>}
+                      {r.partner_clicks > 0 && <div className="muted small">{r.partner_clicks} as partner link</div>}
+                      {r.last_click_on && <div className="muted small">last {d(r.last_click_on)}</div>}
                     </td>
                   </tr>
                 );
@@ -213,19 +213,19 @@ export function PartnerLinks() {
           </table>
         </div>
       ) : (
-        <Empty>Kein Anbieter passt zur Suche.</Empty>
+        <Empty>No provider matches the search.</Empty>
       )}
 
       <div className="row pl-actions" data-tour="partner-links-save">
-        <button className="btn" disabled={!dirty || busy} onClick={() => put({ links }, 'Partner-Links gespeichert')}>
+        <button className="btn" disabled={!dirty || busy} onClick={() => put({ links }, 'Partner links saved')}>
           Save</button>
         {dirty && (
           <button className="btn secondary" onClick={() => setLinks(saved)}>
             Discard</button>
         )}
         <span className="grow" />
-        <button className="btn ghost" disabled={!v.total_clicks || busy} onClick={async () => confirmAsk('Alle Klick-Zähler auf 0 setzen?') && (await act(() => api.del<Overview>('/api/agency/referrals/clicks'), 'Zähler zurückgesetzt').then((r) => r && s.setData(r)))}>
-          Zähler zurücksetzen
+        <button className="btn ghost" disabled={!v.total_clicks || busy} onClick={async () => confirmAsk('Reset all click counters to 0?') && (await act(() => api.del<Overview>('/api/agency/referrals/clicks'), 'Counters reset').then((r) => r && s.setData(r)))}>
+          Reset counters
         </button>
       </div>
     </div>

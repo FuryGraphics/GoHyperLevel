@@ -106,7 +106,7 @@ ${i.updates.map((u) => `<div class="upd"><strong>${h(STATUS_LABEL[u.status] ?? u
 <div class="foot"><span>vor ${d.days.length} Tagen</span><span>${pct(c.total)} verfügbar</span><span>heute</span></div></section>`,
     )
     .join('');
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="60"><meta name="robots" content="noindex">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="60"><meta name="robots" content="noindex">
 <title>Status – ${h(d.brand)}</title>
 <style>
 :root{--ok:#16a34a;--minor:#84cc16;--major:#f59e0b;--down:#dc2626;--none:#d1d5db;--maint:#2563eb;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--bg:#f9fafb;--card:#fff}

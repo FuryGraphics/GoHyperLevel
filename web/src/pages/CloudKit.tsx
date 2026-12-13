@@ -72,7 +72,7 @@ export function MeterBar({ label, m, unit = '' }: { label: string; m: Meter; uni
           <div style={{ width: `${pct}%` }} />
         </div>
       )}
-      {!unlimited && pct >= 100 && !passThrough && <small className="muted">Fair-Use-Grenze erreicht – {m.overage === 'bill' ? 'darüber hinaus wird zum Selbstkostenpreis berechnet.' : 'bitte melde dich, wenn du mehr brauchst.'}</small>}
+      {!unlimited && pct >= 100 && !passThrough && <small className="muted">Fair-use limit reached — {m.overage === 'bill' ? 'anything above that is billed at cost.' : 'contact us if you need more.'}</small>}
     </div>
   );
 }

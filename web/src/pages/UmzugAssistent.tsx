@@ -34,10 +34,10 @@ interface Preview {
 }
 
 const STEPS: [Step, string][] = [
-  ['source', 'Quelle'],
-  ['connect', 'Verbinden'],
-  ['preview', 'Vorschau'],
-  ['run', 'Umzug'],
+  ['source', 'Source'],
+  ['connect', 'Connect'],
+  ['preview', 'Preview'],
+  ['run', 'Migration'],
 ];
 
 export function UmzugAssistent({ embedded }: { embedded?: boolean }) {
@@ -48,13 +48,13 @@ export function UmzugAssistent({ embedded }: { embedded?: boolean }) {
   return (
     <div className="um-page" data-tour="um-page">
       {embedded ? (
-        <p className="muted um-intro">Hol deine Kontakte, Listen, Deals und Kurse aus dem bisherigen Tool nach {brand} – mit Vorschau, Probelauf und einem Knopf zum Rückgängigmachen.</p>
+        <p className="muted um-intro">Bring your contacts, lists, deals, and courses from your current tool into {brand} — with a preview, a dry run, and a button to undo.</p>
       ) : (
-        <PageHead title={`Umzug zu ${brand}`} sub={`Hol deine Kontakte, Listen, Deals und Kurse aus dem bisherigen Tool nach ${brand} – mit Vorschau, Probelauf und einem Knopf zum Rückgängigmachen.`} />
+        <PageHead title={`Move to ${brand}`} sub={`Bring your contacts, lists, deals, and courses from your current tool into ${brand} — with a preview, a dry run, and a button to undo.`} />
       )}
       {session.locations.length > 1 && (
         <div className="card um-target" data-tour="um-target">
-          <Field label="Ziel: in diesen Sub-Account importieren" hint="Jeder Sub-Account bekommt seine eigenen Verbindungen und Umzüge.">
+          <Field label="Destination: import into this sub-account" hint="Each sub-account has its own connections and migrations.">
             <Select value={target} onChange={setTarget} options={session.locations.map((l) => [l.id, l.name] as [string, string])} />
           </Field>
         </div>
@@ -178,8 +178,8 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
                   <strong>{s.label}</strong>
                   <span className="muted small">{s.tagline}</span>
                   <span className="um-source-meta">
-                    {c?.connected && <Badge tone="green">verbunden</Badge>}
-                    {n > 0 && <Badge tone="blue">{n} File{n === 1 ? '' : 'en'}</Badge>}
+                    {c?.connected && <Badge tone="green">connected</Badge>}
+                    {n > 0 && <Badge tone="blue">{n} file{n === 1 ? '' : 's'}</Badge>}
                   </span>
                 </button>
               );
@@ -208,7 +208,7 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
       {step === 'connect' && busy === 'preview' && (
         <div className="um-reading muted">
           <Spinner />
-          <span>Lese {src?.label} …</span>
+          <span>Reading {src?.label}…</span>
         </div>
       )}
 
@@ -218,11 +218,11 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
             <h3>
               {preview.label} → {targetName}
             </h3>
-            <p className="muted small">Noch wurde nichts übernommen. Prüfe, was mitkommen soll, und starte erst einen Probelauf, wenn du magst.</p>
+            <p className="muted small">Nothing has been imported yet. Check what should come along, and start a dry run first if you want.</p>
           </div>
 
           <div className="card" data-tour="um-parts">
-            <h3>Was soll mitkommen?</h3>
+            <h3>What should come along?</h3>
             {partDefs.map((p) => (
               <div key={p.key} className="um-part">
                 <Check checked={parts.includes(p.key)} onChange={(on) => setParts(on ? [...parts, p.key] : parts.filter((x) => x !== p.key))} label={p.label} />
@@ -232,12 +232,12 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
           </div>
 
           <div className="card" data-tour="um-counts">
-            <h3>Das liegt bei {preview.label}</h3>
+            <h3>What’s in {preview.label}</h3>
             <div className="table-wrap">
               <table className="t">
                 <thead>
                   <tr>
-                    <th>Was</th>
+                    <th>What</th>
                     <th className="num">Count</th>
                   </tr>
                 </thead>
@@ -245,7 +245,7 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
                   {counts.length === 0 && (
                     <tr>
                       <td colSpan={2} className="muted">
-                        Nichts ausgewählt.
+                        Nothing selected.
                       </td>
                     </tr>
                   )}
@@ -263,14 +263,14 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
             </div>
             {existing.length > 0 && (
               <p className="muted small um-existing">
-                Aus früheren Umzügen kennt HyperLevel schon: {existing.map(([k, n]) => `${n} ${EXISTING_LABELS[k] ?? k}`).join(', ')}. Die werden aktualisiert – nichts wird doppelt angelegt.
+                From earlier migrations, HyperLevel already knows: {existing.map(([k, n]) => `${n} ${EXISTING_LABELS[k] ?? k}`).join(', ')}. Those will be updated — nothing is created twice.
               </p>
             )}
           </div>
 
           {preview.warnings.length > 0 && (
             <div className="card um-warn">
-              <h3>Bitte beachten</h3>
+              <h3>Please note</h3>
               <ul>
                 {preview.warnings.map((w, i) => (
                   <li key={i}>{w}</li>
@@ -281,10 +281,10 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
 
           {parts.includes('contacts') && preview.fields.length > 0 && (
             <div className="card">
-              <h3>Felder zuordnen</h3>
+              <h3>Map fields</h3>
               <UmzugMapping fields={preview.fields} mapping={mapping} custom={preview.custom_fields} onChange={setMapping} />
               <details className="um-sum">
-                <summary>Zusammenfassung der Zuordnung</summary>
+                <summary>Mapping summary</summary>
                 <ul>
                   {preview.fields
                     .filter((f) => mapping[f.ref])
@@ -300,30 +300,30 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
 
           <div className="card" data-tour="um-options">
             <h3>Settings</h3>
-            <Field label="Gibt es den Kontakt schon (gleiche E-Mail oder Telefonnummer)?">
+            <Field label="If the contact already exists (same email or phone number)?">
               <Select
                 value={options.merge}
                 onChange={(merge) => setOptions({ ...options, merge })}
                 options={[
-                  ['fill', 'Nur leere Felder auffüllen (empfohlen)'],
-                  ['overwrite', 'Vorhandene Werte überschreiben'],
+                  ['fill', 'Only fill empty fields (recommended)'],
+                  ['overwrite', 'Overwrite existing values'],
                 ]}
               />
             </Field>
-            <Field label="Alle übernommenen Kontakte zusätzlich taggen (optional)" hint="Zum Beispiel „Umzug Mailchimp“ – so findest du sie später wieder.">
+            <Field label="Also tag every imported contact (optional)" hint="For example “Mailchimp migration” — so you can find them later.">
               <Input value={options.tag} maxLength={80} onChange={(tag) => setOptions({ ...options, tag })} />
             </Field>
-            {mode === 'file' && <Check checked={options.keep_files} onChange={(keep_files) => setOptions({ ...options, keep_files })} label="Hochgeladene Dateien nach dem Import behalten (sie enthalten Personendaten, Standard: löschen)" />}
+            {mode === 'file' && <Check checked={options.keep_files} onChange={(keep_files) => setOptions({ ...options, keep_files })} label="Keep uploaded files after the import (they contain personal data; the default is to delete them)" />}
           </div>
 
           <div className="um-actions um-sticky">
             <button className="btn ghost" onClick={() => setStep('connect')}>
               Back</button>
             <button className="btn secondary" disabled={!parts.length || !!busy} onClick={() => void launch('dry-run')} data-tour="um-dryrun">
-              {busy === 'dry-run' ? 'Startet …' : 'Probelauf starten'}
+              {busy === 'dry-run' ? 'Starting…' : 'Start dry run'}
             </button>
             <button className="btn" disabled={!parts.length || !!busy} onClick={() => setConfirm(true)} data-tour="um-start-import">
-              Jetzt importieren
+              Import now
             </button>
           </div>
         </div>
@@ -348,14 +348,14 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
 
       {confirm && preview && (
         <Modal
-          title="Umzug starten?"
+          title="Start the migration?"
           onClose={() => setConfirm(false)}
           footer={
             <>
               <button className="btn secondary" onClick={() => setConfirm(false)}>
                 Cancel</button>
               <button className="btn" disabled={!!busy} onClick={() => void launch('jobs')} data-tour="um-confirm-start">
-                {busy === 'jobs' ? 'Startet …' : 'Umzug starten'}
+                {busy === 'jobs' ? 'Starting…' : 'Start migration'}
               </button>
             </>
           }
@@ -363,9 +363,9 @@ function Wizard({ target, targetName }: { target: string; targetName: string }) 
           <p>
             <strong>{preview.label}</strong> → Sub-Account <strong>{targetName}</strong>
           </p>
-          <p>Es kommt mit: {parts.map((p) => PART_NAMES[p] ?? p).join(', ')}.</p>
+          <p>Coming along: {parts.map((p) => PART_NAMES[p] ?? p).join(', ')}.</p>
           <p className="muted small">
-            Der Umzug läuft im Hintergrund, du kannst ihn pausieren und später fortsetzen. Schon vorhandene Kontakte werden {options.merge === 'fill' ? 'nur ergänzt' : 'überschrieben'}. Automationen kommen immer als Entwurf. Du kannst den ganzen Umzug danach rückgängig machen.
+            The migration runs in the background. You can pause it and continue later. Contacts that already exist are {options.merge === 'fill' ? 'only filled in' : 'overwritten'}. Automations always come in as drafts. You can undo the whole migration afterward.
           </p>
         </Modal>
       )}

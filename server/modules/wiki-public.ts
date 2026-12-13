@@ -43,7 +43,7 @@ h1.title{margin:0 0 4px;font-size:clamp(26px,4vw,34px);line-height:1.2}.meta{col
 `;
 
 export function publicPage(o: { title: string; html: string; brand: string; updated: string; pdfUrl?: string; status?: number }): RawResult {
-  const doc = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+  const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>${esc(o.title)} – ${esc(o.brand)}</title><style>${PUBLIC_CSS}</style></head><body>
 <header><div class="in"><span>${esc(o.brand)}</span><span class="badge">Nur ansehen</span></div></header>
 <main><article><h1 class="title">${esc(o.title)}</h1>${o.updated ? `<div class="meta">Aktualisiert am ${esc(o.updated)}</div>` : ''}<div class="wk">${o.html}</div></article>

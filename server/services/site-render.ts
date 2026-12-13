@@ -249,7 +249,7 @@ export function renderPage(app: App, funnel: any, page: any, isFirst = false, o:
   const doc = publicPage({ title: seo.title || page.name, description: seo.description || s.description, body, head, color: env.tokens.colors.brand });
   // The editor's preview cannot run the page's script (the app's policy covers its frames): it shows the page the way scripts leave it – menu folded on phones.
   // The shared page shell's own rules (forms, buttons) are minified like the rest.
-  return doc.replace('<html lang="de">', `<html lang="${env.lang}"${o.preview ? ' class="js"' : ''}>`).replace(/<style>([\s\S]*?)<\/style>/, (_m, css) => `<style>${minify(css)}</style>`);
+  return doc.replace('<html lang="en">', `<html lang="${env.lang}"${o.preview ? ' class="js"' : ''}>`).replace(/<style>([\s\S]*?)<\/style>/, (_m, css) => `<style>${minify(css)}</style>`);
 }
 
 /** Tokens, base rules, the CSS of the block types the page uses, its per-element rules – minified, in this order. */

@@ -673,7 +673,7 @@ export const affiliatesModule: Module = {
       const b = brandOf(p);
       const brand = b.logo ? `<img src="${escapeHtml(b.logo)}" alt="${escapeHtml(b.name)}">` : `<span class="mark">${escapeHtml(b.name.slice(0, 1).toUpperCase())}</span><span>${escapeHtml(b.name)}</span>`;
       const who = opts.who ? `<div class="who"><span>${escapeHtml(opts.who.name || opts.who.email)}</span><form method="post" action="${base(p)}/logout"><button class="linkbtn">Abmelden</button></form></div>` : '';
-      const doc = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(opts.title)} · ${escapeHtml(p.name)}</title><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="same-origin">
 <style>:root{--brand:${b.color};--soft:${b.color}1f}${PORTAL_CSS}</style></head>
 <body><header class="top"><div class="in"><span class="brand">${brand}</span><span class="muted small">Partnerprogramm</span>${who}</div></header><main>${opts.body}</main></body></html>`;

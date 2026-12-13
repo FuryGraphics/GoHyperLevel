@@ -18,7 +18,7 @@ export function ProfilePreview({ profile }: { profile: Profile }) {
   return (
     <div data-tour="profile-preview">
       <p className="muted small" style={{ margin: '4px 0' }}>
-        <b>{profile.label}</b>: {kept} Bereiche bleiben sichtbar, {hidden.size} werden ausgeblendet. Dashboard und Einstellungen bleiben immer.
+        <b>{profile.label}</b>: {kept} areas stay visible, {hidden.size} are hidden. Dashboard and Settings always stay.
       </p>
       {MODULE_SECTIONS.map((s) => (
         <div key={s.id} className="ap-mod-sec">
@@ -38,7 +38,7 @@ export function ProfilePreview({ profile }: { profile: Profile }) {
 
 export function ProfileGrid({ value, onPick, disabled }: { value: string; onPick: (p: Profile) => void; disabled?: boolean }) {
   return (
-    <div className="ap-profiles" role="radiogroup" aria-label="Starter-Profil">
+    <div className="ap-profiles" role="radiogroup" aria-label="Starter profile">
       {PROFILES.map((p) => (
         <button key={p.id} className={`ap-profile${value === p.id ? ' on' : ''}`} onClick={() => onPick(p)} disabled={disabled} role="radio" aria-checked={value === p.id} data-tour={`profile-${p.id}`}>
           <b>{p.label}</b>
@@ -57,7 +57,7 @@ export function ProfilePickerModal({ onClose, intro }: { onClose: () => void; in
   const locked = !!look.locks.modules;
   return (
     <Modal
-      title="Womit arbeitest du?"
+      title="What do you work with?"
       onClose={onClose}
       wide
       footer={
@@ -78,7 +78,7 @@ export function ProfilePickerModal({ onClose, intro }: { onClose: () => void; in
       }
     >
       <p className="muted" style={{ marginTop: 0 }}>
-        {intro ?? 'Wähle ein Starter-Profil – der Rest des Menüs wird ausgeblendet. Das ist nur eine Ansicht: nichts wird gelöscht, die Rechte bleiben gleich, und über „Alle Bereiche anzeigen“ ist alles wieder da.'}
+        {intro ?? 'Pick a starter profile — the rest of the menu is hidden. This is only a view: nothing is deleted, permissions stay the same, and “Show all areas” brings everything back.'}
       </p>
       {locked && <p className="ap-lock">Set by your agency</p>}
       <ProfileGrid value={pick.id} onPick={setPick} disabled={locked} />
@@ -93,7 +93,7 @@ export function ProfileOffer() {
   if (!open) return null;
   return (
     <ProfilePickerModal
-      intro="Willkommen! Wähle, womit du arbeitest – wir blenden alles andere im Menü aus, damit du nicht lange suchst. Du kannst das jederzeit unter Einstellungen → Darstellung ändern."
+      intro="Welcome! Choose what you work with — we’ll hide everything else in the menu so you don’t have to hunt. You can change this anytime under Settings → Appearance."
       onClose={() => {
         setOpen(false);
         void update({ asked: true });
@@ -110,13 +110,13 @@ export function ProfilesCard() {
   return (
     <div className="card" data-tour="academy-profiles" style={{ marginBottom: 14 }}>
       <h2>
-        <Icon name="eyeOff" size={18} /> Menü zuschneiden
+        <Icon name="eyeOff" size={18} /> Trim the menu
       </h2>
       <p className="muted small" style={{ marginTop: 0 }}>
-        Du brauchst nicht alles? Wähle ein Starter-Profil (Agentur, Coach & Kurse, Handwerk, E-Commerce, Vertrieb) und blende ungenutzte Bereiche aus. {current ? `Aktuell: ${current.label}.` : ''}
+        Don’t need everything? Pick a starter profile (agency, coach & courses, local business, e-commerce, sales) and hide the areas you don’t use. {current ? `Current: ${current.label}.` : ''}
       </p>
       <button className="btn small" onClick={() => setOpen(true)}>
-        Profil wählen
+        Choose a profile
       </button>
       {open && <ProfilePickerModal onClose={() => setOpen(false)} />}
     </div>

@@ -1007,7 +1007,7 @@ describe('public pages and the booking API', () => {
     const team = await makeCal('Team Seite', { kind: 'round_robin' }, [{ user_id: ids.anna }]);
     const page = (await t.api.get(`/book/${team.slug}`)).data as string;
     expect(page).toContain('name="viewport"');
-    expect(page).toContain('lang="de"');
+    expect(page).toContain('lang="en"');
     expect(page).toContain('/api/public/team-calendars/');
     expect(page).toContain('<main');
     expect(page).toContain("q.get('ab')");

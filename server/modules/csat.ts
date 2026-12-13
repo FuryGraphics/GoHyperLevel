@@ -43,7 +43,7 @@ button{margin-top:14px;width:100%;border:0;border-radius:10px;background:var(--b
 function surveyPage(title: string, body: string, color: string, status = 200): RawResult {
   const c = /^#[0-9a-f]{6}$/i.test(color) ? color : '#2563eb';
   const r = html(
-    `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title><style>${CSS}:root{--brand:${c}}</style></head><body><div class="wrap"><div class="card">${body}</div></div></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(title)}</title><style>${CSS}:root{--brand:${c}}</style></head><body><div class="wrap"><div class="card">${body}</div></div></body></html>`,
     status,
   );
   Object.assign(r.headers, { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" });

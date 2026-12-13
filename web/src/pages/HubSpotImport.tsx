@@ -9,13 +9,13 @@ const STEP_LABELS: Record<string, string> = {
   properties: 'Eigenschaften',
   companies: 'Firmen',
   contacts: 'Kontakte',
-  lists: 'Listen',
+  lists: 'Lists',
   pipelines: 'Pipelines',
   deals: 'Deals',
   notes: 'Notizen',
   tasks: 'Aufgaben',
   calls: 'Anrufe',
-  emails: 'E-Mails',
+  emails: 'Emails',
   meetings: 'Meetings',
   tickets: 'Tickets',
 };
@@ -31,7 +31,7 @@ const PART_STEPS: Record<string, string[]> = {
   tickets: ['tickets'],
 };
 const ORDER = ['owners', 'properties', 'companies', 'contacts', 'lists', 'pipelines', 'deals', 'notes', 'tasks', 'calls', 'emails', 'meetings', 'tickets'];
-const JOB_STATUS: Record<string, [string, 'blue' | 'green' | 'red' | 'yellow']> = { running: ['läuft', 'blue'], done: ['fertig', 'green'], failed: ['abgebrochen', 'red'], interrupted: ['pausiert', 'yellow'] };
+const JOB_STATUS: Record<string, [string, 'blue' | 'green' | 'red' | 'yellow']> = { running: ['Running', 'blue'], done: ['Done', 'green'], failed: ['Stopped', 'red'], interrupted: ['Paused', 'yellow'] };
 
 export function HubSpotImport() {
   const st = useLoad(() => api.get<any>('/api/import/hubspot'), []);
@@ -66,30 +66,30 @@ export function HubSpotImport() {
   const totals: Record<string, number> = Object.fromEntries((dry?.result ?? []).map((r: any) => [r.object, r.hubspot ?? 0]));
   return (
     <div className="card hs-import" data-tour="hs-import">
-      <h2>Von HubSpot umziehen</h2>
+      <h2>Move from HubSpot</h2>
       <p className="muted">
-        Holt Owner (als Nutzer per E-Mail), Kontakte mit allen eigenen Eigenschaften, Firmen, Deals mit Pipelines, Notizen, Aufgaben, Anrufe/E-Mails/Meetings als Verlauf, Tickets und Listen (als Tags) in diesen Sub-Account. Mehrfach ausführbar – aktualisiert statt zu verdoppeln; ein
-        abgebrochener Import macht an derselben Stelle weiter.
+        Brings owners (as users, matched by email), contacts with all custom properties, companies, deals with pipelines, notes, tasks, calls/emails/meetings as activity, tickets, and lists (as tags) into this sub-account. You can run it more than once — it updates instead of duplicating, and a
+        stopped import continues from the same place.
       </p>
       <ol className="muted small">
         <li>
-          In HubSpot: <strong>Einstellungen → Integrationen → Private Apps → „Private App erstellen“</strong>.
+          In HubSpot: <strong>Settings → Integrations → Private Apps → Create private app</strong>.
         </li>
         <li>
-          Scopes (lesen): <code>crm.objects.contacts.read</code>, <code>crm.objects.companies.read</code>, <code>crm.objects.deals.read</code>, <code>crm.objects.owners.read</code>, <code>crm.schemas.contacts.read</code>, <code>crm.lists.read</code>, <code>tickets</code>,{' '}
+          Scopes (read): <code>crm.objects.contacts.read</code>, <code>crm.objects.companies.read</code>, <code>crm.objects.deals.read</code>, <code>crm.objects.owners.read</code>, <code>crm.schemas.contacts.read</code>, <code>crm.lists.read</code>, <code>tickets</code>,{' '}
           <code>sales-email-read</code>.
         </li>
-        <li>Token (pat-…) hier eintragen – er wird verschlüsselt gespeichert und nie wieder angezeigt.</li>
+        <li>Paste the token (pat-…) here — it is stored encrypted and never shown again.</li>
       </ol>
 
       {s.connection.connected ? (
         <div className="row hs-conn">
-          <Badge tone="green">verbunden</Badge>
+          <Badge tone="green">connected</Badge>
           <span>
-            HubSpot-Portal <strong>{s.connection.portal_id}</strong> · Token {s.connection.token_hint}
+            HubSpot portal <strong>{s.connection.portal_id}</strong> · Token {s.connection.token_hint}
             {s.connection.time_zone ? ` · ${s.connection.time_zone}` : ''}
           </span>
-          <button className="btn small ghost" disabled={job?.status === 'running'} onClick={() => confirmAsk('HubSpot-Token entfernen? Importierte Daten bleiben.') && run('disconnect', () => api.del('/api/import/hubspot/connection'), 'Getrennt').then(st.reload)}>
+          <button className="btn small ghost" disabled={job?.status === 'running'} onClick={() => confirmAsk('Remove the HubSpot token? Imported data stays.') && run('disconnect', () => api.del('/api/import/hubspot/connection'), 'Getrennt').then(st.reload)}>
             Disconnect</button>
         </div>
       ) : (
@@ -104,34 +104,34 @@ export function HubSpotImport() {
         </div>
       )}
 
-      <h3 className="integ-h">Was soll mit?</h3>
+      <h3 className="integ-h">What should be included?</h3>
       <div className="hs-parts" data-tour="hs-parts">
         {s.parts.map((p: any) => (
           <Check key={p.key} checked={parts.includes(p.key)} onChange={(on) => setParts(on ? [...parts, p.key] : parts.filter((x) => x !== p.key))} label={p.label} />
         ))}
       </div>
       <p className="muted small">
-        {s.modules.companies ? 'Firmen landen im Firmen-Modul und werden mit ihren Kontakten verknüpft.' : 'Kein Firmen-Modul installiert: der Firmenname kommt ins Kontaktfeld „Firma“.'}{' '}
-        {s.modules.tickets ? 'Tickets gehen in den Helpdesk.' : 'Tickets werden übersprungen, solange kein Helpdesk-Modul installiert ist.'} Deals, Notizen und Verlauf hängen an importierten Kontakten.
+        {s.modules.companies ? 'Companies go into the companies module and are linked to their contacts.' : 'No companies module installed: the company name is stored on the contact’s Company field.'}{' '}
+        {s.modules.tickets ? 'Tickets go into the helpdesk.' : 'Tickets are skipped until a helpdesk module is installed.'} Deals, notes, and activity stay attached to imported contacts.
       </p>
       <div className="row" style={{ gap: 8 }} data-tour="hs-run">
         <button className="btn secondary" disabled={!s.connection.connected || !parts.length || !!busy || job?.status === 'running'} onClick={() => run('dry', () => api.post('/api/import/hubspot/dry-run', { parts })).then((r) => r && st.setData({ ...s, dry_run: r }))}>
-          {busy === 'dry' ? 'Zählt …' : 'Probelauf'}
+          {busy === 'dry' ? 'Counting…' : 'Dry run'}
         </button>
-        <button className="btn" disabled={!s.connection.connected || !parts.length || !!busy || job?.status === 'running'} onClick={() => run('start', () => api.post('/api/import/hubspot/start', { parts }), 'Import gestartet').then((r) => r && setJob(r))}>
+        <button className="btn" disabled={!s.connection.connected || !parts.length || !!busy || job?.status === 'running'} onClick={() => run('start', () => api.post('/api/import/hubspot/start', { parts }), 'Import started').then((r) => r && setJob(r))}>
           Start import</button>
       </div>
 
       {dry && (
         <div className="hs-dry">
-          <div className="muted small">Probelauf vom {dt(dry.created_at)}</div>
+          <div className="muted small">Dry run from {dt(dry.created_at)}</div>
           <div className="table-wrap">
             <table className="t">
               <thead>
                 <tr>
                   <th>Scope</th>
                   <th className="num">In HubSpot</th>
-                  <th className="num">Schon importiert</th>
+                  <th className="num">Already imported</th>
                   <th className="num">New</th>
                 </tr>
               </thead>
@@ -163,7 +163,7 @@ export function HubSpotImport() {
             </strong>
             <div className="row" style={{ gap: 6 }}>
               {job.status === 'running' && (
-                <button className="btn small secondary" onClick={() => act(() => api.post(`/api/import/hubspot/jobs/${job.id}/pause`, {}), 'Wird nach dieser Seite pausiert')}>
+                <button className="btn small secondary" onClick={() => act(() => api.post(`/api/import/hubspot/jobs/${job.id}/pause`, {}), 'Pauses after this page')}>
                   Pause</button>
               )}
               {['failed', 'interrupted'].includes(job.status) && (
@@ -198,7 +198,7 @@ export function HubSpotImport() {
               {job.progress.notes.slice(0, 8).map((n: string) => (
                 <li key={n}>{n}</li>
               ))}
-              {job.progress.notes.length > 8 && <li>… und {job.progress.notes.length - 8} weitere Hinweise</li>}
+              {job.progress.notes.length > 8 && <li>… and {job.progress.notes.length - 8} more notes</li>}
             </ul>
           )}
           <details>

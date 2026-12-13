@@ -23,39 +23,39 @@ function ModelPicker({ value, onChange, models, fallback }: { value: string; onC
           setForced(v === CUSTOM);
           if (v !== CUSTOM) onChange(v);
         }}
-        options={[['', `Standard (${fallback})`], ...models.map((m) => [m.id, m.label] as [string, string]), [CUSTOM, 'Anderes Modell (Freitext) …']]}
+        options={[['', `Default (${fallback})`], ...models.map((m) => [m.id, m.label] as [string, string]), [CUSTOM, 'Another model (free text) …']]}
       />
-      {custom && <Input value={value} onChange={onChange} placeholder="Modell-ID, z. B. gpt-5" style={{ marginTop: 6 }} />}
+      {custom && <Input value={value} onChange={onChange} placeholder="Model ID, e.g. gpt-5" style={{ marginTop: 6 }} />}
     </>
   );
 }
 
 function OpenAiKeyField({ info, keyValue, setKey, onClear }: { info: any; keyValue: string; setKey: (v: string) => void; onClear: () => void }) {
   const [edit, setEdit] = useState(false);
-  const source: Record<string, string> = { agency: 'Schlüssel der Agentur', server: 'Schlüssel des Servers (PGHL_OPENAI_API_KEY)' };
+  const source: Record<string, string> = { agency: 'the agency key', server: 'the server key (PGHL_OPENAI_API_KEY)' };
   return (
     <Field
-      label="OpenAI-API-Schlüssel"
+      label="OpenAI API key"
       tour="ai-openai-key"
       hint={
         <>
-          Bekommst du unter <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">platform.openai.com → API keys</a>. Er wird verschlüsselt gespeichert und nie wieder angezeigt; die Kosten laufen über dein OpenAI-Konto. <SignupLink id="openai" />
+          Get one at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">platform.openai.com → API keys</a>. It is stored encrypted and never shown again; the cost runs through your OpenAI account. <SignupLink id="openai" />
         </>
       }
     >
       {info.key_set && !edit ? (
         <div className="row" style={{ alignItems: 'center' }}>
-          <Badge tone="green">hinterlegt {info.key_hint}</Badge>
+          <Badge tone="green">saved {info.key_hint}</Badge>
           <button className="btn small secondary" onClick={() => setEdit(true)}>
-            Ersetzen
+            Replace
           </button>
-          <button className="btn small secondary" onClick={() => confirmAsk('OpenAI-Schlüssel entfernen?') && onClear()}>
+          <button className="btn small secondary" onClick={() => confirmAsk('Remove the OpenAI key?') && onClear()}>
             Remove</button>
         </div>
       ) : (
         <>
-          <Input type="password" autoComplete="off" value={keyValue} onChange={setKey} placeholder={info.key_source && info.key_source !== 'account' ? `leer = ${source[info.key_source]}` : 'sk-…'} />
-          {!info.key_set && info.key_source && info.key_source !== 'account' && <small className="muted">Ohne eigenen Schlüssel wird der {source[info.key_source]} genutzt.</small>}
+          <Input type="password" autoComplete="off" value={keyValue} onChange={setKey} placeholder={info.key_source && info.key_source !== 'account' ? `blank = use ${source[info.key_source]}` : 'sk-…'} />
+          {!info.key_set && info.key_source && info.key_source !== 'account' && <small className="muted">Without your own key, {source[info.key_source]} is used.</small>}
         </>
       )}
     </Field>
@@ -92,23 +92,23 @@ export function AiProviderCard({ onChange, onPick, onDraft, version = 0 }: { onC
     <div className="ai-provider" data-tour="ai-provider">
       {d.routed && (
         <p className="card small" style={{ background: 'var(--brand-soft)' }}>
-          Schnelle KI-Texte laufen gerade über <strong>{d.routed.label}{d.routed.model ? ` · ${d.routed.model}` : ''}</strong> (Einstellungen → KI-Anbieter → „Wofür welches Modell?“). Die Wahl hier gilt wieder, sobald die Zuordnung dort entfernt wird.
+          Quick AI text currently runs through <strong>{d.routed.label}{d.routed.model ? ` · ${d.routed.model}` : ''}</strong> (Settings → AI providers → “Which model for what?”). The choice here applies again once that assignment is removed.
         </p>
       )}
-      <Field label="KI-Anbieter" hint={`„Wie die Agentur“ folgt dem Standard der Agentur (gerade: ${label(d.agency_default)}). Vorschläge, Chat-Bot, Workflows, Telefonagent, Video-Recycling und App-Diktat nutzen alle diesen Anbieter.`}>
-        <Select value={provider} onChange={setProvider} options={[['', `Wie die Agentur (${label(d.agency_default)})`], ['anthropic', 'Anthropic (Claude)'], ['openai', 'OpenAI (GPT)']]} />
+      <Field label="AI provider" hint={`“Same as the agency” follows the agency default (currently: ${label(d.agency_default)}). Suggestions, the chat bot, workflows, the phone agent, video recycling, and app dictation all use this provider.`}>
+        <Select value={provider} onChange={setProvider} options={[['', `Same as the agency (${label(d.agency_default)})`], ['anthropic', 'Anthropic (Claude)'], ['openai', 'OpenAI (GPT)']]} />
       </Field>
       {effective === 'openai' && (
         <div className="grid2">
           <OpenAiKeyField info={d.openai} keyValue={key} setKey={setKey} onClear={() => save({ openai_key: null })} />
-          <Field label="OpenAI-Modell" tour="ai-openai-model" hint="GPT-5 mini reicht für fast alles; eigene Modell-IDs (auch feinjustierte) gehen als Freitext.">
+          <Field label="OpenAI model" tour="ai-openai-model" hint="GPT-5 mini is enough for almost everything; your own model IDs (including fine-tuned ones) work as free text.">
             <ModelPicker value={model} onChange={setModel} models={d.openai.models} fallback={d.openai.default_model} />
           </Field>
         </div>
       )}
       <div className="row">
         <button className="btn secondary" onClick={() => save()}>
-          Anbieter speichern
+          Save provider
         </button>
         {effective === 'openai' && (
           <button
@@ -116,10 +116,10 @@ export function AiProviderCard({ onChange, onPick, onDraft, version = 0 }: { onC
             disabled={!key.trim() && !d.openai.key_source}
             onClick={async () => {
               const r = await act(() => api.post('/api/ai/provider/test', { openai_key: key.trim() || undefined, model: model || undefined }));
-              if (r) toast(`Verbindung ok – ${r.model} erreichbar`);
+              if (r) toast(`Connection ok – ${r.model} is reachable`);
             }}
           >
-            OpenAI testen
+            Test OpenAI
           </button>
         )}
       </div>
@@ -145,16 +145,16 @@ export function AgencyAiProvider() {
   return (
     <div className="card" data-tour="ai-provider-agency">
       <h2>
-        <Icon name="ai" size={18} /> KI-Anbieter (Standard für alle Sub-Accounts)
+        <Icon name="ai" size={18} /> AI providers (default for all sub-accounts)
       </h2>
-      <p className="muted small">Gilt für den KI-Assistenten jedes Sub-Accounts, der unter Einstellungen → KI-Assistent nichts Eigenes gewählt hat. Ein Agentur-Schlüssel für OpenAI wird dann von allen genutzt – Limits und Protokoll bleiben je Sub-Account.</p>
+      <p className="muted small">Applies to the AI assistant of every sub-account that has not chosen its own under Settings → AI assistant. An agency OpenAI key is then used by all of them – limits and the log stay per sub-account.</p>
       <Field label="Provider">
         <Select value={provider} onChange={setProvider} options={[['anthropic', 'Anthropic (Claude)'], ['openai', 'OpenAI (GPT)']]} />
       </Field>
       {provider === 'openai' && (
         <>
           <OpenAiKeyField info={p.data.openai} keyValue={key} setKey={setKey} onClear={() => save({ openai_key: null })} />
-          <Field label="OpenAI-Modell">
+          <Field label="OpenAI model">
             <ModelPicker value={model} onChange={setModel} models={p.data.openai.models} fallback="gpt-5-mini" />
           </Field>
         </>
@@ -168,10 +168,10 @@ export function AgencyAiProvider() {
           disabled={!key.trim() && !p.data.openai.key_source}
           onClick={async () => {
             const r = await act(() => api.post('/api/agency/ai-provider/test', { openai_key: key.trim() || undefined, model: model || undefined }));
-            if (r) toast(`Verbindung ok – ${r.model} erreichbar`);
+            if (r) toast(`Connection ok – ${r.model} is reachable`);
           }}
         >
-          OpenAI testen
+          Test OpenAI
         </button>
         )}
       </div>

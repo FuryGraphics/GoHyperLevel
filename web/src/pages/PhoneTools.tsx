@@ -17,26 +17,26 @@ export function CallTools({ callId, open, onTransfer }: { callId: string; open: 
   return (
     <div className="phone-tools">
       <div className="phone-controls">
-        <button className={`phone-ctl${notes ? ' on' : ''}`} onClick={() => setNotes(!notes)} aria-pressed={notes} title="Notiz zum Gespräch">
+        <button className={`phone-ctl${notes ? ' on' : ''}`} onClick={() => setNotes(!notes)} aria-pressed={notes} title="Note about the call">
           <Icon name="note" size={18} />
           <span>Note</span>
         </button>
-        <button className="phone-ctl" onClick={onTransfer} disabled={!open || !callId} title={callId ? 'An eine Kollegin, einen Kollegen oder eine Nummer übergeben' : 'Übergeben geht, sobald der Anruf verbunden ist'}>
+        <button className="phone-ctl" onClick={onTransfer} disabled={!open || !callId} title={callId ? 'Hand off to a teammate or a number' : 'You can transfer once the call is connected'}>
           <Icon name="callOut" size={18} />
-          <span>Übergeben</span>
+          <span>Transfer</span>
         </button>
       </div>
-      {notes && (callId ? <CallNotes callId={callId} compact /> : <p className="muted small">Notizen gehen, sobald der Anruf verbunden ist.</p>)}
+      {notes && (callId ? <CallNotes callId={callId} compact /> : <p className="muted small">Notes are available once the call is connected.</p>)}
     </div>
   );
 }
 
 const STATE_TEXT: Record<string, string> = {
-  ringing: 'Es klingelt …',
-  accepted: 'Übergeben – du kannst auflegen.',
-  declined: 'Nicht angenommen (keine 1 gedrückt).',
-  failed: 'Nicht möglich',
-  done: 'Übergeben.',
+  ringing: 'Ringing…',
+  accepted: 'Transferred — you can hang up.',
+  declined: 'Not accepted (they didn’t press 1).',
+  failed: 'Couldn’t transfer',
+  done: 'Transferred.',
 };
 
 /** The hand-over dialog. `held`: the call already waits on hold (needed for the version with announcement). */
@@ -67,7 +67,7 @@ export function TransferModal({ callId, held, name, ensureHold, onAccepted, onCl
     setBusy(true);
     if (mode === 'warm' && !held && !(await ensureHold())) {
       setBusy(false);
-      return toast('Der Anruf ließ sich nicht halten.');
+      return toast('The call could not be put on hold.');
     }
     const r = await act(() => api.post(`/api/phone/calls/${encodeURIComponent(callId)}/transfer`, { to: target, mode, note }));
     setBusy(false);
@@ -79,7 +79,7 @@ export function TransferModal({ callId, held, name, ensureHold, onAccepted, onCl
   const ready = to || number.trim();
   return (
     <Modal
-      title={`Übergeben: ${name}`}
+      title={`Transfer: ${name}`}
       onClose={onClose}
       footer={
         status ? (
@@ -87,52 +87,52 @@ export function TransferModal({ callId, held, name, ensureHold, onAccepted, onCl
             Close</button>
         ) : (
           <button className="btn" disabled={busy || !ready} onClick={go}>
-            {mode === 'cold' ? 'Jetzt weiterleiten' : 'Übergabe starten'}
+            {mode === 'cold' ? 'Transfer now' : 'Start transfer'}
           </button>
         )
       }
     >
       {status ? (
         <div className="phone-transfer-state" role="status">
-          <strong>{status.target_label}</strong>: {status.mode === 'cold' && status.status === 'ringing' ? 'Der Anrufer wird weitergeleitet.' : STATE_TEXT[status.status] ?? status.status}
+          <strong>{status.target_label}</strong>: {status.mode === 'cold' && status.status === 'ringing' ? 'The caller is being transferred.' : STATE_TEXT[status.status] ?? status.status}
           {status.error && <div className="muted">{status.error}</div>}
           {status.status === 'ringing' && <Spinner />}
-          {(status.status === 'declined' || status.status === 'failed') && <p className="small">Der Anrufer wartet weiter mit Musik. Unter „Fortsetzen“ kannst du das Gespräch wieder aufnehmen.</p>}
+          {(status.status === 'declined' || status.status === 'failed') && <p className="small">The caller stays on hold with music. Choose Resume to pick the call back up.</p>}
         </div>
       ) : (
         <>
-          <Field label="An wen?">
+          <Field label="Transfer to">
             <Select
               value={to}
               onChange={(v) => (setTo(v), v && setNumber(''))}
-              placeholder="Eine Nummer eingeben …"
-              options={(people.data ?? []).map((u) => [u.id, `${u.name}${u.online ? '' : ' (nicht erreichbar)'}`])}
+              placeholder="Enter a number…"
+              options={(people.data ?? []).map((u) => [u.id, `${u.name}${u.online ? '' : ' (unavailable)'}`])}
             />
           </Field>
           {!to && (
-            <Field label="Number" hint="Mit Ländervorwahl, z. B. +49151…">
-              <Input value={number} onChange={setNumber} placeholder="+49…" inputMode="tel" />
+            <Field label="Number" hint="Include the country code, e.g. +1 415…">
+              <Input value={number} onChange={setNumber} placeholder="+1…" inputMode="tel" />
             </Field>
           )}
-          <Field label="Wie?">
+          <Field label="How?">
             <Select
               value={mode}
               onChange={setMode}
               options={[
-                ['cold', 'Sofort weiterleiten – der Anrufer klingelt direkt dort'],
-                ['warm', 'Mit Ansage – der Anrufer wartet mit Musik, die andere Person erfährt, wer anruft, und nimmt per Taste 1 an'],
+                ['cold', 'Transfer immediately — the caller rings there directly'],
+                ['warm', 'With an announcement — the caller waits on hold with music, the other person hears who is calling, and accepts by pressing 1'],
               ]}
             />
           </Field>
           {mode === 'warm' && (
             <>
-              <Field label="Hinweis für die andere Person (wird vorgelesen)">
-                <Input value={note} onChange={setNote} maxLength={300} placeholder="z. B. Frage zur Rechnung" />
+              <Field label="Note for the other person (read aloud)">
+                <Input value={note} onChange={setNote} maxLength={300} placeholder="e.g. question about an invoice" />
               </Field>
-              {!held && <p className="muted small">Das Gespräch wird dafür gehalten.</p>}
+              {!held && <p className="muted small">The call will be placed on hold for this.</p>}
             </>
           )}
-          {people.data?.some((u) => !u.online) && <Badge>Kollegen mit geschlossenem Browser-Telefon sind nicht erreichbar.</Badge>}
+          {people.data?.some((u) => !u.online) && <Badge>Teammates who don’t have the browser phone open can’t be reached.</Badge>}
         </>
       )}
     </Modal>

@@ -88,7 +88,11 @@ const problem = (r: Awaited<ReturnType<typeof rpc>>) =>
 function trackChanges() {
   const db = t.app.db;
   db.raw.exec('CREATE TEMP TABLE IF NOT EXISTS _sweep_changes (tbl TEXT)');
-  for (const { name } of db.all<{ name: string }>(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`))
+  // no triggers on the shadow tables of full-text indexes (messages_fts_data …): SQLite writes them while it updates the index,
+  // and a trigger there crashes the whole process (segfault in node:sqlite), which took the test runner down with it
+  const virtual = db.all<{ name: string }>(`SELECT name FROM sqlite_master WHERE type = 'table' AND sql LIKE 'CREATE VIRTUAL TABLE%'`).map((v) => `${v.name}_`);
+  const tables = db.all<{ name: string }>(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`).filter((r) => !virtual.some((v) => r.name.startsWith(v)));
+  for (const { name } of tables)
     for (const ev of ['INSERT', 'UPDATE', 'DELETE'])
       try {
         db.raw.exec(`CREATE TEMP TRIGGER IF NOT EXISTS "_sweep_${name}_${ev}" AFTER ${ev} ON main."${name}" BEGIN INSERT INTO _sweep_changes VALUES ('${name}'); END`);
@@ -253,7 +257,7 @@ describe('MCP regressions (second bug sweep)', () => {
     const calc = await call('ghl_calc_run', { location_id: A }, readKey);
     expect(calc.text).not.toContain('darf nur lesen');
     const write = await call('ghl_create_task', { location_id: A, title: 'Darf nicht' }, readKey);
-    expect(write.text).toContain('darf nur lesen');
+    expect(write.text).toContain('read-only');
     // the marker only counts when the relay itself issued it
     const forged = await t.api.raw('/api/reports/run', { method: 'POST', headers: { authorization: `Bearer ${readKey}`, 'x-location-id': A, 'x-pghl-via': 'mcp', 'x-pghl-read-tool': 'erfunden', 'content-type': 'application/json' }, body: JSON.stringify({ source: 'contacts' }) });
     expect(forged.status).toBe(403);

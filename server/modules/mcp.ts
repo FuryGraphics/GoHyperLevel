@@ -826,7 +826,7 @@ export const mcpModule: Module = {
         });
         const data = await r.json().catch(() => null);
         // An agency connection reaches every sub-account: a tool without location_id cannot know which one is meant.
-        if (!r.ok && c.agency && !location && r.status === 400 && /^Kein Sub-Account gewählt/.test(String(data?.error ?? ''))) throw new HttpError(400, 'location_id fehlt – mit einem Agentur-Zugang bitte location_id angeben (aus ghl_list_projects)');
+        if (!r.ok && c.agency && !location && r.status === 400 && /^(?:Kein Sub-Account gewählt|No sub-account selected)/.test(String(data?.error ?? ''))) throw new HttpError(400, 'location_id fehlt – mit einem Agentur-Zugang bitte location_id angeben (aus ghl_list_projects)');
         if (!r.ok) throw new HttpError(r.status, data?.error ?? `HTTP ${r.status}`);
         return data;
       };

@@ -514,7 +514,7 @@ describe('MCP tools', () => {
     // errors are readable
     const gone = await mcp('ghl_webinar_get', { location_id: loc, webinar_id: 'gibt-es-nicht' });
     expect(gone.isError).toBe(true);
-    expect(gone.text).toMatch(/nicht gefunden/);
+    expect(gone.text).toMatch(/not found/);
   });
 
   it('never reaches another sub-account’s webinar', async () => {

@@ -333,7 +333,7 @@ describe('plans, users and fair use', () => {
     // Solo is one person: no invitation, and the operator's own user route obeys the same limit.
     const noInvite = await c.b.api('POST', '/api/cloud/team', { email: 'kollege@wechsler.de', name: 'Kollege' });
     expect(noInvite.status).toBe(403);
-    expect(noInvite.data.error).toMatch(/Cloud Team/);
+    expect(noInvite.data.error).toMatch(/switch to Growth/);
     // Upgrade to Team (yearly): the Stripe subscription is switched with proration.
     const up = await c.b.api('POST', '/api/cloud/plan', { plan: 'team', interval: 'year' });
     expect(up.status, JSON.stringify(up.data)).toBe(200);
@@ -362,7 +362,7 @@ describe('plans, users and fair use', () => {
     // Downgrade to Solo is refused while there are three people; after removing them it works.
     const refused = await c.b.api('POST', '/api/cloud/plan', { plan: 'solo' });
     expect(refused.status).toBe(409);
-    expect(refused.data.error).toMatch(/1 Nutzer|für 1/);
+    expect(refused.data.error).toMatch(/is for 1 user/);
     const team = (await c.b.api('GET', '/api/cloud/team')).data;
     expect(team.members).toHaveLength(3);
     for (const m of team.members.filter((x: any) => x.role !== 'owner')) expect((await c.b.api('DELETE', `/api/cloud/team/${m.id}`)).status).toBe(200);
@@ -391,7 +391,7 @@ describe('plans, users and fair use', () => {
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
     const up = await c.b.api('POST', '/api/uploads', { name: 'a.png', data: png }, c.h);
     expect(up.status).toBe(403);
-    expect(up.data.error).toMatch(/Speicher-Limit/);
+    expect(up.data.error).toMatch(/Storage limit/);
     await setting({ fair_use: { solo: { emails: 10000, storage_mb: 5000 } } });
     expect((await c.b.api('POST', '/api/uploads', { name: 'a.png', data: png }, c.h)).status).toBe(200);
     // Unlimited contacts: the plans carry no contact limit at all.
@@ -446,7 +446,7 @@ describe('export, deletion and support access', () => {
     expect(text).not.toMatch(/scrypt\$/);
     // Deleting needs the company name and the password.
     expect((await c.b.api('POST', '/api/cloud/delete', { confirm: 'falsch', password: 'export-passwort1' })).status).toBe(400);
-    expect((await c.b.api('POST', '/api/cloud/delete', { confirm: 'Export GmbH', password: 'falsch-falsch' })).data.error).toMatch(/Passwort/);
+    expect((await c.b.api('POST', '/api/cloud/delete', { confirm: 'Export GmbH', password: 'falsch-falsch' })).data.error).toMatch(/password/i);
     const del = await c.b.api('POST', '/api/cloud/delete', { confirm: 'Export GmbH', password: 'export-passwort1' });
     expect(del.status, JSON.stringify(del.data)).toBe(200);
     expect(del.data).toMatchObject({ phase: 'deletion_scheduled', read_only: true, deletion: { reason: 'self' } });
@@ -586,7 +586,7 @@ describe('Agentur: client sub-accounts and white-label', () => {
     for (const [m, p, body] of calls) {
       const r = await solo.b.api(m, p, body);
       expect(r.status, `${m} ${p}`).toBe(403);
-      expect(r.data.error, `${m} ${p}`).toMatch(/Tarif Cloud Agentur/);
+      expect(r.data.error, `${m} ${p}`).toMatch(/Agency plan/);
     }
     expect((await solo.b.api('GET', '/api/cloud/me')).data.tenant.entitlements).toMatchObject({ white_label: false, client_accounts: false, custom_domain: false });
     await setting({ cloud_domain: '' });

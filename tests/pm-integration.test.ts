@@ -124,7 +124,7 @@ describe('rights and sub-account isolation', () => {
     expect((await anna('GET', '/api/pm/projects')).status).toBe(200);
     for (const [method, path] of [['GET', '/api/pm/billing/unbilled'], ['GET', '/api/pm/billing/rates'], ['PUT', '/api/pm/billing/rates'], ['POST', '/api/pm/billing/invoice'], ['GET', '/api/pm/billing/entries']] as const) expect((await anna(method, path, method === 'GET' ? undefined : {})).status, path).toBe(403);
     // the leadership-only settings
-    expect((await anna('PUT', '/api/pm/settings', { approval_required: true })).data.error).toContain('Leitung');
+    expect((await anna('PUT', '/api/pm/settings', { approval_required: true })).data.error).toContain('Only management');
     expect((await anna('GET', '/api/pm/settings')).data.approval_required).toBe(false);
     // billing parameters need the invoices area as well: a member with "Einstellungen" but without it is refused
     const sven = (await t.api.post('/api/users', { email: 'sven@example.com', name: 'Sven Leitung', password: 'passwort-1', role: 'member', locations: [p.A], permissions: ['contacts', 'settings'] })).data;
@@ -380,7 +380,7 @@ describe('MCP tools', () => {
     expect(overlap.hours).toBe(1);
     const clash = await rpc(locKey, 'ghl_pm_log_time', { location_id: p.A, task_id: x.id, start_at: `${day(-9)}T08:30:00Z`, end_at: `${day(-9)}T09:30:00Z`, user_id: 'Anna Beispiel' });
     expect(clash.isError).toBe(true);
-    expect(clash.content[0].text).toContain('Überschneidung');
+    expect(clash.content[0].text).toContain('Overlaps');
 
     const timer = await ok('ghl_pm_timer', { location_id: p.A, action: 'start', task_id: x.id, user_id: 'Anna Beispiel' }, locKey);
     expect(timer.running.task).toBe('Beratung');

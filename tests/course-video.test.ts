@@ -93,7 +93,7 @@ describe('upload', () => {
     const fake = await t.api.post('/api/courses/videos', { name: 'fake.mp4', size: 40 });
     const r = await putChunk(fake.data.id, 0, Buffer.from('<html><script>alert(1)</script></html>'));
     expect(r.status).toBe(400);
-    expect((await r.json()).error).toMatch(/keine Videodatei/);
+    expect((await r.json()).error).toMatch(/not a video file/);
     expect((await t.api.get(`/api/courses/videos/${fake.data.id}`)).status).toBe(404);
     process.env.PGHL_COURSE_VIDEO_MB = '1';
     try {

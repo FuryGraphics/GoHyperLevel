@@ -163,7 +163,7 @@ describe('availability and overlap', () => {
   it('a cancelled booking gives its units back (link in the confirmation, until the start)', async () => {
     const r = await t.api.post(`/api/rentals/${ids.room}/book`, { from: '2027-03-20', to: '2027-03-22', ...person('c') });
     const token = t.app.db.get<any>('SELECT manage_token FROM appointments WHERE id = ?', r.data.booking.appointment_id).manage_token;
-    expect(await (await t.api.raw(`/book/manage/${token}`)).text()).toContain('Buchung absagen');
+    expect(await (await t.api.raw(`/book/manage/${token}`)).text()).toContain('Cancel booking');
     expect(await free(ids.room, '2027-03-20', 2)).toEqual([0, 0]);
     expect((await pub(`/api/public/appointments/${token}/cancel`, {})).status).toBe(200);
     expect(await free(ids.room, '2027-03-20', 2)).toEqual([1, 1]);

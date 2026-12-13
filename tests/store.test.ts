@@ -204,7 +204,7 @@ describe('cart, quote and checkout', () => {
 
   it('places the order, pays it through Mollie, writes the paid invoice, takes the goods out of stock and fires the triggers', async () => {
     const terms = await pub('/checkout', buyer({ items: [{ product_id: ids.mug, article_id: ids.red, qty: 2 }], provider: 'paypal' }));
-    expect(terms.data.error).toMatch(/Zahlungsart/);
+    expect(terms.data.error).toMatch(/payment method/);
     const r = await pub('/checkout', buyer({ token: ids.cart, items: [{ product_id: ids.mug, article_id: ids.red, qty: 2 }, { product_id: ids.book, qty: 1 }], phone: '0221 123456' }));
     expect(r.status, JSON.stringify(r.data)).toBe(200);
     expect(r.data.redirect).toMatch(/^https:\/\/www\.mollie\.com\/checkout\/tr_store/);

@@ -74,8 +74,8 @@ describe('timer', () => {
     const start = (await anna('POST', '/api/pm/timer/start', { task_id: x.id })).data.entry;
     t.app.db.run('UPDATE pm_time_entries SET started_at = ? WHERE id = ?', ago(120), start.id);
     // end before the start / in the future
-    expect((await anna('POST', '/api/pm/timer/stop', { at: ago(130) })).data.error).toContain('vor dem Start');
-    expect((await anna('POST', '/api/pm/timer/stop', { at: new Date(Date.now() + 3_600_000).toISOString() })).data.error).toContain('Zukunft');
+    expect((await anna('POST', '/api/pm/timer/stop', { at: ago(130) })).data.error).toContain('before the start');
+    expect((await anna('POST', '/api/pm/timer/stop', { at: new Date(Date.now() + 3_600_000).toISOString() })).data.error).toContain('in the future');
     // someone who forgot the timer sets the real end: one hour after the start
     const at = new Date(Date.parse(ago(120)) + 3_600_000).toISOString();
     const stopped = (await anna('POST', '/api/pm/timer/stop', { at, note: 'Mittagspause vergessen' })).data;
@@ -93,7 +93,7 @@ describe('timer', () => {
 
     const long = (await anna('POST', '/api/pm/timer/start', { task_id: x.id })).data.entry;
     t.app.db.run('UPDATE pm_time_entries SET started_at = ? WHERE id = ?', ago(26 * 60), long.id);
-    expect((await anna('POST', '/api/pm/timer/stop', {})).data.error).toContain('über 24 Stunden');
+    expect((await anna('POST', '/api/pm/timer/stop', {})).data.error).toContain('over 24 hours');
     expect((await anna('POST', '/api/pm/timer/stop', { at: ago(25 * 60) })).data.entry.seconds).toBe(3600);
   });
 
@@ -224,15 +224,15 @@ describe('manual entries and overlaps', () => {
   it('validates length, order and future dates', async () => {
     const x = await task({ title: 'Prüfen' });
     const bad = async (body: Record<string, any>) => (await anna('POST', '/api/pm/time', { task_id: x.id, ...body })).data.error as string;
-    expect(await bad({ seconds: 30, date: yesterday })).toContain('Mindestens eine Minute');
-    expect(await bad({ hours: 25, date: yesterday })).toContain('24 Stunden');
-    expect(await bad({ minutes: 30, date: day(2) })).toContain('Zukunft');
-    expect(await bad({ start_at: at('10:00'), end_at: at('09:00') })).toContain('vor dem Start');
-    expect(await bad({ start_at: new Date(Date.now() + 3_600_000).toISOString(), minutes: 30 })).toContain('Zukunft');
-    expect(await bad({ date: yesterday })).toContain('Dauer');
-    expect(await bad({ minutes: 30, date: 'gestern' })).toContain('JJJJ-MM-TT');
-    expect(await bad({ start_at: at('10:00') })).toContain('Ende oder Dauer');
-    expect(await bad({ task_id: 'fremd', minutes: 30 })).toContain('nicht gefunden');
+    expect(await bad({ seconds: 30, date: yesterday })).toContain('At least one minute');
+    expect(await bad({ hours: 25, date: yesterday })).toContain('24 hours');
+    expect(await bad({ minutes: 30, date: day(2) })).toContain('future');
+    expect(await bad({ start_at: at('10:00'), end_at: at('09:00') })).toContain('before the start');
+    expect(await bad({ start_at: new Date(Date.now() + 3_600_000).toISOString(), minutes: 30 })).toContain('future');
+    expect(await bad({ date: yesterday })).toContain('duration');
+    expect(await bad({ minutes: 30, date: 'gestern' })).toMatch(/JJJJ-MM-TT|YYYY-MM-DD/);
+    expect(await bad({ start_at: at('10:00') })).toContain('an end or a duration');
+    expect(await bad({ task_id: 'fremd', minutes: 30 })).toContain('not found');
   });
 
   it('edits and deletes only your own entries (the leadership any), and not billed or running ones', async () => {
@@ -245,14 +245,14 @@ describe('manual entries and overlaps', () => {
     expect((await anna('PATCH', `/api/pm/time/${mine.id}`, { start_at: at('07:00', day(-3)), end_at: at('10:00', day(-3)) })).data.seconds).toBe(3 * 3600);
     expect((await ben('PATCH', `/api/pm/time/${mine.id}`, { note: 'fremd' })).status).toBe(400);
     expect((await ben('DELETE', `/api/pm/time/${mine.id}`)).status).toBe(400);
-    expect((await anna('PATCH', `/api/pm/time/${mine.id}`, { rate_cents: 99999 })).data.error).toContain('Leitung');
+    expect((await anna('PATCH', `/api/pm/time/${mine.id}`, { rate_cents: 99999 })).data.error).toContain('Only management');
     expect((await api().patch(`/api/pm/time/${mine.id}`, { rate_cents: 12345 })).data.rate_cents).toBe(12345);
     expect((await anna('DELETE', `/api/pm/time/${mine.id}`)).status).toBe(200);
     expect((await api().del(`/api/pm/time/${other.id}`)).status).toBe(200);
     expect((await api().patch('/api/pm/time/gibts-nicht', { note: 'x' })).status).toBe(404);
     // running timers are stopped first
     const e = (await anna('POST', '/api/pm/timer/start', { task_id: x.id })).data.entry;
-    expect((await anna('PATCH', `/api/pm/time/${e.id}`, { note: 'x' })).data.error).toContain('läuft noch');
+    expect((await anna('PATCH', `/api/pm/time/${e.id}`, { note: 'x' })).data.error).toContain('still running');
   });
 });
 
@@ -283,8 +283,8 @@ describe('timesheets and approval', () => {
     expect(sub.data).toMatchObject({ status: 'submitted', locked: true });
     expect(sub.data.entries.every((e: any) => e.approval === 'submitted')).toBe(true);
     // submitted weeks can't be changed by the person
-    expect((await anna('POST', '/api/pm/time', { task_id: a.id, minutes: 30, date: days[3] })).data.error).toContain('abgegeben');
-    expect((await anna('PATCH', `/api/pm/time/${sheet.entries[0].id}`, { note: 'x' })).data.error).toContain('abgegeben');
+    expect((await anna('POST', '/api/pm/time', { task_id: a.id, minutes: 30, date: days[3] })).data.error).toContain('submitted');
+    expect((await anna('PATCH', `/api/pm/time/${sheet.entries[0].id}`, { note: 'x' })).data.error).toContain('submitted');
     expect((await anna('DELETE', `/api/pm/time/${sheet.entries[0].id}`)).status).toBe(400);
     // the leadership was asked, and sees it in the inbox
     expect((await api().get('/api/pm/notifications')).data.items.some((n: any) => n.kind === 'timesheet' && n.title.includes('Anna Beispiel'))).toBe(true);
@@ -303,8 +303,8 @@ describe('timesheets and approval', () => {
     expect(approved).toMatchObject({ status: 'approved', locked: true });
     expect(approved.entries.every((e: any) => e.approval === 'approved')).toBe(true);
     expect((await anna('GET', '/api/pm/notifications')).data.items.some((n: any) => n.title.includes('freigegeben'))).toBe(true);
-    expect((await anna('POST', '/api/pm/timesheet/submit', { week })).data.error).toContain('schon freigegeben');
-    expect((await anna('POST', '/api/pm/time', { task_id: a.id, minutes: 5, date: days[3] })).data.error).toContain('freigegeben');
+    expect((await anna('POST', '/api/pm/timesheet/submit', { week })).data.error).toContain('already approved');
+    expect((await anna('POST', '/api/pm/time', { task_id: a.id, minutes: 5, date: days[3] })).data.error).toContain('approved');
     // the leadership can still correct it, or reopen the week
     expect((await api().patch(`/api/pm/time/${sheet.entries[0].id}`, { note: 'korrigiert' })).status).toBe(200);
     expect((await api().post('/api/pm/timesheet/decide', { user_id: p.anna.id, week, decision: 'reopen' })).data.status).toBe('open');
@@ -313,12 +313,12 @@ describe('timesheets and approval', () => {
   });
 
   it('cannot submit an empty week or one with a running timer', async () => {
-    expect((await ben('POST', '/api/pm/timesheet/submit', { week })).data.error).toContain('keine Zeit');
+    expect((await ben('POST', '/api/pm/timesheet/submit', { week })).data.error).toContain('No time');
     const x = await task({ title: 'Läuft in der Woche' });
     const e = (await ben('POST', '/api/pm/timer/start', { task_id: x.id })).data.entry;
     const thisWeek = mondayOf(day(0));
     t.app.db.run('UPDATE pm_time_entries SET started_at = ? WHERE id = ?', `${day(0)}T00:00:00.000Z`, e.id);
-    expect((await ben('POST', '/api/pm/timesheet/submit', { week: thisWeek })).data.error).toContain('Timer');
+    expect((await ben('POST', '/api/pm/timesheet/submit', { week: thisWeek })).data.error).toContain('timer');
   });
 });
 
@@ -397,7 +397,7 @@ describe('rates and billing', () => {
     // only the leadership sets rates; members without the payments area don't even see them
     expect((await rate(anna, { user_id: p.anna.id, rate_cents: 1 })).status).toBe(403);
     expect((await anna('GET', '/api/pm/billing/rates')).status).toBe(403);
-    expect((await rate(ben, { user_id: p.ben.id, rate_cents: 1 })).data.error).toContain('Leitung');
+    expect((await rate(ben, { user_id: p.ben.id, rate_cents: 1 })).data.error).toContain('Only management');
     expect((await api().put('/api/pm/billing/rates', { user_id: p.anna.id, project_id: proj.id, rate_cents: 12000 })).data.rate_cents).toBe(12000);
     expect((await api().put('/api/pm/billing/rates', { user_id: p.ben.id, rate_cents: 7000 })).status).toBe(200);
     expect((await api().put('/api/pm/billing/rates', { user_id: p.ben.id, rate_cents: -1 })).status).toBe(400);
@@ -459,7 +459,7 @@ describe('rates and billing', () => {
     expect(row).toMatchObject({ invoice_id: inv.id, billed_rate_cents: 12000, billed_seconds: 5400 });
     expect(t.app.db.get('SELECT billed_seconds FROM pm_time_entries WHERE id = ?', b1.id)!.billed_seconds).toBe(3600);
     expect((await api().post('/api/pm/billing/invoice', { project_id: proj.id })).data.error).toContain('Keine abrechenbaren');
-    expect((await anna('PATCH', `/api/pm/time/${a1.id}`, { note: 'x' })).data.error).toContain('abgerechnet');
+    expect((await anna('PATCH', `/api/pm/time/${a1.id}`, { note: 'x' })).data.error).toContain('already been billed');
     expect((await api().del(`/api/pm/time/${a1.id}`)).data.error).toContain('abgerechnet');
     expect((await api().get(`/api/pm/time?billed=1&project_id=${proj.id}`)).data.entries.map((e: any) => e.invoice_number)).toEqual(['Entwurf', 'Entwurf', 'Entwurf']);
     expect(t.app.db.get('SELECT invoice_id FROM pm_time_entries WHERE id = ?', nb.id)!.invoice_id).toBeNull();

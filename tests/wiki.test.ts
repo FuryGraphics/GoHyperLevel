@@ -557,7 +557,7 @@ describe('wiki: import, export, media', () => {
     expect(ok.data).toMatchObject({ image: true, mime: 'image/png', markdown: expect.stringMatching(/^!\[pixel\.png\]\(\/uploads\/[A-Za-z0-9]+\.png\)$/) });
     expect(existsSync(join(t.app.config.dataDir, 'uploads', ok.data.src.split('/').pop()))).toBe(true);
     const asHtml = `data:image/png;base64,${Buffer.from('<html><script>alert(1)</script></html>').toString('base64')}`;
-    expect((await admin('POST', '/api/wiki/media', { name: 'evil.png', data: asHtml })).data.error).toContain('passt nicht');
+    expect((await admin('POST', '/api/wiki/media', { name: 'evil.png', data: asHtml })).data.error).toContain('does not match');
     const svg = `data:image/svg+xml;base64,${Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>').toString('base64')}`;
     expect((await admin('POST', '/api/wiki/media', { name: 'x.svg', data: svg })).status).toBe(400);
     expect((await admin('POST', '/api/wiki/media', { name: 'x.html', data: `data:text/html;base64,${Buffer.from('<b>x</b>').toString('base64')}` })).status).toBe(400);
@@ -685,7 +685,7 @@ describe('wiki: help center and AI', () => {
       t.app.services.aiReady = () => 'Der KI-Assistent ist aus.';
       const off = await admin('POST', `/api/wiki/pages/${p.id}/ai`, { action: 'summarize' });
       expect(off.status).toBe(409);
-      expect(off.data.error).toContain('KI-Assistent');
+      expect(off.data.error).toContain('AI assistant');
     } finally {
       t.app.services.aiRun = prevRun;
       t.app.services.aiReady = prevReady;
@@ -716,7 +716,7 @@ describe('wiki: MCP tools and keys', () => {
     expect((await rpc('ghl_wiki_get', { page_id: id })).structuredContent.markdown).toBe('## Notizen\n\n- [ ] prüfen\n\n- [ ] nachfassen');
     const stale = await rpc('ghl_wiki_upsert_page', { page_id: id, body: 'weg', base_version: 1 });
     expect(stale.isError).toBe(true);
-    expect(stale.content[0].text).toContain('inzwischen');
+    expect(stale.content[0].text).toContain('in the meantime');
     // the same title in the same space is the same page (upsert)
     const again = await rpc('ghl_wiki_upsert_page', { title: 'Von Claude', body: 'Ersetzt', space: 'Team-Wiki' });
     expect(again.structuredContent).toMatchObject({ created: false, id });

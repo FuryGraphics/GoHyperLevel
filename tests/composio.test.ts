@@ -564,7 +564,7 @@ describe('composio: allow-list for MCP and AI', () => {
     expect(list.structuredContent.tools).toEqual([]);
     const denied = await mcp(apiKey, 'ghl_app_action', { location_id: t.api.location, mode: 'execute', tool: 'SLACK_SEND_MESSAGE', arguments: { channel: '#x', text: 'hi' } });
     expect(denied.isError).toBe(true);
-    expect(denied.content[0].text).toContain('nicht freigegeben');
+    expect(denied.content[0].text).toContain('not permitted');
     const viaRest = await t.api.raw('/api/composio/execute', { method: 'POST', headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' }, body: JSON.stringify({ tool: 'SLACK_SEND_MESSAGE', arguments: { channel: '#x', text: 'hi' } }) });
     expect(viaRest.status).toBe(403);
     expect((await t.api.put('/api/composio/allow', { allow: ['bad entry!'] })).status).toBe(400);

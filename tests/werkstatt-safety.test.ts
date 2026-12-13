@@ -365,7 +365,7 @@ describe('the second opinion (Pro): another top model, independently, before the
     const rev = await admin('POST', `/api/marktplatz/${pluginId}/security-review`, {});
     const needs = await admin('POST', `/api/marktplatz/${pluginId}/publish`, { review_id: rev.data.id, approve: true });
     expect(needs.status).toBe(409);
-    expect(needs.data.error).toContain('Zweitmeinung');
+    expect(needs.data.error).toContain('second opinion');
     review = () => ({ verdict: 'warn', summary: 'Eine Berechtigung ist breit.', checks: REVIEW_CHECKS.map(([id]) => ({ id, ok: id !== 'scopes-minimal', note: id === 'scopes-minimal' ? 'Mehr als nötig.' : 'ok.' })) });
     models.werkstatt_review2 = 'openai/gpt-6-sol';
     const r = await admin('POST', `/api/marktplatz/${pluginId}/second-opinion`, {});
@@ -390,7 +390,7 @@ describe('the second opinion (Pro): another top model, independently, before the
     const rev = await admin('POST', `/api/marktplatz/${pluginId}/security-review`, {});
     const blocked = await admin('POST', `/api/marktplatz/${pluginId}/publish`, { review_id: rev.data.id, approve: true, accept_warnings: true });
     expect(blocked.status).toBe(409);
-    expect(blocked.data.error).toContain('Zweitmeinung ist durchgefallen');
+    expect(blocked.data.error).toContain('The second opinion failed');
     // the policy only decides whether a missing second opinion blocks – a failed one always does
     await policy({ second_opinion: false });
     expect((await admin('GET', `/api/marktplatz/${pluginId}/publish-check`)).data.second_state.required).toBe(false);
@@ -529,7 +529,7 @@ describe('signed bundles: Hyperanking by Local Cascade signed = installable with
     expect(pre.signature.state).toBe('invalid');
     const r = await other('POST', '/api/plugins/import', { bundle: evil, consent: ['opportunities:read'], accept_unverified: true });
     expect(r.status).toBe(400);
-    expect(r.data.error).toContain('verändert');
+    expect(r.data.error).toContain('changed after signing');
   });
 
   it('the built-in Hyperanking by Local Cascade keys win: "von Hyperanking by Local Cascade signiert" – nobody can claim the id through the settings', async () => {

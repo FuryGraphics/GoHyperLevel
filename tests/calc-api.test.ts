@@ -513,13 +513,13 @@ describe('MCP tools and the Hyperanking by Local Cascade Agent', () => {
     expect((await mcp('ghl_calc_scenarios_list', { location_id: loc }, agencyRead)).isError).toBe(false);
     const denied = await mcp('ghl_calc_scenario_save', { location_id: loc, name: 'Darf nicht' }, agencyRead);
     expect(denied.isError).toBe(true);
-    expect(denied.text).toMatch(/nur lesen/);
+    expect(denied.text).toMatch(/read-only/);
   });
 
   it('bad input comes back as a readable error, not a crash', async () => {
     const r = await mcp('ghl_calc_run', { input: { pricing: { plans: [{ name: 'Fehler', base_price: 'viel' }] } } });
     expect(r.isError).toBe(true);
-    expect(r.text).toMatch(/Ungültige Eingabe: pricing\.plans\[0\]\.base_price: Zahl erwartet/);
+    expect(r.text).toMatch(/Invalid input: pricing\.plans\[0\]\.base_price: a number expected/);
     const ghost = await mcp('ghl_calc_run', { preset: 'gibt-es-nicht' });
     expect(ghost.isError || !!ghost.error).toBe(true);
   });

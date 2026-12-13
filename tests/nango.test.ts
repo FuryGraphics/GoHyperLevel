@@ -217,7 +217,7 @@ describe('Nango: connect, sync, proxy', () => {
     expect(ok.result.isError).toBe(false);
     const denied = await mcp({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'ghl_nango_request', arguments: { location_id: locA, mode: 'request', integration: 'github', method: 'DELETE', path: '/user' } } });
     expect(denied.result.isError).toBe(true);
-    expect(denied.result.content[0].text).toMatch(/nicht freigegeben/);
+    expect(denied.result.content[0].text).toMatch(/not permitted/);
     const foreign = await mcp({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'ghl_nango_request', arguments: { location_id: locB, mode: 'integrations' } } });
     expect(foreign.result.isError).toBe(true);
   });

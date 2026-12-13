@@ -119,7 +119,7 @@ describe('safe defaults and clear errors before anything is set up', () => {
     expect(me.ai_hint).toContain('KI-Anbieter');
     const r = await mia('POST', '/api/werkstatt/builds', { text: 'Ich möchte meine Deals als Ampel sehen.' });
     expect(r.status).toBe(409);
-    expect(r.data.error).toContain('KI');
+    expect(r.data.error).toContain('AI');
     expect(sent).toHaveLength(0);
   });
 

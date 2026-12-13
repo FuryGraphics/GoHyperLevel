@@ -304,7 +304,7 @@ describe('agency MCP servers', () => {
     expect((await mcp(agencyKey, { method: 'tools/call', params: { name: 'ext_agentur_tools_echo', arguments: { location_id: locA, text: 'A' } } })).result.isError).toBe(false);
     const denied = await mcp(agencyKey, { method: 'tools/call', params: { name: 'ext_agentur_tools_echo', arguments: { location_id: locB, text: 'B' } } });
     expect(denied.result.isError).toBe(true);
-    expect(denied.result.content[0].text).toMatch(/nicht gefunden/);
+    expect(denied.result.content[0].text).toMatch(/not found/);
   });
 });
 

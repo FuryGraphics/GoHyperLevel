@@ -118,8 +118,8 @@ describe('registration page', () => {
 
 describe('registering', () => {
   it('needs consent, a valid e-mail, a name and an offered session', async () => {
-    expect((await registerPublic('a@example.com', { consent: false })).data.error).toMatch(/zustimmen|Einwilligung|stimme/i);
-    expect((await registerPublic('kein-mail')).data.error).toMatch(/E-Mail/);
+    expect((await registerPublic('a@example.com', { consent: false })).data.error).toMatch(/agree|consent/i);
+    expect((await registerPublic('kein-mail')).data.error).toMatch(/email/i);
     expect((await registerPublic('b@example.com', { first_name: '' })).data.error).toMatch(/Vornamen/);
     expect((await registerPublic('c@example.com', { session: '2026-11-10T18:00:00.000Z' })).data.error).toMatch(/Termin/);
     expect(t.app.db.get('SELECT COUNT(*) n FROM webinar_registrations WHERE webinar_id = ?', wid)!.n).toBe(0);
@@ -195,7 +195,7 @@ describe('registering', () => {
     expect((await registerPublic('cleo@example.com')).status).toBe(200);
     const full = await registerPublic('dora@example.com');
     expect(full.status).toBe(409);
-    expect(full.data.error).toMatch(/ausgebucht/);
+    expect(full.data.error).toMatch(/fully booked/);
     const p = await page(`/w/${slug}`);
     expect(p.html).toContain('ausgebucht');
     expect(p.html).toMatch(/<input type="radio" name="session" value="2026-11-09T18:00:00.000Z" disabled>/);

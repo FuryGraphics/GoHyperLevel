@@ -205,7 +205,7 @@ describe('workflows, MCP and the other entry points', () => {
     expect(created.json).toMatchObject({ currency: 'CHF', expected_close_date: '2027-02-02' });
     const refused = await rpc('ghl_update_opportunity', { opportunity_id: created.json.id, status: 'lost' });
     expect(refused.error).toBe(true);
-    expect(refused.text).toMatch(/Verlustgrund/);
+    expect(refused.text).toMatch(/Reason lost/);
     const lost = await rpc('ghl_update_opportunity', { opportunity_id: created.json.id, status: 'lost', lost_reason: 'Per MCP verloren' });
     expect(lost.error, lost.text).toBe(false);
     const list = await rpc('ghl_list_opportunities', { status: 'lost' });

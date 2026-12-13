@@ -206,7 +206,7 @@ describe('the member flow: wish → plan → approval → private plugin', () =>
     await idle();
     const b = await buildOf(mia, r.data.id);
     expect(b.status).toBe('failed');
-    expect(b.error).toContain('2 Versuchen');
+    expect(b.error).toContain('2 Versuch(en)');
     expect(b.error).toContain('keinen brauchbaren Plan');
     expect(b.log.length).toBeGreaterThanOrEqual(3);
     expect(b.log.at(-1).level).toBe('error');

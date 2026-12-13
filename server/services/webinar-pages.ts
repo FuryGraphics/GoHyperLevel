@@ -228,7 +228,7 @@ export function roomPage(app: App, w: Webinar, cfg: ReturnType<typeof roomConfig
 <div id="toast" hidden role="status"></div>
 <script type="application/json" id="wb-cfg">${jsonForScript(cfg)}</script>
 <script nonce="${n}">${ROOM_SCRIPT}</script>`;
-  const doc = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(w.title)} – ${esc(cfg.label)}</title><style>${ROOM_CSS}</style></head><body data-view="">${body}</body></html>`;
+  const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(w.title)} – ${esc(cfg.label)}</title><style>${ROOM_CSS}</style></head><body data-view="">${body}</body></html>`;
   const frame = embedOrigin(w.video);
   const direct = w.video.type === 'url';
   // Media from our own server, or from the https host of a linked file; HLS segments are fetched with XHR from that host.

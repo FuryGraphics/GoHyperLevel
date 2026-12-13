@@ -83,7 +83,7 @@ export function editorCsp(nonce: string): string {
 }
 
 const notInstalledPage = (kind: OfficeKind) =>
-  `<!doctype html><html lang="de"><meta charset="utf-8"><title>Editor nicht installiert</title><body style="font:15px system-ui,sans-serif;margin:2rem;color:#374151"><h1 style="font-size:1.2rem">Editor nicht installiert</h1><p>Der Browser-Editor für ${KINDS[kind].label} ist auf diesem Server nicht eingerichtet (<code>PGHL_OFFICE_DIR</code>). Die Datei lässt sich trotzdem herunterladen, in einer neuen Version hochladen und vom KI-Agenten bearbeiten. Einrichtung: docs/office.md.</p></body></html>`;
+  `<!doctype html><html lang="en"><meta charset="utf-8"><title>Editor nicht installiert</title><body style="font:15px system-ui,sans-serif;margin:2rem;color:#374151"><h1 style="font-size:1.2rem">Editor nicht installiert</h1><p>Der Browser-Editor für ${KINDS[kind].label} ist auf diesem Server nicht eingerichtet (<code>PGHL_OFFICE_DIR</code>). Die Datei lässt sich trotzdem herunterladen, in einer neuen Version hochladen und vom KI-Agenten bearbeiten. Einrichtung: docs/office.md.</p></body></html>`;
 
 /** The editor's page: upstream index.html with a nonce on every script and the bridge in front of them. */
 export function editorPage(app: App, ctx: Ctx, kindRaw: string, maxBytes: number): RawResult {

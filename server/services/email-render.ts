@@ -682,7 +682,7 @@ export function renderEmailHtml(input: EmailDesign, opts: RenderOptions = {}): s
     ? `<div style="display:none;max-height:0;max-width:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${s.background};opacity:0;">${escapeHtml(s.preheader)}${'&#847;&zwnj;&nbsp;'.repeat(60)}</div>`
     : '';
   const html = `<!doctype html>
-<html lang="de" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -10,7 +10,7 @@ export const AGENT_TOURS: Tour[] = [
     group: 'ai',
     minutes: 5,
     routes: ['agents'],
-    keywords: 'ki agent chat assistent custom gpt mitarbeiter automatisch werkzeuge bestätigung strg j',
+    keywords: 'ai agent chat assistant custom gpt coworker automatic tools confirmation ctrl j',
     learned: ['Den Agenten auf jeder Seite öffnen (Strg/⌘ + J)', 'Wie Kontext, Werkzeug-Karten und Bestätigungen funktionieren', 'Eigene Agenten aus Vorlagen anlegen', 'Was die Sicherheitsmodi bedeuten'],
     docs: { label: 'KI-Agent', file: 'agent' },
     steps: [
@@ -35,7 +35,7 @@ export const AGENT_TOURS: Tour[] = [
     perm: 'settings',
     minutes: 4,
     routes: ['settings/ai-providers', 'agents/models'],
-    keywords: 'byok schlüssel api key openai anthropic gemini openrouter groq ollama fal kie replicate modell anbieter',
+    keywords: 'byok key api key openai anthropic gemini openrouter groq ollama fal kie replicate model provider',
     learned: ['Einen Anbieter mit eigenem Schlüssel verbinden', 'Die Verbindung testen und ein Modell wählen (auch per Freitext)', 'Festlegen, welches Modell wofür genutzt wird'],
     docs: { label: 'KI-Anbieter', file: 'ai-providers' },
     steps: [

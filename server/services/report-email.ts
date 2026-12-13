@@ -95,7 +95,7 @@ export function renderReportEmail(input: { title: string; rangeLabel: string; li
   const kpiRows: string[] = [];
   for (let i = 0; i < kpis.length; i += 2) kpiRows.push(`<tr>${kpis.slice(i, i + 2).map((w) => kpiHtml(w, w.result!)).join('<td style="width:10px"></td>')}</tr><tr><td style="height:10px"></td></tr>`);
   const chartHtml = charts.map((w) => (w.result ? tableHtml(w, w.result) : `<div style="margin:18px 0 6px;font-weight:700;font-size:15px">${escapeHtml(w.title)}</div><div style="color:${C.down};font-size:13px">${escapeHtml(w.error ?? 'Fehler')}</div>`)).join('');
-  const html = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(input.title)}</title></head>
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(input.title)}</title></head>
 <body style="margin:0;background:${C.bg};font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:${C.ink}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:640px;background:#ffffff;border-radius:12px;border:1px solid ${C.line}"><tr><td style="padding:24px">

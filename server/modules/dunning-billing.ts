@@ -93,14 +93,14 @@ export const dunningBillingModule: Module = {
       const color = /^#[0-9a-f]{6}$/i.test(brand.color ?? '') ? brand.color : '#2563eb';
       const name = brand.name || location.name;
       const logo = brand.logo_url || location.logo_url || '';
-      const r = html(`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Abo &amp; Rechnungen · ${escapeHtml(name)}</title>
+      const r = html(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Abo &amp; Rechnungen · ${escapeHtml(name)}</title>
 <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><style>${CSS}:root{--brand:${color}}</style></head><body><div class="wrap">
 <div class="brand">${logo ? `<img src="${escapeHtml(logo)}" alt="${escapeHtml(name)}">` : `<span>${escapeHtml(name)}</span>`}</div>${body}</div></body></html>`, status);
       Object.assign(r.headers, { 'cache-control': 'no-store', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'content-security-policy': "default-src 'none'; img-src * data:; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" });
       return r;
     };
     const gone = () =>
-      html('<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Link abgelaufen</title><body style="font-family:system-ui;padding:40px 16px;max-width:520px;margin:0 auto;text-align:center"><h1>Dieser Link ist abgelaufen</h1><p style="color:#64748b">Bitte fordere bei uns einen neuen Link zur Abo-Verwaltung an.</p></body></html>', 410);
+      html('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Link abgelaufen</title><body style="font-family:system-ui;padding:40px 16px;max-width:520px;margin:0 auto;text-align:center"><h1>Dieser Link ist abgelaufen</h1><p style="color:#64748b">Bitte fordere bei uns einen neuen Link zur Abo-Verwaltung an.</p></body></html>', 410);
 
     // --- what the person has ----------------------------------------------------------------------------------------
     const subscriptionIds = (l: string, contactId: string) => {

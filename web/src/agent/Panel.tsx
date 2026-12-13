@@ -119,7 +119,7 @@ export function applyEvent(items: Item[], e: AgentEvent): Item[] {
       found = true;
       blocks[i] = { kind: 'tools', tools: b.tools.map((t) => (t.id === e.id ? { ...t, status: e.status, links: e.links ?? t.links, preview: e.preview ?? t.preview, error: e.error ?? t.error, undo: e.undo ?? t.undo, ui: e.ui ?? t.ui } : t)) };
     }
-    if (!found && e.status) blocks.push({ kind: 'tools', tools: [{ id: e.id, name: e.name ?? 'werkzeug', title: e.name ?? 'Werkzeug', status: e.status, error: e.error, links: e.links, preview: e.preview, undo: e.undo, ui: e.ui }] });
+    if (!found && e.status) blocks.push({ kind: 'tools', tools: [{ id: e.id, name: e.name ?? 'tool', title: e.name ?? 'Tool', status: e.status, error: e.error, links: e.links, preview: e.preview, undo: e.undo, ui: e.ui }] });
   }
   out[out.length - 1] = { role: 'assistant', blocks };
   return out;

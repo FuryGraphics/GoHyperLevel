@@ -11,10 +11,10 @@ import { SuggestBar, isAiDraft, type ReplyCfg } from './ReviewReplies';
 const CTA: [string, string][] = [
   ['LEARN_MORE', 'Mehr erfahren'],
   ['BOOK', 'Buchen'],
-  ['ORDER', 'Bestellen'],
-  ['SHOP', 'Kaufen'],
-  ['SIGN_UP', 'Registrieren'],
-  ['CALL', 'Anrufen'],
+  ['ORDER', 'Order'],
+  ['SHOP', 'Buy'],
+  ['SIGN_UP', 'Sign up'],
+  ['CALL', 'Call'],
 ];
 
 export function GoogleBusinessSettings() {
@@ -42,21 +42,21 @@ export function GoogleBusinessSettings() {
     if (!r) return;
     s.setData(r);
     setLocs(null);
-    if (r.sync?.error) toast(`Gespeichert, aber der Abruf klappte nicht: ${r.sync.error}`);
-    else toast(`Verbunden: ${r.sync?.total ?? 0} Bewertungen abgerufen`);
+    if (r.sync?.error) toast(`Saved, but the fetch failed: ${r.sync.error}`);
+    else toast(`Connected: fetched ${r.sync?.total ?? 0} reviews`);
   };
   return (
     <div className="card" style={{ maxWidth: 720 }} data-tour="google-business">
       <h2>
-        <Icon name="place" size={18} /> Google-Unternehmensprofil {v.ready ? <Badge tone="green">verbunden</Badge> : v.connected ? <Badge tone="yellow">Standort wählen</Badge> : null}
+        <Icon name="place" size={18} /> Google Business Profile {v.ready ? <Badge tone="green">connected</Badge> : v.connected ? <Badge tone="yellow">Choose a location</Badge> : null}
       </h2>
       <p className="muted small">
-        Mit dem Google-Konto, das dein Unternehmensprofil verwaltet: alle Bewertungen samt Antworten abrufen, direkt hier antworten (auch ändern und löschen) und Beiträge veröffentlichen – auch per Workflow. Ohne
-        Verbindung nutzt die App den API-Schlüssel unten (Places API).
+        With the Google account that manages your Business Profile: fetch every review and its replies, reply here (including edits and deletes), and publish posts — from workflows too. Without a
+        connection, the app uses the API key below (Places API).
       </p>
       {!v.configured && !v.connected && (
         <p className="muted small">
-          Die Agentur hat noch keine Google-App hinterlegt{session.user.role === 'admin' ? (
+          The agency hasn’t added a Google app yet{session.user.role === 'admin' ? (
             <>
               {' '}
               (<Link to="agency/integrations">Agency → Integrations</Link>)
@@ -72,11 +72,11 @@ export function GoogleBusinessSettings() {
       {v.connected && (
         <>
           <p>
-            Konto: <strong>{v.connection.account_email || 'Google-Konto'}</strong>
+            Account: <strong>{v.connection.account_email || 'Google account'}</strong>
             {v.location_title && (
               <>
                 {' '}
-                · Standort: <strong>{v.location_title}</strong> <span className="muted small">{v.location_address}</span>
+                · Location: <strong>{v.location_title}</strong> <span className="muted small">{v.location_address}</span>
               </>
             )}
           </p>
@@ -84,7 +84,7 @@ export function GoogleBusinessSettings() {
           {locs ? (
             <div className="row" style={{ alignItems: 'flex-end' }}>
               <div className="grow">
-                <Field label="Standort">
+                <Field label="Location">
                   <Select value={pick} onChange={setPick} placeholder="– choose –" options={locs.map((l) => [`${l.account}|${l.name}`, `${l.title}${l.address ? ` – ${l.address}` : ''}${locs.some((x) => x.account !== l.account) ? ` (${l.account_title})` : ''}`])} />
                 </Field>
               </div>
@@ -94,7 +94,7 @@ export function GoogleBusinessSettings() {
                 Cancel</button>
             </div>
           ) : null}
-          {locs && !locs.length && <p className="muted small">In diesem Google-Konto ist kein Unternehmensprofil – mit dem Konto verbinden, das das Profil verwaltet.</p>}
+          {locs && !locs.length && <p className="muted small">This Google account has no Business Profile — connect the account that manages the profile.</p>}
           <div className="actions">
             {v.needs_reconnect ? (
               <button className="btn" onClick={() => startOAuth('google', 'business', session.locationId)}>
@@ -102,20 +102,20 @@ export function GoogleBusinessSettings() {
             ) : (
               !locs && (
                 <button className="btn secondary" disabled={busy} onClick={loadLocations}>
-                  {v.location ? 'Standort ändern' : 'Standort wählen'}
+                  {v.location ? 'Change location' : 'Choose location'}
                 </button>
               )
             )}
             <button
               className="btn danger"
-              onClick={async () => confirmAsk('Unternehmensprofil trennen? Gespeicherte Bewertungen bleiben, Antworten und Beiträge gehen dann nur noch bei Google.') && (await act(() => api.del(`/api/oauth/connections/${v.connection.id}`), "Disconnected")) && s.reload()}
+              onClick={async () => confirmAsk('Disconnect the Business Profile? Saved reviews stay. Replies and posts will only be possible on Google.') && (await act(() => api.del(`/api/oauth/connections/${v.connection.id}`), "Disconnected")) && s.reload()}
             >
               Disconnect</button>
           </div>
         </>
       )}
       <p className="muted small" style={{ marginBottom: 0 }}>
-        Google muss den Zugriff auf die Business Profile APIs für das Cloud-Projekt der Agentur freischalten (Antrag bei Google, meist einige Tage).
+        Google has to approve Business Profile API access for the agency’s Cloud project (a request to Google, usually a few days).
       </p>
     </div>
   );
@@ -155,8 +155,8 @@ export function GoogleReply({ review, onSaved, cfg }: { review: any; onSaved: (r
     }
   };
   const remove = async () => {
-    if (!confirmAsk('Antwort bei Google löschen?')) return;
-    const r = await act(() => api.del(`/api/google-reviews/${review.id}/reply`), 'Antwort gelöscht');
+    if (!confirmAsk('Delete the reply on Google?')) return;
+    const r = await act(() => api.del(`/api/google-reviews/${review.id}/reply`), 'Reply deleted');
     if (r) {
       setText('');
       onSaved(r);
@@ -167,10 +167,10 @@ export function GoogleReply({ review, onSaved, cfg }: { review: any; onSaved: (r
       <div className="g-reply g-draft">
         {!review.reply_text && draft && (
           <div className="muted small" style={{ marginBottom: 4 }}>
-            {isAiDraft(review, text) ? <Badge tone="purple">KI-Entwurf – bitte prüfen</Badge> : <Badge>draft</Badge>} Noch nicht veröffentlicht.
+            {isAiDraft(review, text) ? <Badge tone="purple">AI draft — please review</Badge> : <Badge>draft</Badge>} Not published yet.
           </div>
         )}
-        <Textarea value={text} onChange={setText} rows={4} placeholder={`Hallo ${review.author.split(' ')[0]}, danke für …`} autoFocus aria-label="Reply to the review" />
+        <Textarea value={text} onChange={setText} rows={4} placeholder={`Hi ${review.author.split(' ')[0]}, thanks for …`} autoFocus aria-label="Reply to the review" />
         <div className="actions" style={{ marginTop: 6 }}>
           <button className="btn small" disabled={busy || !text.trim()} onClick={save}>
             Reply publicly</button>
@@ -178,15 +178,15 @@ export function GoogleReply({ review, onSaved, cfg }: { review: any; onSaved: (r
             <button className="btn small secondary" disabled={busy || !text.trim() || text.trim() === draft.trim()} onClick={saveDraft}>
               Save draft</button>
           )}
-          <SuggestBar review={review} cfg={cfg} hasText={!!text.trim() && text !== review.reply_text} onText={(t, r) => (setText(t), onSaved(r))} label={text.trim() ? 'Neuer KI-Vorschlag' : "Suggest AI reply"} />
+          <SuggestBar review={review} cfg={cfg} hasText={!!text.trim() && text !== review.reply_text} onText={(t, r) => (setText(t), onSaved(r))} label={text.trim() ? 'New AI suggestion' : "Suggest AI reply"} />
           {!review.reply_text && draft && (
             <button className="btn small ghost" onClick={dropDraft}>
-              Entwurf verwerfen
+              Discard draft
             </button>
           )}
           <button className="btn small ghost" onClick={cancel}>
             Cancel</button>
-          <span className="muted small">{text.length}/4096 · sichtbar für alle auf Google</span>
+          <span className="muted small">{text.length}/4096 · visible to everyone on Google</span>
         </div>
       </div>
     );
@@ -201,7 +201,7 @@ export function GoogleReply({ review, onSaved, cfg }: { review: any; onSaved: (r
   return (
     <div className="g-reply">
       <div className="muted small">
-        Deine Antwort{review.reply_at ? ` · ${day(review.reply_at)}` : ''}{' '}
+        Your reply{review.reply_at ? ` · ${day(review.reply_at)}` : ''}{' '}
         <button className="btn small ghost" onClick={() => setEdit(true)}>
           Edit</button>
         <button className="btn small ghost" onClick={remove}>
@@ -220,7 +220,7 @@ export function GooglePostsPanel() {
   const [busy, setBusy] = useState(false);
   const publish = async () => {
     setBusy(true);
-    const r = await act(() => api.post('/api/google-reviews/posts', f), 'Beitrag veröffentlicht');
+    const r = await act(() => api.post('/api/google-reviews/posts', f), 'Post published');
     setBusy(false);
     if (r) {
       setF(empty);
@@ -230,17 +230,17 @@ export function GooglePostsPanel() {
   return (
     <div className="card">
       <h2>
-        <Icon name="send" /> Google-Beitrag
+        <Icon name="send" /> Google post
       </h2>
-      <Field label="Text" hint={`${f.summary.length}/1500 Zeichen`}>
-        <Textarea value={f.summary} onChange={(v) => setF({ ...f, summary: v })} rows={4} placeholder="Neu bei uns: …" />
+      <Field label="Text" hint={`${f.summary.length}/1500 characters`}>
+        <Textarea value={f.summary} onChange={(v) => setF({ ...f, summary: v })} rows={4} placeholder="New with us: …" />
       </Field>
       <div className="grid3">
-        <Field label="Bild-URL (optional)" hint="öffentlich erreichbar, https://">
-          <Input value={f.image_url} onChange={(v) => setF({ ...f, image_url: v })} placeholder="https://…/bild.jpg" />
+        <Field label="Image URL (optional)" hint="publicly reachable, https://">
+          <Input value={f.image_url} onChange={(v) => setF({ ...f, image_url: v })} placeholder="https://…/image.jpg" />
         </Field>
         <Field label="Button">
-          <Select value={f.cta_type} onChange={(v) => setF({ ...f, cta_type: v })} placeholder="kein Button" options={CTA} />
+          <Select value={f.cta_type} onChange={(v) => setF({ ...f, cta_type: v })} placeholder="no button" options={CTA} />
         </Field>
         {f.cta_type && f.cta_type !== 'CALL' && (
           <Field label="Button link">
@@ -263,17 +263,17 @@ export function GooglePostsPanel() {
                   <div className="muted small">
                     {p.source}
                     {p.cta_type ? ` · Button: ${CTA.find(([k]) => k === p.cta_type)?.[1] ?? p.cta_type}` : ''}
-                    {p.image_url ? ' · mit Bild' : ''}
+                    {p.image_url ? ' · with image' : ''}
                   </div>
                 </td>
                 <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                   <Badge tone={p.state === 'LIVE' ? 'green' : p.state === 'REJECTED' ? 'red' : 'gray'}>{p.state === 'LIVE' ? 'online' : p.state === 'REJECTED' ? 'abgelehnt' : p.state || 'gesendet'}</Badge>{' '}
                   {p.search_url && (
-                    <a className="btn small ghost" href={p.search_url} target="_blank" rel="noopener noreferrer" aria-label="Auf Google ansehen">
+                    <a className="btn small ghost" href={p.search_url} target="_blank" rel="noopener noreferrer" aria-label="View on Google">
                       <Icon name="external" size={14} />
                     </a>
                   )}
-                  <button className="btn small ghost" onClick={async () => confirmAsk('Beitrag bei Google löschen?') && (await act(() => api.del(`/api/google-reviews/posts/${p.id}`), "Deleted")) && posts.reload()}>
+                  <button className="btn small ghost" onClick={async () => confirmAsk('Delete this post on Google?') && (await act(() => api.del(`/api/google-reviews/posts/${p.id}`), "Deleted")) && posts.reload()}>
                     Delete</button>
                 </td>
               </tr>
@@ -281,7 +281,7 @@ export function GooglePostsPanel() {
           </tbody>
         </table>
       ) : posts.data ? (
-        <Empty>Noch keine Beiträge von hier. Tipp: Workflow-Aktion „Google-Beitrag erstellen“.</Empty>
+        <Empty>No posts from here yet. Tip: workflow action “Create Google post”.</Empty>
       ) : null}
     </div>
   );
@@ -291,24 +291,24 @@ export function GooglePostsPanel() {
 export function GooglePostStep({ step, set }: { step: any; set: (patch: any) => void }) {
   return (
     <>
-      <Field label="Beitragstext" hint={`${(step.body ?? '').length}/1500 Zeichen`}>
+      <Field label="Post text" hint={`${(step.body ?? '').length}/1500 characters`}>
         <Textarea value={step.body} onChange={(v) => set({ body: v })} rows={6} />
       </Field>
-      <Field label="Bild-URL (optional)" hint="öffentlich erreichbar, https://">
-        <Input value={step.image_url} onChange={(v) => set({ image_url: v })} placeholder="https://…/bild.jpg" />
+      <Field label="Image URL (optional)" hint="publicly reachable, https://">
+        <Input value={step.image_url} onChange={(v) => set({ image_url: v })} placeholder="https://…/image.jpg" />
       </Field>
       <div className="grid2">
         <Field label="Button">
-          <Select value={step.cta_type ?? ''} onChange={(v) => set({ cta_type: v })} placeholder="kein Button" options={CTA} />
+          <Select value={step.cta_type ?? ''} onChange={(v) => set({ cta_type: v })} placeholder="no button" options={CTA} />
         </Field>
         {step.cta_type && step.cta_type !== 'CALL' && (
-          <Field label="Button-Link (Platzhalter erlaubt)">
+          <Field label="Button link (placeholders allowed)">
             <Input value={step.cta_url} onChange={(v) => set({ cta_url: v })} placeholder="https://…" />
           </Field>
         )}
       </div>
       <p className="muted small">
-        Veröffentlicht sofort im Google-Unternehmensprofil dieses Sub-Accounts (verbinden unter <Link to="settings/reviews">Einstellungen → Bewertungen</Link>).
+        Publishes immediately on this sub-account’s Google Business Profile (connect under <Link to="settings/reviews">Settings → Reviews</Link>).
       </p>
       <MergeHint />
     </>

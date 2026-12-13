@@ -7,21 +7,21 @@ export function AgentStep({ step, set, customFields }: { step: any; set: (p: any
   const target = step.target ?? 'log';
   return (
     <>
-      <Field label="Agent" hint="Läuft mit den Rechten der Person, die ihn angelegt hat – nur in diesem Sub-Account.">
+      <Field label="Agent" hint="Runs with the permissions of the person who created it – only in this sub-account.">
         <Select value={step.agent_id} onChange={(v) => set({ agent_id: v })} placeholder="choose…" options={(agents.data ?? []).map((a) => [a.id, `${a.emoji} ${a.name}`] as [string, string])} />
       </Field>
-      <Field label="Auftrag" hint="Kontakt und Auslöser bekommt der Agent automatisch dazu.">
-        <Textarea value={step.prompt} onChange={(v) => set({ prompt: v })} rows={5} placeholder="z. B. Recherchiere die Firma von {{contact.first_name}} und lege eine Aufgabe für den Vertrieb an." />
+      <Field label="Task" hint="The agent automatically gets the contact and the trigger.">
+        <Textarea value={step.prompt} onChange={(v) => set({ prompt: v })} rows={5} placeholder="e.g. Look up the company of {{contact.first_name}} and create a task for sales." />
       </Field>
       <MergeHint />
-      <Field label="Antwort des Agenten">
+      <Field label="The agent’s answer">
         <Select
           value={target}
           onChange={(v) => set({ target: v })}
           options={[
-            ['log', 'Nur im Protokoll des Workflows'],
-            ['note', 'Als Notiz am Kontakt'],
-            ['field', 'In ein eigenes Feld schreiben'],
+            ['log', 'Only in the workflow log'],
+            ['note', 'As a note on the contact'],
+            ['field', 'Write into a custom field'],
           ]}
         />
       </Field>
@@ -30,7 +30,7 @@ export function AgentStep({ step, set, customFields }: { step: any; set: (p: any
           <Select value={step.field} onChange={(v) => set({ field: v })} placeholder="choose…" options={customFields.map((f: any) => [`custom.${f.key}`, f.label] as [string, string])} />
         </Field>
       )}
-      <p className="muted small">Aktionen, die eine Bestätigung brauchen (z. B. Nachrichten senden im Modus „Vor Änderungen fragen“), führt der Agent hier nicht aus – sie landen unter KI-Agenten → Freigaben. Kosten zählen aufs Monatslimit.</p>
+      <p className="muted small">Actions that need confirmation (for example sending messages in “Ask before changes” mode) are not run here – they land under AI agents → Approvals. Cost counts toward the monthly limit.</p>
     </>
   );
 }

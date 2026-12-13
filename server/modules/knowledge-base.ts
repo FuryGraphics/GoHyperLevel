@@ -172,7 +172,7 @@ export const knowledgeBaseModule: Module = {
     const page = (c: Center, o: { title: string; body: string; description?: string; canonical?: string; status?: number; noindex?: boolean; head?: string; flag?: string; hero?: string }): RawResult => {
       const robots = o.noindex || !c.indexable ? '<meta name="robots" content="noindex">' : '';
       const brand = c.logo ? `<img src="${escapeHtml(safeUrl(c.logo))}" alt="${escapeHtml(c.name)}">` : `<span class="mark">${escapeHtml(c.name.slice(0, 1).toUpperCase())}</span><span>${escapeHtml(c.title)}</span>`;
-      const doc = `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+      const doc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(o.title)}</title>${o.description ? `<meta name="description" content="${escapeHtml(o.description)}">` : ''}${robots}
 ${o.canonical ? `<link rel="canonical" href="${escapeHtml(o.canonical)}"><meta property="og:url" content="${escapeHtml(o.canonical)}">` : ''}
 <meta property="og:title" content="${escapeHtml(o.title)}">${o.description ? `<meta property="og:description" content="${escapeHtml(o.description)}">` : ''}<meta property="og:type" content="website"><meta name="theme-color" content="${c.color}">

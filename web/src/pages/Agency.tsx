@@ -42,11 +42,11 @@ const { UmzugAssistent } = lazyPages(() => import('./UmzugAssistent'), 'UmzugAss
 export function DomainBadge({ status }: { status?: { status: string; message?: string } }) {
   if (!status) return null;
   const map: Record<string, [string, any]> = {
-    active: ['HTTPS aktiv', 'green'],
-    pending_dns: ['wartet auf DNS', 'yellow'],
-    pending: ['wird eingerichtet', 'blue'],
-    unverified: ['nicht bestätigt', 'yellow'],
-    error: ['Fehler', 'red'],
+    active: ['HTTPS active', 'green'],
+    pending_dns: ['waiting on DNS', 'yellow'],
+    pending: ['setting up', 'blue'],
+    unverified: ['not verified', 'yellow'],
+    error: ['Error', 'red'],
   };
   const [label, tone] = map[status.status] ?? [status.status, 'gray'];
   return (
@@ -111,7 +111,7 @@ function NewClient({ snapshots, onClose, onDone }: { snapshots: any[]; onClose: 
       {login && (
         <>
           <div className="grid3">
-            <Field label="E-Mail">
+            <Field label="Email">
               <Input value={u.email} onChange={(v) => setU({ ...u, email: v })} />
             </Field>
             <Field label="Name">
@@ -277,33 +277,33 @@ function Snapshots() {
     } catch {
       /* the server reports bad files */
     }
-    const r = await act(() => api.post('/api/snapshots/import', { name, data: text }), 'Snapshot importiert');
+    const r = await act(() => api.post('/api/snapshots/import', { name, data: text }), 'Snapshot imported');
     if (r) list.reload();
   };
   return (
     <>
       <SnapshotTemplates />
-      <p className="muted">Ein Snapshot ist ein Startpaket: Websites mit Blog-Beiträgen, Funnels, Formulare, Kalender, Workflows, Pipelines, Vorlagen, Produkte, eigene Felder, Kurse (Module & Lektionen) und die Struktur der Community-Gruppen eines Sub-Accounts – ohne Kontakte, Kursteilnehmer oder Community-Beiträge. Damit legst du neue Kunden in Sekunden an.</p>
+      <p className="muted">A snapshot is a starter pack: websites with blog posts, funnels, forms, calendars, workflows, pipelines, templates, products, custom fields, courses (modules and lessons), and the community group structure of a sub-account — without contacts, course members, or community posts. You can spin up new clients in seconds.</p>
       <p className="muted">
-        <b>Wissen mitnehmen</b> packt zusätzlich das Gelernte ein: KI-Agenten mit ihren Anweisungen, ihr Gedächtnis und gemerkte Notizen, das Wiki, die Hilfe-Artikel und eine Learnings-Seite aus deinen Zahlen (beste Betreffzeilen, Lead-Quellen, Kanäle). Ideal für ein neues Land oder eine neue Marke – beim Anwenden lässt sich alles übersetzen. Solche Snapshots enthalten internes Wissen: nicht an Kunden weitergeben.
+        <b>Include knowledge</b> also packs what the account has learned: AI agents with their instructions, their memory and saved notes, the wiki, help articles, and a learnings page from your numbers (best subject lines, lead sources, channels). Useful for a new country or a new brand — you can translate everything when you apply it. These snapshots contain internal knowledge: don’t hand them to clients.
       </p>
       <div className="card row" style={{ alignItems: 'flex-end' }} data-tour="snapshots-create">
-        <Field label="Aus Sub-Account">
+        <Field label="From sub-account">
           <Select value={src} onChange={setSrc} options={session.locations.map((l) => [l.id, l.name])} />
         </Field>
         <div className="grow">
           <Field label="Name">
-            <Input value={nameV} onChange={setName} placeholder="z. B. Handwerker-Website" />
+            <Input value={nameV} onChange={setName} placeholder="e.g. Contractor website" />
           </Field>
         </div>
-        <button className="btn" style={{ marginBottom: 12 }} onClick={() => act(() => api.post('/api/snapshots', { location_id: src, name: nameV, include_knowledge: knowledge }), 'Snapshot erstellt').then(() => (setName(''), list.reload()))}>
-          Snapshot erstellen
+        <button className="btn" style={{ marginBottom: 12 }} onClick={() => act(() => api.post('/api/snapshots', { location_id: src, name: nameV, include_knowledge: knowledge }), 'Snapshot created').then(() => (setName(''), list.reload()))}>
+          Create snapshot
         </button>
         <div style={{ marginBottom: 12 }}>
-          <Check checked={knowledge} onChange={setKnowledge} label="Wissen mitnehmen" />
+          <Check checked={knowledge} onChange={setKnowledge} label="Include knowledge" />
         </div>
         <label className="btn secondary" style={{ marginBottom: 12 }}>
-          JSON importieren
+          Import JSON
           <input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importFile(e.target.files[0])} />
         </label>
       </div>
@@ -314,7 +314,7 @@ function Snapshots() {
               <tr>
                 <th>Name</th>
                 <th>Content</th>
-                <th>Erstellt</th>
+                <th>Created</th>
                 <th></th>
               </tr>
             </thead>
@@ -326,24 +326,24 @@ function Snapshots() {
                     {s.description && <div className="muted small">{s.description}</div>}
                   </td>
                   <td className="small">
-                    {s.summary.funnels} Websites/Funnels ({s.summary.pages} Seiten) · {s.summary.forms} Formulare · {s.summary.calendars} Kalender · {s.summary.workflows} Workflows · {s.summary.pipelines} Pipelines · {s.summary.templates} Templates{s.summary.blog_posts ? ` · ${s.summary.blog_posts} Blog-Beiträge` : ''}
-                    {s.summary.courses ? ` · ${s.summary.courses} Kurse (${s.summary.lessons} Lektionen)` : ''}
-                    {s.summary.community_groups ? ` · ${s.summary.community_groups} Community-Gruppen` : ''}
+                    {s.summary.funnels} websites/funnels ({s.summary.pages} pages) · {s.summary.forms} forms · {s.summary.calendars} calendars · {s.summary.workflows} workflows · {s.summary.pipelines} pipelines · {s.summary.templates} templates{s.summary.blog_posts ? ` · ${s.summary.blog_posts} blog posts` : ''}
+                    {s.summary.courses ? ` · ${s.summary.courses} courses (${s.summary.lessons} lessons)` : ''}
+                    {s.summary.community_groups ? ` · ${s.summary.community_groups} community groups` : ''}
                     {hasKnowledge(s) && (
                       <div className="muted">
-                        Knowledge:{s.summary.agents} KI-Agenten · {s.summary.memories} Notizen · {s.summary.wiki_pages} Wiki-Seiten · {s.summary.kb_articles} Help articles{s.summary.learnings ? ' · Learnings-Seite' : ''}
+                        Knowledge: {s.summary.agents} AI agents · {s.summary.memories} notes · {s.summary.wiki_pages} wiki pages · {s.summary.kb_articles} help articles{s.summary.learnings ? ' · learnings page' : ''}
                       </div>
                     )}
                   </td>
                   <td className="muted">{dt(s.created_at)}</td>
                   <td className="actions">
                     <button className="btn small" onClick={() => (setApply(s), setTarget(''), setLang(''))}>
-                      Anwenden
+                      Apply
                     </button>
                     <a className="btn small secondary" href={`/api/snapshots/${s.id}/download`}>
                       Download
                     </a>
-                    <button className="btn small ghost" onClick={() => confirmAsk('Snapshot löschen?') && act(() => api.del(`/api/snapshots/${s.id}`)).then(list.reload)}>
+                    <button className="btn small ghost" onClick={() => confirmAsk('Delete this snapshot?') && act(() => api.del(`/api/snapshots/${s.id}`)).then(list.reload)}>
                       Delete</button>
                   </td>
                 </tr>
@@ -352,11 +352,11 @@ function Snapshots() {
           </table>
         </div>
       ) : (
-        <Empty>Noch keine Snapshots. Bau einen Muster-Kunden mit Website & Workflows auf und speichere ihn als Vorlage.</Empty>
+        <Empty>No snapshots yet. Build a sample client with a website and workflows, then save it as a template.</Empty>
       )}
       {apply && (
         <Modal
-          title={`„${apply.name}“ anwenden`}
+          title={`Apply “${apply.name}”`}
           onClose={() => setApply(null)}
           footer={
             <button
@@ -365,8 +365,8 @@ function Snapshots() {
               onClick={async () => {
                 const r = await act(() => api.post(`/api/snapshots/${apply.id}/apply`, { location_id: target, activate_workflows: activate, translate_to: lang }));
                 if (r) {
-                  const k = hasKnowledge(apply) ? `, ${r.knowledge_agents ?? 0} KI-Agenten, ${r.knowledge_wiki ?? 0} Wiki-Seiten${r.translated ? `, ${r.translated} Texte übersetzt` : ''}` : '';
-                  toast(`Kopiert: ${r.funnels.length} Websites/Funnels, ${r.forms.length} Formulare, ${r.workflows.length} Workflows${k}`);
+                  const k = hasKnowledge(apply) ? `, ${r.knowledge_agents ?? 0} AI agents, ${r.knowledge_wiki ?? 0} wiki pages${r.translated ? `, ${r.translated} texts translated` : ''}` : '';
+                  toast(`Copied: ${r.funnels.length} websites/funnels, ${r.forms.length} forms, ${r.workflows.length} workflows${k}`);
                   setApply(null);
                 }
               }}
@@ -374,14 +374,14 @@ function Snapshots() {
               Add</button>
           }
         >
-          <p className="muted">Fügt alles als Kopie zum Sub-Account hinzu. Bestehendes bleibt unverändert.</p>
+          <p className="muted">Adds everything as a copy in the sub-account. Existing content stays as it is.</p>
           <Field label="Target sub-account">
             <Select value={target} onChange={setTarget} placeholder="choose…" options={session.locations.map((l) => [l.id, l.name])} />
           </Field>
-          <Check checked={activate} onChange={setActivate} label="Workflows gleich aktivieren" />
+          <Check checked={activate} onChange={setActivate} label="Turn workflows on right away" />
           {hasKnowledge(apply) && (
-            <Field label="Wissen übersetzen in" hint="Agenten-Anweisungen, Notizen, Wiki, Hilfe-Artikel und Learnings – mit dem KI-Assistenten des Ziel-Sub-Accounts (kostet KI-Guthaben). Leer: unverändert übernehmen.">
-              <Select value={lang} onChange={setLang} options={[['', '– nicht übersetzen –'], ['Englisch', 'Englisch'], ['Französisch', 'Französisch'], ['Spanisch', 'Spanisch'], ['Italienisch', 'Italienisch'], ['Niederländisch', 'Niederländisch'], ['Polnisch', 'Polnisch'], ['Deutsch', 'Deutsch']]} />
+            <Field label="Translate knowledge into" hint="Agent instructions, notes, wiki, help articles, and learnings — using the destination sub-account’s AI assistant (uses AI credit). Leave blank to copy them unchanged.">
+              <Select value={lang} onChange={setLang} options={[['', 'Don’t translate'], ['Englisch', 'English'], ['Französisch', 'French'], ['Spanisch', 'Spanish'], ['Italienisch', 'Italian'], ['Niederländisch', 'Dutch'], ['Polnisch', 'Polish'], ['Deutsch', 'German']]} />
             </Field>
           )}
         </Modal>
@@ -397,15 +397,15 @@ function Domains() {
   return (
     <>
       <div className="card" data-tour="domains-howto">
-        <h2>So kommt eine Kundendomain online</h2>
+        <h2>How a client domain goes live</h2>
         <ol>
-          <li>Beim Kunden unter Funnels & Websites → Einstellungen & Domain die Domain eintragen (z. B. <code>malerbetrieb-meier.de</code>).</li>
+          <li>On the client, under Funnels & websites → Settings & domain, enter the domain (for example <code>malerbetrieb-meier.de</code>).</li>
           <li>
-            Beim Domain-Anbieter einen <strong>A-Record</strong> auf <code>{server_ip || "the server IP"}</code> setzen – für <code>@</code> und <code>www</code>.
+            At the domain provider, point an <strong>A record</strong> at <code>{server_ip || "the server IP"}</code> — for <code>@</code> and <code>www</code>.
           </li>
-          <li>Fertig: Innerhalb weniger Minuten richtet der Domain-Agent nginx und das SSL-Zertifikat ein. Der Status steht unten.</li>
+          <li>That’s it. Within a few minutes the domain agent sets up nginx and the SSL certificate. The status is listed below.</li>
         </ol>
-        {!agent && <p style={{ color: 'var(--red)' }}>Der Domain-Agent ist auf diesem Server nicht eingerichtet (PGHL_AGENT_TOKEN fehlt) – Domains müssen dann von Hand im Proxy eingetragen werden.</p>}
+        {!agent && <p style={{ color: 'var(--red)' }}>The domain agent is not set up on this server (PGHL_AGENT_TOKEN is missing) — domains then have to be added in the proxy by hand.</p>}
       </div>
       <div className="table-wrap" style={{ marginTop: 12 }} data-tour="domains-list">
         <table className="t">
@@ -427,7 +427,7 @@ function Domains() {
                   </a>
                   {x.alias && <div className="muted small">+ {x.alias}</div>}
                 </td>
-                <td>{x.kind === 'app' ? 'Agentur-App' : 'Website/Funnel'}</td>
+                <td>{x.kind === 'app' ? 'Agency app' : 'Website/funnel'}</td>
                 <td>{x.location ?? '–'}</td>
                 <td>
                   <DomainBadge status={x} />
@@ -438,7 +438,7 @@ function Domains() {
             ))}
           </tbody>
         </table>
-        {!domains.length && <Empty>Noch keine eigenen Domains.</Empty>}
+        {!domains.length && <Empty>No custom domains yet.</Empty>}
       </div>
       <p>
         <button className="btn small secondary" onClick={() => data.reload()}>
@@ -466,42 +466,42 @@ function BrandingSettings({ locationId, onSaved }: { locationId?: string; onSave
     <div className="row" style={{ alignItems: 'flex-start' }}>
       <div className="card" style={{ flex: '2 1 420px' }} data-tour="branding-form">
         <div className="grid2">
-          <Field label={locationId ? 'App-Name für diesen Kunden' : 'Name deiner Agentur / App'}>
+          <Field label={locationId ? 'App name for this client' : 'Your agency / app name'}>
             <Input value={v.name} onChange={(x) => set({ name: x })} placeholder={fb.name} />
           </Field>
           <Field label="Brand colour">
             <input type="color" value={shown.color} onChange={(e) => set({ color: e.target.value })} />
             {locationId && v.color && (
               <button className="btn small secondary" onClick={() => set({ color: '' })}>
-                Agentur-Farbe
+                Agency color
               </button>
             )}
           </Field>
         </div>
-        <h3 style={{ margin: '4px 0 8px' }}>Logos und Favicon</h3>
+        <h3 style={{ margin: '4px 0 8px' }}>Logos and favicon</h3>
         <LogoSet v={v as Branding} fb={fb} set={set} client={!!locationId} />
-        <MoreFields id="agency-branding-login" label="Texte der Login-Seite" values={[v.login_title, v.login_text, v.support_email]}>
-          <Field label="Login: Überschrift">
-            <Input value={v.login_title} onChange={(x) => set({ login_title: x })} placeholder={`Anmelden bei ${shown.name}`} />
+        <MoreFields id="agency-branding-login" label="Sign-in page text" values={[v.login_title, v.login_text, v.support_email]}>
+          <Field label="Sign-in: heading">
+            <Input value={v.login_title} onChange={(x) => set({ login_title: x })} placeholder={`Sign in to ${shown.name}`} />
           </Field>
-          <Field label="Login: Text">
-            <Textarea value={v.login_text} onChange={(x) => set({ login_text: x })} rows={2} placeholder="Willkommen in deinem Kundenportal." />
+          <Field label="Sign-in: text">
+            <Textarea value={v.login_text} onChange={(x) => set({ login_text: x })} rows={2} placeholder="Welcome to your client portal." />
           </Field>
-          <Field label="Support-E-Mail (auf der Login-Seite)">
+          <Field label="Support email (on the sign-in page)">
             <Input value={v.support_email} onChange={(x) => set({ support_email: x })} />
           </Field>
         </MoreFields>
         <Field
           tour="branding-domain"
-          label={locationId ? 'Login-Domain des Kunden (optional)' : 'Eigene App-Domain'}
+          label={locationId ? 'Client sign-in domain (optional)' : 'Your own app domain'}
           hint={
             locationId ? (
               <>
-                z. B. <code>crm.kunde.de</code> – A-Record auf <code>{info.data?.server_ip || "the server IP"}</code>. Die Login-Seite dort zeigt das Branding des Kunden.
+                For example <code>crm.kunde.de</code> — A record pointing at <code>{info.data?.server_ip || "the server IP"}</code>. The sign-in page there shows this client’s branding.
               </>
             ) : (
               <>
-                z. B. <code>app.deine-agentur.de</code> – A-Record auf <code>{info.data?.server_ip || "the server IP"}</code>. Kunden loggen sich dann dort ein, und Links in Mails (Buchung, Rechnung) nutzen diese Domain, sobald HTTPS aktiv ist.
+                For example <code>app.deine-agentur.de</code> — A record pointing at <code>{info.data?.server_ip || "the server IP"}</code>. Clients then sign in there, and links in emails (booking, invoice) use this domain once HTTPS is active.
               </>
             )
           }
@@ -513,7 +513,7 @@ function BrandingSettings({ locationId, onSaved }: { locationId?: string; onSave
           <button
             className="btn"
             onClick={async () => {
-              const r = await act(() => api.patch(url, v), 'Branding gespeichert');
+              const r = await act(() => api.patch(url, v), 'Branding saved');
               if (r) {
                 b.setData(r);
                 if (onSaved) onSaved();
@@ -527,7 +527,7 @@ function BrandingSettings({ locationId, onSaved }: { locationId?: string; onSave
       <div className="card" style={{ flex: '1 1 260px' }} data-tour="branding-preview">
         <h2>Preview</h2>
         <LogoPreview shown={{ ...merged, name: shown.name, color: shown.color }} />
-        <p className="muted small">{locationId ? 'Das sehen die Logins dieses Kunden. Leere Felder = dein Agentur-Branding.' : '„HyperLevel“ taucht danach nirgends mehr auf – auch nicht für Kunden-Logins.'}</p>
+        <p className="muted small">{locationId ? 'This is what this client’s logins see. Empty fields use your agency branding.' : '“HyperLevel” no longer appears anywhere after this — including on client logins.'}</p>
       </div>
     </div>
     <BrandingLook locationId={locationId} />
@@ -546,12 +546,12 @@ function Integrations() {
     <div className="row" style={{ alignItems: 'flex-start' }}>
       <div className="card" style={{ flex: '1 1 340px' }} data-tour="integrations-postiz">
         <h2>Postiz (Social Planner) <SignupLink id="postiz" /></h2>
-        <p className="muted small">Postiz veröffentlicht die Posts. Deine Kunden planen im Social Planner, ohne Postiz zu sehen.</p>
+        <p className="muted small">Postiz publishes the posts. Your clients plan in the Social Planner without seeing Postiz.</p>
         <Field label="Address">
           <Input value={url ?? v.url} onChange={setUrl} placeholder="https://postiz.deine-domain.de" />
         </Field>
-        <Field label="API key" hint="Postiz → Einstellungen → Public API">
-          <Input type="password" value={key} onChange={setKey} placeholder={v.key_set ? '•••••••• (gespeichert)' : ''} autoComplete="off" />
+        <Field label="API key" hint="Postiz → Settings → Public API">
+          <Input type="password" value={key} onChange={setKey} placeholder={v.key_set ? '•••••••• (saved)' : ''} autoComplete="off" />
         </Field>
         <p>
           <button
@@ -561,15 +561,15 @@ function Integrations() {
               if (r) (setKey(''), setUrl(null), s.reload());
             }}
           >
-            Speichern & testen
+            Save & test
           </button>{' '}
-          {v.key_set && (v.connected ? <Badge tone="green">verbunden</Badge> : <Badge tone="red">{v.error || 'nicht erreichbar'}</Badge>)}
+          {v.key_set && (v.connected ? <Badge tone="green">connected</Badge> : <Badge tone="red">{v.error || 'unreachable'}</Badge>)}
         </p>
       </div>
       {v.connected && (
         <div className="card" style={{ flex: '2 1 480px' }}>
-          <h2>Kanäle → Projekte</h2>
-          <p className="muted small">Ein Kanal kann mehreren Projekten dienen (z. B. dein X-Account für die Agentur und ein Produkt). Verbindet ein Kunde selbst einen Kanal, wird er automatisch zugeordnet.</p>
+          <h2>Channels → projects</h2>
+          <p className="muted small">One channel can serve several projects (for example your X account for the agency and a product). When a client connects a channel themselves, it is assigned automatically.</p>
           {v.channels.length ? (
             <table className="t">
               <tbody>
@@ -577,7 +577,7 @@ function Integrations() {
                   <tr key={c.id}>
                     <td>
                       <strong>{c.name}</strong> <span className="muted small">{c.identifier}{c.profile ? ` · ${c.profile}` : ''}</span>
-                      {!c.supported && <div className="muted small">Planen nur in Postiz (Video/Newsletter)</div>}
+                      {!c.supported && <div className="muted small">Schedule only in Postiz (video/newsletter)</div>}
                     </td>
                     <td style={{ width: 280 }}>
                       <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
@@ -587,7 +587,7 @@ function Integrations() {
                             <button
                               className="btn small ghost"
                               style={{ padding: '0 4px' }}
-                              aria-label="Zuordnung entfernen"
+                              aria-label="Remove assignment"
                               onClick={async () => (await act(() => api.put(`/api/agency/social/channels/${c.id}`, { location_ids: c.location_ids.filter((x: string) => x !== id) }), "Removed")) && s.reload()}
                             >
                               ✕
@@ -597,9 +597,9 @@ function Integrations() {
                       </div>
                       <Select
                         value=""
-                        placeholder="+ Projekt zuordnen"
+                        placeholder="+ Assign project"
                         onChange={async (loc) => {
-                          if (loc && (await act(() => api.put(`/api/agency/social/channels/${c.id}`, { location_ids: [...(c.location_ids ?? []), loc] }), 'Zugeordnet'))) s.reload();
+                          if (loc && (await act(() => api.put(`/api/agency/social/channels/${c.id}`, { location_ids: [...(c.location_ids ?? []), loc] }), 'Assigned'))) s.reload();
                         }}
                         options={locs.data!.filter((l: any) => !(c.location_ids ?? []).includes(l.id)).map((l: any) => [l.id, l.name])}
                       />
@@ -609,7 +609,7 @@ function Integrations() {
               </tbody>
             </table>
           ) : (
-            <Empty>In Postiz sind noch keine Kanäle verbunden.</Empty>
+            <Empty>No channels are connected in Postiz yet.</Empty>
           )}
         </div>
       )}

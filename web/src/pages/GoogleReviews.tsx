@@ -11,11 +11,11 @@ import { SortableGrid } from '../sortable/Sortable';
 /** Google reviews: panel on the Bewertungen page and the connection settings. */
 
 const stars = (n: number) => '★'.repeat(Math.round(n)) + '☆'.repeat(5 - Math.round(n));
-const de = (n: number, digits = 1) => n.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const de = (n: number, digits = 1) => n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
 /** Small trend line: history in the muted ink, the latest value in the accent; every point has a hover title. */
 function Sparkline({ points, label, format }: { points: { day: string; v: number }[]; label: string; format: (v: number) => string }) {
-  if (points.length < 2) return <div className="muted small">Verlauf ab dem nächsten Abruf</div>;
+  if (points.length < 2) return <div className="muted small">Trend starts with the next fetch</div>;
   const w = 160;
   const h = 34;
   const pad = 4;
@@ -26,7 +26,7 @@ function Sparkline({ points, label, format }: { points: { day: string; v: number
   const y = (v: number) => (max === min ? h / 2 : h - pad - ((v - min) / (max - min)) * (h - pad * 2));
   const last = points[points.length - 1];
   return (
-    <svg className="spark" viewBox={`0 0 ${w} ${h}`} width="100%" height={h} role="img" aria-label={`${label}: ${format(points[0].v)} am ${day(points[0].day)} bis ${format(last.v)} am ${day(last.day)}`}>
+    <svg className="spark" viewBox={`0 0 ${w} ${h}`} width="100%" height={h} role="img" aria-label={`${label}: ${format(points[0].v)} on ${day(points[0].day)} to ${format(last.v)} on ${day(last.day)}`}>
       <polyline points={points.map((p, i) => `${x(i)},${y(p.v)}`).join(' ')} fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={x(points.length - 1)} cy={y(last.v)} r="4" fill="var(--brand)" stroke="var(--panel)" strokeWidth="2" />
       {points.map((p, i) => (
@@ -45,7 +45,7 @@ function Delta({ value, unit, since, digits = 0 }: { value: number | undefined; 
   return (
     <span className={`delta ${flat ? '' : up ? 'up' : 'down'}`}>
       {!flat && <Icon name={up ? 'trendUp' : 'trendDown'} size={13} />} {up ? '+' : ''}
-      {de(value, digits)} {unit} seit {day(since)}
+      {de(value, digits)} {unit} since {day(since)}
     </span>
   );
 }
@@ -59,7 +59,7 @@ export function GoogleReviewsPanel() {
   if (!g.configured) {
     return (
       <div className="card google-connect" data-tour="google-panel">
-        <Icon name="place" /> <strong>Google-Bewertungen hier anzeigen:</strong> Sterne, Anzahl und neue Rezensionen deines Google-Unternehmensprofils, täglich aktualisiert – mit verbundenem Profil auch antworten und Beiträge veröffentlichen.{' '}
+        <Icon name="place" /> <strong>Show Google reviews here:</strong> stars, count, and new reviews from your Google Business Profile, updated daily — and reply and publish posts when the profile is connected.{' '}
         <Link to="settings/reviews">Connect now</Link>
       </div>
     );
@@ -73,11 +73,11 @@ export function GoogleReviewsPanel() {
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h2 style={{ marginBottom: 2 }}>
-            Google <Badge tone="blue">{g.place?.name || 'Unternehmensprofil'}</Badge>
+            Google <Badge tone="blue">{g.place?.name || 'Business Profile'}</Badge>
           </h2>
           <div className="muted small">
             {g.place?.address}
-            {g.last_sync_at ? ` · zuletzt abgerufen ${dt(g.last_sync_at)}` : ''}
+            {g.last_sync_at ? ` · last fetched ${dt(g.last_sync_at)}` : ''}
             {g.last_error ? <span style={{ color: 'var(--red)' }}> · {g.last_error}</span> : null}
           </div>
         </div>
@@ -89,19 +89,19 @@ export function GoogleReviewsPanel() {
               setBusy(true);
               const r = await act(() => api.post('/api/google-reviews/sync'));
               setBusy(false);
-              if (r) toast(r.new ? `${r.new} neue Bewertung${r.new === 1 ? '' : 'en'}` : 'Aktuell – nichts Neues');
+              if (r) toast(r.new ? `${r.new} new review${r.new === 1 ? '' : 's'}` : 'Up to date — nothing new');
               void data.reload();
             }}
           >
-            <Icon name="refresh" size={14} /> Jetzt abrufen
+            <Icon name="refresh" size={14} /> Fetch now
           </button>
           {g.place && (
             <>
               <a className="btn small secondary" href={g.place.reviews_url} target="_blank" rel="noopener noreferrer">
-                <Icon name="external" size={14} /> Auf Google ansehen
+                <Icon name="external" size={14} /> View on Google
               </a>
               <a className="btn small secondary" href={g.place.manage_url} target="_blank" rel="noopener noreferrer">
-                Unternehmensprofil
+                Business Profile
               </a>
             </>
           )}
@@ -109,17 +109,17 @@ export function GoogleReviewsPanel() {
       </div>
       <SortableGrid id="google-reviews.stats" className="stats" style={{ marginTop: 12 }}>
         <Stat
-          label="Google-Bewertung"
+          label="Google rating"
           value={g.rating != null ? `${de(g.rating)} ★` : '–'}
           sub={
             <>
               <Delta value={g.change?.rating} unit="★" since={g.change?.since} digits={1} />
-              <Sparkline points={trend.map((t) => ({ day: t.day, v: t.rating }))} label="Durchschnitt" format={(v) => `${de(v)} ★`} />
+              <Sparkline points={trend.map((t) => ({ day: t.day, v: t.rating }))} label="Average" format={(v) => `${de(v)} ★`} />
             </>
           }
         />
         <Stat
-          label="Bewertungen auf Google"
+          label="Reviews on Google"
           value={g.total ?? '–'}
           sub={
             <>
@@ -136,7 +136,7 @@ export function GoogleReviewsPanel() {
             <div key={r.id} className={`g-review${r.rating <= 3 ? ' low' : ''}`}>
               <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                 <span>
-                  <span className="g-stars" aria-label={`${r.rating} von 5 Sternen`}>
+                  <span className="g-stars" aria-label={`${r.rating} of 5 stars`}>
                     {stars(r.rating)}
                   </span>{' '}
                   {r.author_url ? (
@@ -152,18 +152,18 @@ export function GoogleReviewsPanel() {
                   <Badge>Google</Badge>
                   {r.contact_id && <Link to={`contacts/${r.contact_id}`}>Contact</Link>}
                   {!(business && String(r.review_key).startsWith('accounts/')) && (
-                    <a className="btn small secondary" href={r.link} target="_blank" rel="noopener noreferrer" title="Öffnet die Bewertung auf Google – als Inhaber des Profils kannst du dort antworten">
-                      Auf Google antworten
+                    <a className="btn small secondary" href={r.link} target="_blank" rel="noopener noreferrer" title="Opens the review on Google — as the profile owner you can reply there">
+                      Reply on Google
                     </a>
                   )}
                 </span>
               </div>
-              {r.text ? <p style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{r.text}</p> : <p className="muted small" style={{ margin: '6px 0 0' }}>(ohne Text)</p>}
+              {r.text ? <p style={{ margin: '6px 0 0', whiteSpace: 'pre-wrap' }}>{r.text}</p> : <p className="muted small" style={{ margin: '6px 0 0' }}>(no text)</p>}
               {business && String(r.review_key).startsWith('accounts/') ? (
                 <GoogleReply review={r} onSaved={replaced} cfg={replyCfg.data} />
               ) : r.reply_text ? (
                 <div className="g-reply">
-                  <div className="muted small">Antwort des Inhabers</div>
+                  <div className="muted small">Owner’s reply</div>
                   <p style={{ margin: '2px 0 0', whiteSpace: 'pre-wrap' }}>{r.reply_text}</p>
                 </div>
               ) : (
@@ -173,12 +173,12 @@ export function GoogleReviewsPanel() {
           ))}
         </div>
       ) : (
-        <p className="muted">Noch keine Rezensionen abgerufen.</p>
+        <p className="muted">No reviews fetched yet.</p>
       )}
       <p className="muted small" style={{ marginBottom: 0 }}>
         {business
-          ? `Über das verbundene Unternehmensprofil (${g.business.account_email}): alle Rezensionen, täglich aktualisiert. Antworten erscheinen sofort öffentlich auf Google.`
-          : 'Google gibt pro Abruf höchstens 5 Rezensionen heraus (die relevantesten); neue sammeln sich hier täglich an. Antworten geht im Google-Unternehmensprofil – oder hier, wenn es unter Einstellungen → Bewertungen verbunden ist.'}
+          ? `Through the connected Business Profile (${g.business.account_email}): every review, updated daily. Replies appear publicly on Google right away.`
+          : 'Google returns at most 5 reviews per fetch (the most relevant ones); new ones collect here daily. Reply in the Google Business Profile — or here, once it’s connected under Settings → Reviews.'}
       </p>
     </div>
     {business && <GooglePostsPanel />}
@@ -207,28 +207,28 @@ export function GoogleReviewSettings() {
     setBusy('');
     if (!r) return;
     data.setData(r);
-    if (r.sync?.error) toast(`Gespeichert, aber der Abruf klappte nicht: ${r.sync.error}`);
-    else if (r.sync) toast(`Verbunden: ${String(r.sync.rating ?? '–').replace('.', ',')} ★ aus ${r.sync.total ?? 0} Bewertungen`);
+    if (r.sync?.error) toast(`Saved, but the fetch failed: ${r.sync.error}`);
+    else if (r.sync) toast(`Connected: ${r.sync.rating ?? '–'} ★ from ${r.sync.total ?? 0} reviews`);
     else toast("Saved");
   };
   return (
     <div className="card" style={{ maxWidth: 720 }} data-tour="google-places">
       <h2>
-        <Icon name="place" size={18} /> Google-Bewertungen
+        <Icon name="place" size={18} /> Google reviews
       </h2>
       <p className="muted small">
-        Holt einmal am Tag Sterne, Anzahl und die neuesten Rezensionen deines Google-Unternehmensprofils (Places API). Neue Bewertungen bis 3★ gehen als E-Mail ans Team und können Workflows starten
-        (Auslöser „Neue Google-Bewertung“).
+        Once a day, fetches the stars, the count, and the latest reviews of your Google Business Profile (Places API). New reviews of 3★ or lower are emailed to the team and can start workflows
+        (trigger “New Google review”).
       </p>
-      <Field label="Google Places API-Schlüssel" hint={<>Google Cloud Console → APIs & Dienste → „Places API (New)“ aktivieren → Anmeldedaten → API-Schlüssel erstellen und auf die Places API beschränken. Wird verschlüsselt gespeichert. <SignupLink id="google_cloud" /></>}>
+      <Field label="Google Places API key" hint={<>Google Cloud Console → APIs & Services → enable “Places API (New)” → Credentials → create an API key and restrict it to the Places API. Stored encrypted. <SignupLink id="google_cloud" /></>}>
         <Input type="password" value={key} onChange={setKey} placeholder="AIza…" autoComplete="new-password" />
       </Field>
-      <Field label="Place ID" hint={s.place_name ? `${s.place_name}${s.place_address ? ` · ${s.place_address}` : ''}` : 'Mit „Place ID finden“ suchen oder direkt eintragen (beginnt meist mit ChIJ).'}>
+      <Field label="Place ID" hint={s.place_name ? `${s.place_name}${s.place_address ? ` · ${s.place_address}` : ''}` : 'Search with Find Place ID, or paste it directly (it usually starts with ChIJ).'}>
         <Input value={placeId} onChange={setPlaceId} placeholder="ChIJ…" />
       </Field>
       <div className="row" style={{ alignItems: 'center' }}>
         <div className="grow">
-          <Input value={query} onChange={setQuery} placeholder="Firmenname und Ort, z. B. Malerei Muster Berlin" onKeyDown={(e) => e.key === 'Enter' && query && document.getElementById('g-find')?.click()} />
+          <Input value={query} onChange={setQuery} placeholder="Business name and city, e.g. Sample Painting Berlin" onKeyDown={(e) => e.key === 'Enter' && query && document.getElementById('g-find')?.click()} />
         </div>
         <button
           id="g-find"
@@ -241,7 +241,7 @@ export function GoogleReviewSettings() {
             if (r) setFound(r);
           }}
         >
-          Place ID finden
+          Find Place ID
         </button>
       </div>
       {found && (
@@ -268,7 +268,7 @@ export function GoogleReviewSettings() {
                 Apply</button>
             </div>
           ))}
-          {!found.length && <p className="muted small">Nichts gefunden – anders schreiben oder den Ort ergänzen.</p>}
+          {!found.length && <p className="muted small">Nothing found — try different wording or add the city.</p>}
         </div>
       )}
       <div className="actions" style={{ marginTop: 12 }}>
@@ -277,13 +277,13 @@ export function GoogleReviewSettings() {
         {s.api_key_set && s.place_id && (
           <button
             className="btn danger"
-            onClick={async () => confirmAsk('Google-Bewertungen trennen? Gespeicherte Google-Rezensionen und der Verlauf werden gelöscht.') && (await act(() => api.del('/api/google-reviews/settings'), "Disconnected")) && data.reload()}
+            onClick={async () => confirmAsk('Disconnect Google reviews? Saved Google reviews and the history will be deleted.') && (await act(() => api.del('/api/google-reviews/settings'), "Disconnected")) && data.reload()}
           >
             Disconnect</button>
         )}
         {s.last_sync_at && (
           <span className="muted small">
-            Zuletzt abgerufen {dt(s.last_sync_at)}
+            Last fetched {dt(s.last_sync_at)}
             {s.last_error ? <span style={{ color: 'var(--red)' }}> – {s.last_error}</span> : ' ✓'}
           </span>
         )}
@@ -291,13 +291,13 @@ export function GoogleReviewSettings() {
       {s.write_review_url && (
         <>
           <hr />
-          <Field label="Direktlink „Bewertung schreiben“" hint="Für „Öffentliches Bewertungsprofil“ oben: zufriedene Kunden landen damit direkt im Google-Bewertungsformular.">
-            <ShareLink url={s.write_review_url} title="Google-Bewertung schreiben" />
+          <Field label="Direct “Write a review” link" hint="For the public review profile above: happy customers land straight in Google’s review form.">
+            <ShareLink url={s.write_review_url} title="Write a Google review" />
           </Field>
         </>
       )}
       <p className="muted small" style={{ marginBottom: 0 }}>
-        Direkt antworten und Beiträge veröffentlichen geht mit verbundenem Google-Unternehmensprofil (oben); sonst öffnet „Auf Google antworten“ die Bewertung bei Google.
+        Reply here and publish posts when the Google Business Profile is connected (above); otherwise “Reply on Google” opens the review on Google.
       </p>
     </div>
   );

@@ -14,10 +14,10 @@ import { CloudData } from './CloudData';
  */
 
 const METERS: [keyof Tenant['meters'], string, string][] = [
-  ['emails', 'E-Mails diesen Monat', ''],
-  ['sms', 'SMS diesen Monat', ''],
-  ['ai', 'KI-Aufrufe diesen Monat', ''],
-  ['storage_mb', 'Medien-Speicher', ' MB'],
+  ['emails', 'Emails this month', ''],
+  ['sms', 'SMS this month', ''],
+  ['ai', 'AI calls this month', ''],
+  ['storage_mb', 'Media storage', ' MB'],
 ];
 
 function Checklist() {
@@ -27,7 +27,7 @@ function Checklist() {
   return (
     <div className="card cloud-check" data-tour="cloud-checklist">
       <h3 style={{ marginTop: 0 }}>
-        Let’s go<span className="muted small">{x.done} von {x.total} erledigt</span>
+        Let’s go<span className="muted small">{x.done} of {x.total} done</span>
       </h3>
       <ul>
         {x.items.map((i) => (
@@ -56,31 +56,31 @@ function Overview({ me, owner, onTab }: { me: CloudMe; owner: boolean; onTab: (t
       <div className="card" data-tour="cloud-plan">
         <div className="saas-plan-head">
           <div>
-            <div className="muted small">Dein Tarif</div>
+            <div className="muted small">Your plan</div>
             <h2>
-              {t.plan.name} <Badge tone={PHASE_TONE[t.phase] ?? 'gray'}>{t.phase_label}</Badge> {t.cancel_at_period_end && <Badge tone="yellow">gekündigt</Badge>}
+              {t.plan.name} <Badge tone={PHASE_TONE[t.phase] ?? 'gray'}>{t.phase_label}</Badge> {t.cancel_at_period_end && <Badge tone="yellow">canceled</Badge>}
             </h2>
-            <p className="muted">{t.plan.key === 'solo' ? 'Eine Person, alle Funktionen.' : t.plan.key === 'team' ? 'Unbegrenzt Nutzer, alle Funktionen.' : 'Unbegrenzt Nutzer und Kunden-Accounts, White-Label inklusive.'}</p>
+            <p className="muted">{t.plan.key === 'solo' ? 'One person, every feature.' : t.plan.key === 'team' ? 'Unlimited users, every feature.' : 'Unlimited users and client accounts, white-label included.'}</p>
           </div>
           <div className="saas-price">
-            {t.comped ? 'geschenkt' : money(t.plan.price_cents, t.plan.currency)}
+            {t.comped ? 'comped' : money(t.plan.price_cents, t.plan.currency)}
             {!t.comped && <span className="muted"> / {every}</span>}
           </div>
         </div>
         <ul className="saas-facts">
-          {t.phase === 'trial' && t.trial_end && <li>Testphase bis {d(t.trial_end)}{t.billing === 'manual' ? ' – danach schreibgeschützt, solange kein Tarif gewählt ist' : ''}</li>}
-          {t.current_period_end && t.billing === 'stripe' && <li>{t.cancel_at_period_end ? `Endet am ${d(t.current_period_end)}` : `Nächste Verlängerung: ${d(t.current_period_end)}`}</li>}
+          {t.phase === 'trial' && t.trial_end && <li>Trial until {d(t.trial_end)}{t.billing === 'manual' ? ' — then read-only until a plan is chosen' : ''}</li>}
+          {t.current_period_end && t.billing === 'stripe' && <li>{t.cancel_at_period_end ? `Ends on ${d(t.current_period_end)}` : `Next renewal: ${d(t.current_period_end)}`}</li>}
           {t.comped && t.comp_until && <li>Geschenkt bis {d(t.comp_until)}</li>}
-          {t.phase === 'past_due' && t.grace_until && <li>Bitte Zahlung bis {d(t.grace_until)} erledigen – danach wird das Konto schreibgeschützt.</li>}
-          {t.read_only && <li>Das Konto ist schreibgeschützt: alles bleibt les- und exportierbar.</li>}
-          {t.deletion && <li>Löschung geplant am {d(t.deletion.at)}.</li>}
-          <li>{t.entitlements.users === null ? 'Unbegrenzt Nutzer' : `${t.counts.users} von ${t.entitlements.users} Nutzer`}{t.entitlements.client_accounts ? ` · ${t.counts.clients} Kunden-Accounts` : ''}</li>
+          {t.phase === 'past_due' && t.grace_until && <li>Please pay by {d(t.grace_until)} — after that the account becomes read-only.</li>}
+          {t.read_only && <li>The account is read-only: everything stays readable and exportable.</li>}
+          {t.deletion && <li>Deletion scheduled for {d(t.deletion.at)}.</li>}
+          <li>{t.entitlements.users === null ? 'Unlimited users' : `${t.counts.users} of ${t.entitlements.users} users`}{t.entitlements.client_accounts ? ` · ${t.counts.clients} client accounts` : ''}</li>
           {t.subdomain && <li>Deine Adresse: <span className="mono">{t.subdomain}</span></li>}
         </ul>
         {owner && (
           <div className="actions">
             <button className="btn secondary" onClick={() => onTab('plan')}>
-              <Icon name="card" /> Tarif & Rechnungen
+              <Icon name="card" /> Plan & invoices
             </button>
           </div>
         )}
@@ -88,17 +88,17 @@ function Overview({ me, owner, onTab }: { me: CloudMe; owner: boolean; onTab: (t
       <Checklist />
       <div className="card" data-tour="cloud-meters">
         <h3 style={{ marginTop: 0 }}>Fair Use – dein Verbrauch</h3>
-        <p className="muted small" style={{ marginTop: 0 }}>Alle Funktionen sind in jedem Tarif frei. Nur teure Ressourcen haben Grenzen, pro Sub-Account und Monat.</p>
+        <p className="muted small" style={{ marginTop: 0 }}>Every feature is included in every plan. Only expensive resources have limits, per sub-account and month.</p>
         <div className="saas-meters">
           {METERS.map(([k, l, u]) => (
             <MeterBar key={k} label={l} m={t.meters[k]} unit={u} />
           ))}
         </div>
-        <p className="muted small" style={{ marginBottom: 0 }}>Mit eigenem KI-Schlüssel (Einstellungen → KI-Anbieter) rechnest du KI direkt mit deinem Anbieter ab.</p>
+        <p className="muted small" style={{ marginBottom: 0 }}>With your own AI key (Settings → AI providers) you pay the AI provider directly.</p>
       </div>
       {me.support_email && (
         <p className="muted small">
-          Fragen zu Tarif oder Rechnung? <a href={`mailto:${me.support_email}`}>{me.support_email}</a>
+          Questions about your plan or invoice? <a href={`mailto:${me.support_email}`}>{me.support_email}</a>
           {me.status_url && (
             <>
               {' '}
@@ -128,25 +128,25 @@ function CancelModal({ t, onClose, onDone }: { t: Tenant; onClose: () => void; o
   const [comment, setComment] = useState('');
   return (
     <Modal
-      title="Abo kündigen"
+      title="Cancel subscription"
       onClose={onClose}
       footer={
         <>
           <button className="btn secondary" onClick={onClose}>
             Cancel</button>
-          <button className="btn danger" onClick={async () => (await act(() => api.post('/api/cloud/cancel', { reason, comment }), 'Gekündigt')) && (onDone(), onClose())}>
-            Zum Ende des Zeitraums kündigen
+          <button className="btn danger" onClick={async () => (await act(() => api.post('/api/cloud/cancel', { reason, comment }), 'Canceled')) && (onDone(), onClose())}>
+            Cancel at the end of the period
           </button>
         </>
       }
     >
       <p>
-        Dein Abo „{t.plan.name}“ läuft bis {d(t.current_period_end ?? t.trial_end) || 'zum Ende des Zeitraums'} weiter, danach ist das Konto schreibgeschützt. Du kannst die Kündigung bis dahin zurücknehmen und jederzeit alle Daten exportieren.
+        Your “{t.plan.name}” subscription keeps running until {d(t.current_period_end ?? t.trial_end) || 'the end of the period'}, then the account becomes read-only. You can undo the cancellation until then, and you can export all your data anytime.
       </p>
-      <Field label="Warum kündigst du? (hilft uns, besser zu werden)">
+      <Field label="Why are you canceling? (helps us improve)">
         <Select value={reason} onChange={setReason} options={REASONS} />
       </Field>
-      <Field label="Möchtest du etwas ergänzen? (optional)">
+      <Field label="Anything to add? (optional)">
         <Textarea value={comment} onChange={setComment} maxLength={1000} />
       </Field>
     </Modal>
@@ -160,17 +160,17 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
   const [interval, setInterval] = useState<'month' | 'year'>(t.plan.interval);
   const [cancel, setCancel] = useState(false);
   if (!plans.data) return <Spinner />;
-  const note = plans.data.price_note === 'net' ? 'zzgl. USt.' : plans.data.price_note === 'gross' ? 'inkl. USt.' : '';
+  const note = plans.data.price_note === 'net' ? 'plus VAT' : plans.data.price_note === 'gross' ? 'incl. VAT' : '';
   const choose = async (c: Card) => {
     if (t.billing === 'stripe' && !t.read_only) {
       if (c.key === t.plan.key && interval === t.plan.interval) return;
-      if (!window.confirm(`Auf „${c.name}“ (${interval === 'year' ? "yearly" : 'monatlich'}) wechseln? Der Preis wird anteilig verrechnet.`)) return;
-      if (await act(() => api.post('/api/cloud/plan', { plan: c.key, interval }), 'Tarif geändert')) reload();
+      if (!window.confirm(`Switch to “${c.name}” (${interval === 'year' ? 'yearly' : 'monthly'})? The price is prorated.`)) return;
+      if (await act(() => api.post('/api/cloud/plan', { plan: c.key, interval }), 'Plan changed')) reload();
     } else if (t.billing === 'manual' && !t.read_only && t.status !== 'canceled' && t.stripe === false && t.phase !== 'comped') {
       // Trial without payment data: switch the plan first, paying is the next step.
-      if (c.key !== t.plan.key && (await act(() => api.post('/api/cloud/plan', { plan: c.key, interval }), 'Tarif geändert'))) reload();
+      if (c.key !== t.plan.key && (await act(() => api.post('/api/cloud/plan', { plan: c.key, interval }), 'Plan changed'))) reload();
     } else if (t.phase === 'comped') {
-      toast('Dein Tarif ist geschenkt – Änderungen macht der Anbieter.');
+      toast('Your plan is comped — the provider makes changes.');
     }
   };
   const subscribe = async (c: Card) => {
@@ -213,7 +213,7 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
                 </button>
               ) : (
                 <button className={`btn${current && interval === t.plan.interval ? ' secondary' : ''}`} disabled={(current && interval === t.plan.interval) || t.read_only} onClick={() => choose(c)}>
-                  {current && interval === t.plan.interval ? 'Dein Tarif' : current ? 'Intervall ändern' : "Switch"}
+                  {current && interval === t.plan.interval ? 'Your plan' : current ? 'Change interval' : 'Switch'}
                 </button>
               )}
             </div>
@@ -229,17 +229,17 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
               if (r?.url) window.location.href = r.url;
             }}
           >
-            <Icon name="card" /> Zahlungsmethode & Rechnungsadresse
+            <Icon name="card" /> Payment method & billing address
           </button>
         )}
         {t.cancel_at_period_end ? (
-          <button className="btn secondary" onClick={async () => (await act(() => api.post('/api/cloud/cancel', { undo: true }), 'Abo läuft weiter')) && reload()}>
-            Kündigung zurücknehmen
+          <button className="btn secondary" onClick={async () => (await act(() => api.post('/api/cloud/cancel', { undo: true }), 'Subscription continues')) && reload()}>
+            Undo cancellation
           </button>
         ) : (
           t.status !== 'canceled' && (
             <button className="btn ghost" onClick={() => setCancel(true)}>
-              Abo kündigen
+              Cancel subscription
             </button>
           )
         )}
@@ -264,7 +264,7 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
                   <td>{i.number || '–'}</td>
                   <td>{d(i.created)}</td>
                   <td>{money(i.amount_cents, i.currency)}</td>
-                  <td>{i.status === 'paid' ? <Badge tone="green">bezahlt</Badge> : i.status === 'open' ? <Badge tone="yellow">offen</Badge> : <Badge>{i.status}</Badge>}</td>
+                  <td>{i.status === 'paid' ? <Badge tone="green">paid</Badge> : i.status === 'open' ? <Badge tone="yellow">open</Badge> : <Badge>{i.status}</Badge>}</td>
                   <td className="nowrap">
                     {i.hosted_url && (
                       <a href={i.hosted_url} target="_blank" rel="noopener noreferrer">
@@ -282,7 +282,7 @@ function PlanTab({ me, reload }: { me: CloudMe; reload: () => void }) {
           </table>
 </div>
         ) : (
-          <Empty>{t.stripe ? 'Noch keine Rechnung – die erste kommt nach der Testphase.' : 'Sobald du ein Abo abschließt, erscheinen deine Rechnungen hier.'}</Empty>
+          <Empty>{t.stripe ? 'No invoice yet — the first one comes after the trial.' : 'Once you start a subscription, your invoices show up here.'}</Empty>
         )}
       </div>
       {cancel && <CancelModal t={t} onClose={() => setCancel(false)} onDone={reload} />}
@@ -310,17 +310,17 @@ export function CloudAccount({ fallback }: { fallback?: ReactNode }) {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [!!m]);
-  if (!m) return me.loading ? <Spinner /> : (fallback ?? <Empty>Dieses Konto gehört zu keinem Cloud-Tarif.</Empty>);
-  if (!m.customer) return <>{fallback ?? <Empty>Dieses Konto gehört zu keinem Cloud-Tarif.</Empty>}</>;
-  if (m.limited) return <Empty>{m.read_only ? 'Dieser Kunden-Account ist schreibgeschützt.' : 'Die Verwaltung deines Kunden-Accounts liegt bei deiner Agentur.'}</Empty>;
+  if (!m) return me.loading ? <Spinner /> : (fallback ?? <Empty>This account isn’t on a cloud plan.</Empty>);
+  if (!m.customer) return <>{fallback ?? <Empty>This account isn’t on a cloud plan.</Empty>}</>;
+  if (m.limited) return <Empty>{m.read_only ? 'This client account is read-only.' : 'Your agency manages this client account.'}</Empty>;
   const t = m.tenant;
   const owner = m.role === 'owner';
   const tabs: [string, string][] = [
-    ['overview', 'Übersicht'],
-    ...(owner ? ([['plan', 'Tarif & Rechnungen']] as [string, string][]) : []),
+    ['overview', 'Overview'],
+    ...(owner ? ([['plan', 'Plan & invoices']] as [string, string][]) : []),
     ['team', 'Team'],
-    ...(t.entitlements.client_accounts ? ([['clients', 'Kunden & White-Label']] as [string, string][]) : []),
-    ...(owner ? ([['data', 'Daten & Konto']] as [string, string][]) : []),
+    ...(t.entitlements.client_accounts ? ([['clients', 'Clients & white-label']] as [string, string][]) : []),
+    ...(owner ? ([['data', 'Data & account']] as [string, string][]) : []),
   ];
   const reload = () => {
     void me.reload();
@@ -333,12 +333,12 @@ export function CloudAccount({ fallback }: { fallback?: ReactNode }) {
         <div className="saas-banner error" role="alert">
           <Icon name="lock" size={18} />
           <span className="grow">
-            Dein Konto wird am {d(t.deletion.at)} gelöscht.
-            {t.deletion.reason === 'self' ? ' Du hast die Löschung angefordert.' : ' Exportiere vorher deine Daten – oder schließe ein Abo ab.'}
+            Your account will be deleted on {d(t.deletion.at)}.
+            {t.deletion.reason === 'self' ? ' You requested the deletion.' : ' Export your data first — or start a subscription.'}
           </span>
           {owner && t.deletion.reason === 'self' && (
-            <button className="btn small secondary" onClick={async () => (await act(() => api.post('/api/cloud/delete/undo', {}), 'Löschung zurückgenommen')) && reload()}>
-              Löschung zurücknehmen
+            <button className="btn small secondary" onClick={async () => (await act(() => api.post('/api/cloud/delete/undo', {}), 'Deletion undone')) && reload()}>
+              Undo deletion
             </button>
           )}
           {owner && t.deletion.reason !== 'self' && (
@@ -351,7 +351,7 @@ export function CloudAccount({ fallback }: { fallback?: ReactNode }) {
       {owner && !!m.legal.pending.length && (
         <div className="saas-banner info" role="status">
           <Icon name="shield" size={18} />
-          <span className="grow">Unsere Bedingungen wurden aktualisiert ({m.legal.pending.map((p) => p.doc.toUpperCase()).join(', ')}). Bitte sieh sie dir an und bestätige.</span>
+          <span className="grow">Our terms were updated ({m.legal.pending.map((p) => p.doc.toUpperCase()).join(', ')}). Please review and confirm them.</span>
           <a href="/cloud/legal/agb" target="_blank" rel="noopener noreferrer">
             Lesen
           </a>

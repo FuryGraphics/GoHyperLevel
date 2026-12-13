@@ -8,15 +8,15 @@ import { EXISTING_LABELS, JOB_STATUS, type Job, type ReportRow, type UmzugApi } 
 export const isLive = (j?: Pick<Job, 'status'> | null) => j?.status === 'running' || j?.status === 'undoing';
 
 export function ReportTable({ rows }: { rows: ReportRow[] }) {
-  if (!rows.length) return <p className="muted">Es gab nichts zu übernehmen.</p>;
+  if (!rows.length) return <p className="muted">There was nothing to import.</p>;
   return (
     <div className="table-wrap" data-tour="um-report">
       <table className="t um-report">
         <thead>
           <tr>
-            <th>Was</th>
+            <th>What</th>
             <th className="num">New</th>
-            <th className="num">Aktualisiert</th>
+            <th className="num">Updated</th>
             <th className="num">Skipped</th>
             <th className="num">error</th>
           </tr>
@@ -40,7 +40,7 @@ export function ReportTable({ rows }: { rows: ReportRow[] }) {
 function UndoModal({ job, onClose, onConfirm }: { job: Job; onClose: () => void; onConfirm: () => void }) {
   return (
     <Modal
-      title="Umzug rückgängig machen?"
+      title="Undo the migration?"
       onClose={onClose}
       footer={
         <>
@@ -52,9 +52,9 @@ function UndoModal({ job, onClose, onConfirm }: { job: Job; onClose: () => void;
       }
     >
       <p>
-        Alles, was der Umzug aus {job.source_label} <strong>neu angelegt</strong> hat, wird wieder gelöscht. Kontakte, die es schon gab und die der Umzug nur ergänzt hat, bekommen ihre alten Werte zurück.
+        Everything the migration <strong>newly created</strong> from {job.source_label} is deleted again. Contacts that already existed and were only filled in get their old values back.
       </p>
-      <p className="muted small">Bleiben dürfen: Kontakte, an denen du nach dem Umzug selbst etwas geändert hast, Tags und Felder, die inzwischen anderswo benutzt werden, und aktivierte Automationen. Der Bericht danach nennt alles, was stehen blieb.</p>
+      <p className="muted small">These can stay: contacts you changed yourself after the migration, tags and fields that are now used somewhere else, and automations you turned on. The report afterward lists everything that stayed.</p>
     </Modal>
   );
 }
@@ -111,11 +111,11 @@ export function UmzugRun({ api, jobId, first, onJob, onImport, onNew }: { api: U
         <div className="um-run-head">
           <div>
             <h3>
-              {dry ? 'Probelauf' : "Switch over"} aus {job.source_label} <Badge tone={tone}>{undoing ? 'wird rückgängig gemacht' : statusText}</Badge>
+              {dry ? 'Dry run' : 'Switch over'} from {job.source_label} <Badge tone={tone}>{undoing ? 'being undone' : statusText}</Badge>
             </h3>
             <div className="muted small">
-              Started{dt(job.created_at)}
-              {job.finished_at ? ` · fertig ${dt(job.finished_at)}` : ''}
+              Started {dt(job.created_at)}
+              {job.finished_at ? ` · finished ${dt(job.finished_at)}` : ''}
             </div>
           </div>
           <div className="um-actions">
@@ -135,7 +135,7 @@ export function UmzugRun({ api, jobId, first, onJob, onImport, onNew }: { api: U
               <div style={{ width: `${Math.max(live ? 3 : 0, job.percent)}%` }} />
             </div>
             <p className="muted small">
-              {undoing ? 'Das Angelegte wird wieder entfernt …' : job.step_label ? `${job.step_label}: ${job.processed}${job.total ? ` von ${job.total}` : ''}` : 'Startet …'}
+              {undoing ? 'Removing what was created…' : job.step_label ? `${job.step_label}: ${job.processed}${job.total ? ` of ${job.total}` : ''}` : 'Starting…'}
             </p>
           </>
         )}
@@ -150,13 +150,13 @@ export function UmzugRun({ api, jobId, first, onJob, onImport, onNew }: { api: U
           </div>
         )}
         {job.error && <p className="um-err">{job.error}</p>}
-        {job.status === 'interrupted' && <p className="muted small">Pausiert – mit „Fortsetzen“ geht es an derselben Stelle weiter. Schon Übernommenes wird nicht doppelt angelegt.</p>}
+        {job.status === 'interrupted' && <p className="muted small">Paused — Resume continues from the same place. What’s already imported isn’t created twice.</p>}
       </div>
 
       {!live && (
         <div className="card">
-          <h3>{dry ? 'So würde der Import aussehen' : "Result"}</h3>
-          {dry && <p className="muted small">Im Probelauf wurde nichts geschrieben. Gelesen werden höchstens die ersten Datensätze jedes Teils, die Zahlen sind deshalb nur ein Ausschnitt.</p>}
+          <h3>{dry ? 'What the import would look like' : 'Result'}</h3>
+          {dry && <p className="muted small">The dry run didn’t write anything. At most the first records of each part are read, so the numbers are only a sample.</p>}
           <ReportTable rows={job.report} />
           {job.undo && (
             <div className="um-undone">
@@ -166,10 +166,10 @@ export function UmzugRun({ api, jobId, first, onJob, onImport, onNew }: { api: U
                   <li key={k}>
                     {n} {EXISTING_LABELS[k] ?? k} deleted</li>
                 ))}
-                {job.undo.restored > 0 && <li>{job.undo.restored} Kontakte auf den alten Stand zurückgesetzt</li>}
+                {job.undo.restored > 0 && <li>{job.undo.restored} contacts restored to their previous values</li>}
                 {Object.entries(job.undo.kept).map(([k, n]) => (
                   <li key={k}>
-                    {n} {EXISTING_LABELS[k] ?? k} bleiben stehen (inzwischen verändert oder in Benutzung)
+                    {n} {EXISTING_LABELS[k] ?? k} kept (changed since, or still in use)
                   </li>
                 ))}
                 {job.undo.notes.map((n) => (
@@ -181,16 +181,16 @@ export function UmzugRun({ api, jobId, first, onJob, onImport, onNew }: { api: U
           <div className="um-actions">
             {dry && job.status === 'done' && (
               <button className="btn" onClick={() => onImport(job)} data-tour="um-start">
-                Jetzt importieren
+                Import now
               </button>
             )}
             {!dry && ['done', 'failed', 'interrupted'].includes(job.status) && (
               <button className="btn secondary" disabled={busy} onClick={() => setUndo(true)} data-tour="um-undo">
-                Umzug rückgängig machen
+                Undo migration
               </button>
             )}
             <button className="btn ghost" onClick={onNew}>
-              Neuer Umzug
+              New migration
             </button>
           </div>
         </div>
@@ -198,7 +198,7 @@ export function UmzugRun({ api, jobId, first, onJob, onImport, onNew }: { api: U
 
       {!!job.warnings?.length && (
         <div className="card um-warn" data-tour="um-warnings">
-          <h3>Hinweise ({job.warnings.length})</h3>
+          <h3>Notes ({job.warnings.length})</h3>
           <ul>
             {job.warnings.slice(0, 12).map((w, i) => (
               <li key={i}>{w}</li>
@@ -206,7 +206,7 @@ export function UmzugRun({ api, jobId, first, onJob, onImport, onNew }: { api: U
           </ul>
           {job.warnings.length > 12 && (
             <details>
-              <summary>All{job.warnings.length} Hinweise zeigen</summary>
+              <summary>Show all {job.warnings.length} notes</summary>
               <ul>
                 {job.warnings.slice(12).map((w, i) => (
                   <li key={i}>{w}</li>
@@ -219,7 +219,7 @@ export function UmzugRun({ api, jobId, first, onJob, onImport, onNew }: { api: U
 
       {!!job.log?.length && (
         <details className="um-log">
-          <summary>Protokoll ({job.log.length} Zeilen)</summary>
+          <summary>Log ({job.log.length} lines)</summary>
           <pre>{job.log.join('\n')}</pre>
         </details>
       )}
@@ -241,7 +241,7 @@ export function UmzugHistory({ jobs, onOpen }: { jobs: Job[]; onOpen: (j: Job) =
   if (!jobs.length) return null;
   return (
     <div className="card" data-tour="um-history">
-      <h3>Letzte Umzüge</h3>
+      <h3>Recent migrations</h3>
       <div className="table-wrap">
         <table className="t">
           <thead>
@@ -262,11 +262,11 @@ export function UmzugHistory({ jobs, onOpen }: { jobs: Job[]; onOpen: (j: Job) =
                 <tr key={j.id}>
                   <td>{dt(j.created_at)}</td>
                   <td>{j.source_label}</td>
-                  <td>{j.kind === 'dry_run' ? 'Probelauf' : j.origin === 'file' ? 'Import (Datei)' : 'Import'}</td>
+                  <td>{j.kind === 'dry_run' ? 'Dry run' : j.origin === 'file' ? 'Import (file)' : 'Import'}</td>
                   <td>
                     <Badge tone={tone}>{text}</Badge>
                   </td>
-                  <td className="muted small">{j.report.length ? `${total} Datensätze` : j.error ? "error" : '–'}</td>
+                  <td className="muted small">{j.report.length ? `${total} records` : j.error ? 'error' : '–'}</td>
                   <td>
                     <button className="btn small secondary" onClick={() => onOpen(j)}>
                       Open</button>

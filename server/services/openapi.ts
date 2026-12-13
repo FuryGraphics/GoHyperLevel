@@ -497,7 +497,7 @@ ${op.requestBody ? `<h4>Body (JSON)</h4>${fieldsTable(spec, op.requestBody.conte
     })
     .join('\n');
   const triggers = HOOK_TRIGGERS.map((tr) => `<tr><td><code>${esc(tr.key)}</code></td><td>${esc(tr.label)}</td><td class="muted">${esc(tr.description)}</td></tr>`).join('');
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(brand)} – API-Referenz</title><meta name="robots" content="noindex">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(brand)} – API-Referenz</title><meta name="robots" content="noindex">
 <style>
 :root{--bg:#f6f7fb;--panel:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--brand:#2563eb;--code:#f1f5f9;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1020;--panel:#121a2e;--text:#e5e7eb;--muted:#94a3b8;--line:#233049;--brand:#60a5fa;--code:#0f172a;color-scheme:dark}}

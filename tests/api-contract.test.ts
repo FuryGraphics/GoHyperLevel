@@ -236,7 +236,7 @@ describe('documented request fields and event payloads', () => {
     expect((await call('PATCH', `/api/appointments/${made.data.id}`, { end_at: end.toISOString() })).data).toMatchObject({ start_at: later.toISOString(), end_at: end.toISOString() });
     expect((await call('PATCH', `/api/appointments/${made.data.id}`, { start: start.toISOString(), end: later.toISOString() })).data).toMatchObject({ start_at: start.toISOString(), end_at: later.toISOString() });
     const backwards = await call('PATCH', `/api/appointments/${made.data.id}`, { end_at: new Date(start.getTime() - 60_000).toISOString() });
-    expect(backwards).toMatchObject({ status: 400, data: { error: 'Das Ende muss nach dem Beginn liegen' } });
+    expect(backwards).toMatchObject({ status: 400, data: { error: 'The end must be after the start' } });
 
     const blocked = await call('POST', '/api/appointments', { calendar_id: cal.id, blocked: true, title: 'Urlaub', start_at: start.toISOString(), end_at: end.toISOString() });
     expect(blocked.data).toMatchObject({ status: 'blocked', title: 'Urlaub', start_at: start.toISOString(), end_at: end.toISOString() });

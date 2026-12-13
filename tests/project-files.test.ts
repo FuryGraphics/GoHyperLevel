@@ -166,7 +166,7 @@ describe('MCP: file tools and ghl_import_claude_project', () => {
     expect(list.data.files).toHaveLength(1);
     const read = await rpc(readKey, 'ghl_read_file', { location_id: A, id: list.data.files[0].id });
     expect(read.data).toMatchObject({ path: 'repo/README.md', content: 'Hallo', source: 'claude-code' });
-    expect((await rpc(readKey, 'ghl_upload_files', { location_id: A, files: [{ path: 'x.md', content: 'x' }] })).text).toContain('darf nur lesen');
+    expect((await rpc(readKey, 'ghl_upload_files', { location_id: A, files: [{ path: 'x.md', content: 'x' }] })).text).toContain('read-only');
     const del = await rpc(agencyKey, 'ghl_delete_file', { location_id: A, id: list.data.files[0].id });
     expect(del.ok).toBe(true);
     expect(t.app.db.get(`SELECT COUNT(*) n FROM audit_log WHERE via = 'mcp' AND route LIKE '% /api/project-files%'`)!.n).toBeGreaterThanOrEqual(2);
@@ -290,7 +290,7 @@ describe('ghl_api', () => {
     expect(t.app.db.get('SELECT COUNT(*) n FROM agency_api_keys')!.n).toBe(2);
     // read-only stays read-only
     expect((await rpc(readKey, 'ghl_api', { method: 'GET', path: '/api/contacts', location_id: A })).ok).toBe(true);
-    expect((await rpc(readKey, 'ghl_api', { method: 'POST', path: '/api/tasks', location_id: A, body: { title: 'nein' } })).text).toContain('darf nur lesen');
+    expect((await rpc(readKey, 'ghl_api', { method: 'POST', path: '/api/tasks', location_id: A, body: { title: 'nein' } })).text).toContain('read-only');
     // a sub-account key stays in its sub-account and off agency routes
     expect((await rpc(keyA, 'ghl_api', { method: 'GET', path: '/api/contacts' })).ok).toBe(true);
     expect((await rpc(keyA, 'ghl_api', { method: 'GET', path: '/api/contacts', location_id: B })).text).toMatch(/403.*nur für einen Sub-Account/);

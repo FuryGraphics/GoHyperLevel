@@ -133,7 +133,7 @@ describe('open items of the crawl (fix/polish)', () => {
     expect(contrast(dark, '#121a2e')).toBeGreaterThanOrEqual(4.5);
     expect(css).toMatch(/:root:not\(\[data-theme='light'\]\) \{[^}]*--star-text: #fbbf24/);
     expect(read('pages/Reviews.tsx')).not.toContain('#f59e0b');
-    expect(read('pages/Reviews.tsx')).toMatch(/className="g-stars" aria-label=\{`\$\{r\.rating\} von 5 Sternen`\}/);
+    expect(read('pages/Reviews.tsx')).toMatch(/className="g-stars" aria-label=\{`\$\{r\.rating\} of 5 stars`\}/);
     for (const [file, sel] of [['styles.css', '.g-stars'], ['styles.css', '.wk-stars'], ['pages/CourseDepth.css', '.cd-stars']] as const) {
       expect(noComments(read(file)), `${file} ${sel}`).toMatch(new RegExp(`${sel.replace('.', '\\.')} \\{ color: var\\(--star-text, #b45309\\)`));
     }
@@ -144,7 +144,7 @@ describe('open items of the crawl (fix/polish)', () => {
     const thumb = /\.cv-thumb \.muted \{ color: (#[0-9a-f]{6}); \}/.exec(css)![1];
     expect(contrast(thumb, '#ffffff')).toBeGreaterThanOrEqual(4.5);
     expect(contrast(/\.cv-preview \{[^}]*color: (#[0-9a-f]{6})/.exec(css)![1], '#ffffff')).toBeGreaterThanOrEqual(4.5);
-    expect(read('canvas/CanvasPage.tsx')).toContain('<span className="muted">Leer</span>');
+    expect(read('canvas/CanvasPage.tsx')).toContain('<span className="muted">Blank</span>');
   });
 
   it('community group: channel inputs and the Markdown text areas have accessible names', () => {

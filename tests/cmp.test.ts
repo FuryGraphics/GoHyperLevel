@@ -176,7 +176,7 @@ describe('the visitor\'s choice, Consent Mode and the banner', () => {
     const h = bannerHtml(s, parseChoice(undefined, s.version), urls);
     expect(h).not.toContain('<img src=x');
     expect(h).toContain('&lt;img src=x onerror=alert(1)&gt;');
-    expect(h).toMatch(/<a class="pghl-cmp-btn" href="\/x\?pghl_cmp=accept"[^>]*>Alle akzeptieren<\/a><a class="pghl-cmp-btn" href="\/x\?pghl_cmp=reject"[^>]*>Nur notwendige<\/a>/);
+    expect(h).toMatch(/<a class="pghl-cmp-btn" href="\/x\?pghl_cmp=accept"[^>]*>Accept all<\/a><a class="pghl-cmp-btn" href="\/x\?pghl_cmp=reject"[^>]*>Necessary only<\/a>/);
     expect(h).toContain('href="https://example.com/datenschutz"');
     // Form for the details: GET, keeps the page's own parameters, nothing pre-ticked except "notwendig".
     expect(h).toContain('<form method="get" action="/x">');
@@ -411,7 +411,7 @@ describe('cookie banner on the pages', () => {
     expect(c.channels.tracking.purposes.external_media.status).toBe('unknown');
     const ev = c.events.find((e: any) => e.channel === 'tracking' && e.purpose === 'statistics');
     expect(ev).toMatchObject({ action: 'granted', source_kind: 'cmp', actor: 'contact' });
-    expect(ev.text).toContain('Statistik');
+    expect(ev.text).toContain('Statistics');
     expect(ev.note).toContain('abcdefghijkl');
     // Later the same person withdraws marketing in the banner: the ledger follows.
     await send(`pghl_cmp=${cmpCookie(v, { statistics: true, marketing: false, external_media: false }, 'abcdefghijkl')}`, 'vera@example.com');

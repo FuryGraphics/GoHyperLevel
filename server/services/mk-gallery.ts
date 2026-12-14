@@ -12,19 +12,19 @@ import type { CategoryKey, GalleryTemplate } from './mk-gallery-kit.js';
  */
 
 export const CATEGORIES: { key: CategoryKey; label: string; description: string }[] = [
-  { key: 'newsletter', label: 'Newsletter', description: 'Regelmäßige Post an deine Liste' },
-  { key: 'angebot', label: 'Angebot & Rabatt', description: 'Aktionen, Gutscheine, Sonderpreise' },
-  { key: 'willkommen', label: 'Willkommen', description: 'Der erste Eindruck nach der Anmeldung' },
-  { key: 'event', label: 'Event & Einladung', description: 'Einladungen, Erinnerungen, Danke-Mails' },
-  { key: 'webinar', label: 'Webinar', description: 'Vom Einladen bis zum Nachfassen' },
-  { key: 'kurs', label: 'Kurs & Training', description: 'Start, Zugang, Motivation, Zertifikat' },
-  { key: 'rechnung', label: 'Rechnung & Zahlung', description: 'Versand, Erinnerung, Mahnung, Bestätigung' },
-  { key: 'feiertage', label: 'Feiertage & Saison', description: 'Grüße, Öffnungszeiten, Aktionstage' },
-  { key: 'b2b', label: 'B2B & Vertrieb', description: 'Ansprache, Fallstudie, Nachfassen' },
-  { key: 'coach', label: 'Coach & Beratung', description: 'Kennenlernen, Impulse, Kundenstimmen' },
-  { key: 'handwerk', label: 'Handwerk & Dienstleistung', description: 'Termin, Angebot, Wartung, Bewertung' },
-  { key: 'ecommerce', label: 'E-Commerce', description: 'Bestellung, Warenkorb, Versand, Nachkauf' },
-  { key: 'feedback', label: 'Feedback & Reaktivierung', description: 'Umfragen und Rückgewinnung' },
+  { key: 'newsletter', label: 'Newsletter', description: 'Regular updates to your list' },
+  { key: 'angebot', label: 'Offer & discount', description: 'Promotions, vouchers, special prices' },
+  { key: 'willkommen', label: 'Welcome', description: 'The first impression after signing up' },
+  { key: 'event', label: 'Event & invitation', description: 'Invitations, reminders, thank-you emails' },
+  { key: 'webinar', label: 'Webinar', description: 'From invitation to follow-up' },
+  { key: 'kurs', label: 'Course & training', description: 'Start, access, motivation, certificate' },
+  { key: 'rechnung', label: 'Invoice & payment', description: 'Sending, reminders, dunning, confirmation' },
+  { key: 'feiertage', label: 'Holidays & seasons', description: 'Greetings, opening hours, promotion days' },
+  { key: 'b2b', label: 'B2B & sales', description: 'Outreach, case study, follow-up' },
+  { key: 'coach', label: 'Coach & consulting', description: 'Getting to know you, impulses, testimonials' },
+  { key: 'handwerk', label: 'Trades & services', description: 'Appointment, quote, maintenance, review' },
+  { key: 'ecommerce', label: 'E-commerce', description: 'Order, basket, shipping, post-purchase' },
+  { key: 'feedback', label: 'Feedback & reactivation', description: 'Surveys and win-back' },
 ];
 
 export const TEMPLATES: GalleryTemplate[] = [...NEWSLETTER, ...ANGEBOT, ...WILLKOMMEN, ...EVENT, ...WEBINAR, ...KURS, ...RECHNUNG, ...FEIERTAGE, ...B2B, ...COACH, ...HANDWERK, ...ECOMMERCE, ...FEEDBACK];
@@ -78,9 +78,9 @@ export const metaOf = (t: GalleryTemplate): TemplateMeta => ({ key: t.key, name:
 
 /** Merge fields for previews: a sample contact, the company, and the data a workflow trigger would bring. */
 export const sampleVars = (location: { name?: string; address?: string } = {}) => ({
-  contact: { first_name: 'Max', last_name: 'Mustermann', name: 'Max Mustermann', full_name: 'Max Mustermann', email: 'max@example.com', company: 'Musterfirma GmbH' },
-  location: { name: location.name || 'Muster GmbH', address: location.address || 'Musterstraße 1, 12345 Musterstadt' },
-  event: { product_name: 'Online-Kurs', recovery_url: 'https://example.com/buy/online-kurs', invoice: { number: 'RE-2026-1001' } },
+  contact: { first_name: 'John', last_name: 'Doe', name: 'John Doe', full_name: 'John Doe', email: 'john@example.com', company: 'Sample Company Ltd' },
+  location: { name: location.name || 'Sample Ltd', address: location.address || '1 Sample Street, 12345 Sample Town' },
+  event: { product_name: 'Online course', recovery_url: 'https://example.com/buy/online-kurs', invoice: { number: 'RE-2026-1001' } },
 });
 
 /** The finished HTML and text of a template with sample data (for the preview, never sent). */

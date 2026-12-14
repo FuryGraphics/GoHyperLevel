@@ -92,7 +92,7 @@ describe('counting visits per step', () => {
     expect(r.steps[0]).toMatchObject({ name: 'Opt-in', visitors: 3, views: 4, entries: 3, continued: 1 });
     expect(r.steps[0].continue_rate).toBeCloseTo(1 / 3);
     expect(r.steps[0].drop_off).toBeCloseTo(2 / 3);
-    expect(r.steps[1]).toMatchObject({ name: 'Danke', visitors: 1, views: 1, entries: 0, drop_off: 0 });
+    expect(r.steps[1]).toMatchObject({ name: 'Thank you', visitors: 1, views: 1, entries: 0, drop_off: 0 });
     expect(r.totals).toMatchObject({ visitors: 3, views: 5 });
     expect(r.totals.reach_last).toBeCloseTo(1 / 3);
     expect(r.sources).toEqual(expect.arrayContaining([{ source: 'google (Suche)', visitors: 1 }, { source: 'direkt', visitors: 2 }]));

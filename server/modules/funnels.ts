@@ -28,21 +28,21 @@ const TEMPLATES: Record<string, { name: string; slug: string; blocks: Omit<Block
       name: 'Opt-in',
       slug: 'start',
       blocks: [
-        { type: 'hero', heading: 'Der kostenlose Leitfaden für dein Ziel', subheading: 'Trag dich ein und erhalte ihn sofort per E-Mail.', button_text: '', button_url: '', align: 'center', bg: '#eff6ff' },
-        { type: 'form', form_id: '', heading: 'Jetzt kostenlos sichern' },
-        { type: 'features', heading: 'Das lernst du', items: [{ icon: '🚀', title: 'Schnell starten', text: 'In 10 Minuten zum ersten Ergebnis.' }, { icon: '🎯', title: 'Klarer Plan', text: 'Schritt für Schritt erklärt.' }, { icon: '💡', title: 'Praxis', text: 'Mit Beispielen und Vorlagen.' }] },
+        { type: 'hero', heading: 'The free guide to your goal', subheading: 'Sign up and get it instantly by email.', button_text: '', button_url: '', align: 'center', bg: '#eff6ff' },
+        { type: 'form', form_id: '', heading: 'Get it free now' },
+        { type: 'features', heading: 'What you\'ll learn', items: [{ icon: '🚀', title: 'Quick start', text: 'Your first result in 10 minutes.' }, { icon: '🎯', title: 'A clear plan', text: 'Explained step by step.' }, { icon: '💡', title: 'Practice', text: 'With examples and templates.' }] },
       ],
     },
-    { name: 'Danke', slug: 'danke', blocks: [{ type: 'hero', heading: 'Danke! 🎉', subheading: 'Schau in dein Postfach – der Leitfaden ist unterwegs.', align: 'center' }] },
+    { name: 'Thank you', slug: 'danke', blocks: [{ type: 'hero', heading: 'Thank you! 🎉', subheading: 'Check your inbox – the guide is on its way.', align: 'center' }] },
   ],
   booking: [
     {
-      name: 'Termin',
+      name: 'Appointment',
       slug: 'termin',
       blocks: [
-        { type: 'hero', heading: 'Kostenloses Erstgespräch', subheading: 'Such dir einen Termin aus, der dir passt.', align: 'center', bg: '#f0fdf4' },
+        { type: 'hero', heading: 'Free intro call', subheading: 'Pick a time that suits you.', align: 'center', bg: '#f0fdf4' },
         { type: 'calendar', calendar_slug: '' },
-        { type: 'faq', heading: 'Häufige Fragen', items: [{ q: 'Was kostet das Gespräch?', a: 'Nichts. Es ist unverbindlich.' }, { q: 'Wie lange dauert es?', a: 'Etwa 30 Minuten.' }] },
+        { type: 'faq', heading: 'Frequently asked questions', items: [{ q: 'What does the call cost?', a: 'Nothing. It\'s without obligation.' }, { q: 'How long does it take?', a: 'About 30 minutes.' }] },
       ],
     },
   ],
@@ -51,16 +51,16 @@ const TEMPLATES: Record<string, { name: string; slug: string; blocks: Omit<Block
       name: 'Startseite',
       slug: 'home',
       blocks: [
-        { type: 'hero', heading: 'Willkommen bei uns', subheading: 'Wir helfen dir, mehr Kunden zu gewinnen.', button_text: 'Kontakt aufnehmen', button_url: '#kontakt', align: 'center' },
-        { type: 'features', heading: 'Leistungen', items: [{ icon: '⭐', title: 'Leistung 1', text: 'Kurze Beschreibung.' }, { icon: '⚡', title: 'Leistung 2', text: 'Kurze Beschreibung.' }, { icon: '🤝', title: 'Leistung 3', text: 'Kurze Beschreibung.' }] },
-        { type: 'testimonial', quote: 'Großartige Zusammenarbeit!', author: 'Zufriedener Kunde' },
-        { type: 'form', form_id: '', heading: 'Kontakt' },
+        { type: 'hero', heading: 'Welcome', subheading: 'We help you win more customers.', button_text: 'Get in touch', button_url: '#kontakt', align: 'center' },
+        { type: 'features', heading: 'Services', items: [{ icon: '⭐', title: 'Service 1', text: 'Short description.' }, { icon: '⚡', title: 'Service 2', text: 'Short description.' }, { icon: '🤝', title: 'Service 3', text: 'Short description.' }] },
+        { type: 'testimonial', quote: 'Great collaboration!', author: 'Happy customer' },
+        { type: 'form', form_id: '', heading: 'Contact' },
       ],
     },
-    { name: 'Impressum', slug: 'impressum', blocks: [{ type: 'heading', text: 'Impressum', level: 1 }, { type: 'text', text: 'Angaben gemäß § 5 DDG\n\nName\nStraße\nPLZ Ort' }] },
-    { name: 'Datenschutz', slug: 'datenschutz', blocks: [{ type: 'heading', text: 'Datenschutzerklärung', level: 1 }, { type: 'text', text: 'Hier deine Datenschutzerklärung einfügen.' }] },
+    { name: 'Legal notice', slug: 'impressum', blocks: [{ type: 'heading', text: 'Legal notice', level: 1 }, { type: 'text', text: 'Legal information\n\nName\nStreet\nPostcode City' }] },
+    { name: 'Privacy', slug: 'datenschutz', blocks: [{ type: 'heading', text: 'Privacy policy', level: 1 }, { type: 'text', text: 'Insert your privacy policy here.' }] },
   ],
-  blank: [{ name: 'Seite 1', slug: 'start', blocks: [{ type: 'hero', heading: 'Überschrift', subheading: 'Unterzeile', align: 'center' }] }],
+  blank: [{ name: 'Page 1', slug: 'start', blocks: [{ type: 'hero', heading: 'Überschrift', subheading: 'Subheading', align: 'center' }] }],
 };
 
 export const funnelsModule: Module = {
@@ -207,7 +207,7 @@ export const funnelsModule: Module = {
         slug: '404',
         seo: { title: 'Seite nicht gefunden' },
         layout: {},
-        blocks: [{ id: 'nf1', type: 'hero', heading: nf.heading || 'Seite nicht gefunden', subheading: nf.text || 'Diese Seite gibt es nicht (mehr).', button_text: 'Zur Startseite', button_url: home, align: 'center', padding: 96 }],
+        blocks: [{ id: 'nf1', type: 'hero', heading: nf.heading || 'Seite nicht gefunden', subheading: nf.text || 'This page doesn\'t exist (any more).', button_text: 'To the home page', button_url: home, align: 'center', padding: 96 }],
       };
       app.services.siteMissed?.(ctx, f);
       const r = html(renderPage(app, f, page, false, { ctx, noindex: true }), 404);
@@ -277,7 +277,7 @@ export const funnelsModule: Module = {
       return r;
     };
     const bySlug = (slug: string) => parseJson(db.get('SELECT * FROM funnels WHERE slug = ?', slug), ['settings']);
-    const gone = () => html(messagePage('Nicht gefunden', 'Diese Seite gibt es nicht.'), 404);
+    const gone = () => html(messagePage('Nicht gefunden', 'This page doesn\'t exist.'), 404);
     router.get('/p/:funnel', 'public', (ctx) => {
       const f = bySlug(ctx.params.funnel);
       return f ? servePage(ctx, f) : gone();

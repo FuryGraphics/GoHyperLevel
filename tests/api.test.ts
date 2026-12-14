@@ -313,7 +313,7 @@ describe('funnels', () => {
     expect(page.data).toContain('<title>Gratis Leitfaden</title>');
     expect(page.headers.get('content-security-policy')).toContain('sandbox');
     expect(page.data).toContain(`pf_${form.id}`);
-    expect((await t.api.get(`/p/${f.slug}/danke`)).data).toContain('Danke!');
+    expect((await t.api.get(`/p/${f.slug}/danke`)).data).toContain('Thank you!');
     await t.api.patch(`/api/funnels/${f.id}`, { domain: 'https://www.meine-seite.de/' });
     // fetch() can't set Host, so ask with plain http.
     const { request } = await import('node:http');
@@ -325,7 +325,7 @@ describe('funnels', () => {
         res.on('end', () => resolve(s));
       }).on('error', reject).end();
     });
-    expect(body).toContain('Danke!');
+    expect(body).toContain('Thank you!');
     const list = (await t.api.get('/api/funnels')).data;
     expect(list.find((x: any) => x.id === f.id).views).toBe(3);
   });

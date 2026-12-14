@@ -92,7 +92,7 @@ describe('design tokens', () => {
     expect(c.footer.columns).toHaveLength(4);
     expect(c.favicon).toBe('https://x/y.ico');
     expect(() => cleanSiteSettings({ menus: { 'Bad Name': [] } }, {})).toThrow(/Menü-Name/);
-    expect(cleanSiteSettings({ languages: { default: 'xx!', list: [{ code: 'en', label: 'English' }] } }, {}).languages).toEqual({ default: 'de', list: [{ code: 'de', label: 'Deutsch' }, { code: 'en', label: 'English' }] });
+    expect(cleanSiteSettings({ languages: { default: 'xx!', list: [{ code: 'en', label: 'English' }] } }, {}).languages).toEqual({ default: 'en', list: [{ code: 'en', label: 'English' }] });
   });
 });
 
@@ -297,7 +297,7 @@ describe('components', () => {
     expect((await html(`/p/${f.slug}/zwei`)).body).toContain('Jetzt anfragen');
     const list = (await t.api.get('/api/site-components')).data;
     expect(list.find((c: any) => c.id === cta.id).uses).toBe(2);
-    expect((await t.api.get(`/api/site-components/${cta.id}`)).data.used_on.map((u: any) => u.name).sort()).toEqual(['Seite 1', 'Zwei']);
+    expect((await t.api.get(`/api/site-components/${cta.id}`)).data.used_on.map((u: any) => u.name).sort()).toEqual(['Page 1', 'Zwei']);
     // one change, both pages
     await t.api.patch(`/api/site-components/${cta.id}`, { blocks: [newSection([12], [[{ id: 'c1', type: 'cta', heading: 'Neue Überschrift', button_text: 'Los', button_url: '#' }]])] });
     expect((await html(`/p/${f.slug}`)).body).toContain('Neue Überschrift');
@@ -429,7 +429,7 @@ describe('redirects, 404 and search', () => {
     const { f } = await site([{ type: 'hero', heading: 'Start' }], { header: { enabled: true, brand: 'Site' } }, 'Fehlerseite');
     const std = await html(`/p/${f.slug}/gibt-es-nicht`, { 'user-agent': 'Mozilla/5.0 (X11; Linux) Firefox/130' });
     expect(std.status).toBe(404);
-    expect(std.body).toContain('Zur Startseite');
+    expect(std.body).toContain('To the home page');
     expect(std.body).toContain('noindex');
     expect(std.body).toContain('<header class="gh"');
     expect(std.headers.get('content-security-policy')).toContain('sandbox');
@@ -476,11 +476,11 @@ describe('redirects, 404 and search', () => {
     const res = (await html(`/p/${f.slug}/search?q=gaertner`)).body;
     expect(res).toContain('class="sres"');
     expect(res).toContain('Gärtner-Tipps im Herbst');
-    expect(res).toContain('Seite 1');
+    expect(res).toContain('Page 1');
     expect(res).not.toContain('Geheim');
     expect(res).toContain('name="q" value="gaertner"');
     const none = (await html(`/p/${f.slug}/search?q=zzzz`)).body;
-    expect(none).toContain('Nichts gefunden');
+    expect(none).toContain('Nothing found');
     const xss = (await html(`/p/${f.slug}/search?q=${encodeURIComponent('"><script>alert(1)</script>')}`)).body;
     expect(xss).not.toContain('<script>alert(1)</script>');
     // off by default

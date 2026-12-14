@@ -47,15 +47,15 @@ describe('footer of service mails (pure)', () => {
   it('unsubscribe: false keeps company and address but drops "Abmelden" – in the wrapper, in a full document and in the text', () => {
     const plain = composeEmail({ body: 'Hallo', unsubUrl: 'https://crm.de/u/1', company: 'Firma', address: 'Weg 1', unsubscribe: false });
     expect(plain.html).toContain('Firma · Weg 1</p></body></html>');
-    expect(plain.html).not.toContain('Abmelden');
+    expect(plain.html).not.toContain('Unsubscribe');
     expect(plain.html).not.toContain('/u/1');
     expect(plain.text).toBe('Hallo\n\n--\nFirma');
     const doc = composeEmail({ body: '<!doctype html><html><body><p>Hi</p></body></html>', isHtml: true, unsubUrl: 'https://crm.de/u/2', company: 'Firma', unsubscribe: false });
     expect(doc.html).toMatch(/Firma<\/p><\/body>/);
-    expect(doc.html).not.toContain('Abmelden');
+    expect(doc.html).not.toContain('Unsubscribe');
     expect(doc.text).toBe('Hi\n\n--\nFirma');
     // default unchanged: the link is there
-    expect(composeEmail({ body: 'Hallo', unsubUrl: 'https://crm.de/u/1', company: 'Firma' }).text).toBe('Hallo\n\n--\nFirma\nAbmelden: https://crm.de/u/1');
+    expect(composeEmail({ body: 'Hallo', unsubUrl: 'https://crm.de/u/1', company: 'Firma' }).text).toBe('Hallo\n\n--\nFirma\nUnsubscribe: https://crm.de/u/1');
   });
 });
 
@@ -121,8 +121,8 @@ describe('through the app', () => {
     expect(mail.html).not.toContain('/t/c/');
     expect(mail.html).toContain('href="https://example.com/ueber-uns"');
     expect(mail.html).toMatch(/href="https:\/\/crm\.example\.com\/consent\/confirm\//);
-    expect(mail.html).not.toContain('Abmelden');
-    expect(mail.text).not.toContain('Abmelden');
+    expect(mail.html).not.toContain('Unsubscribe');
+    expect(mail.text).not.toContain('Unsubscribe');
     expect(mail.text).not.toContain('/u/');
     expect(mail.text).toMatch(/\n--\nTestfirma$/);
     expect(mail.headers?.['List-Unsubscribe']).toBeUndefined();
@@ -133,8 +133,8 @@ describe('through the app', () => {
 
   it('service mails have no "Abmelden"; their opens are measured unless "Öffnungen bei Geschäftsmails messen" is off', async () => {
     const { mail } = await invoiceMail('rechnung@kunde.example');
-    expect(mail.text).not.toContain('Abmelden');
-    expect(mail.html).not.toContain('Abmelden');
+    expect(mail.text).not.toContain('Unsubscribe');
+    expect(mail.html).not.toContain('Unsubscribe');
     expect(mail.html).toContain('Testfirma');
     // today's behaviour stays the default: pixel and tracked links
     expect(mail.html).toMatch(PIXEL);
@@ -149,7 +149,7 @@ describe('through the app', () => {
     expect((await t.api.post('/api/messages', { contact_id: c.id, channel: 'email', subject: 'Hallo', body: 'Wie geht es? https://example.com/x' })).status).toBe(200);
     const conv = mailTo('gespraech@kunde.example')[0];
     expect(conv.html).toMatch(PIXEL);
-    expect(conv.text).toContain('Abmelden: https://crm.example.com/u/');
+    expect(conv.text).toContain('Unsubscribe: https://crm.example.com/u/');
     await setEmail({ track_business_opens: true });
   });
 
@@ -163,7 +163,7 @@ describe('through the app', () => {
     const mail = await until(() => mailTo('termin@kunde.example')[0]);
     expect(mail.text).not.toContain('\n\n\n');
     expect(mail.text).toMatch(/ist bestätigt\.\n\nTermin verwalten oder absagen:/);
-    expect(mail.text).not.toContain('Abmelden');
+    expect(mail.text).not.toContain('Unsubscribe');
   });
 
   it('the SEPA mandate request mail writes the date like the other mails (04.11.2026, not 4.11.2026)', async () => {
@@ -181,7 +181,7 @@ describe('through the app', () => {
     const until_ = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' }).format(new Date(r.data.capture_expires_at));
     expect(until_).toMatch(/^0\d\.\d\d\.\d{4}$/);
     expect(mail.text).toContain(`Der Link gilt bis ${until_}.`);
-    expect(mail.text).not.toContain('Abmelden');
+    expect(mail.text).not.toContain('Unsubscribe');
   });
 
   it('/robots.txt and /favicon.ico of the app domain are no longer the web app; a website domain keeps its own robots.txt', async () => {

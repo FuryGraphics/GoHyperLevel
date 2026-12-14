@@ -104,24 +104,24 @@ export function cleanRule(r: any, what: string): Rule | null {
 
 /** The editor's field list → fields the platform understands. Throws a German message for the first thing that cannot work. */
 export function cleanFields(input: unknown, ctx: CleanContext = {}): FormField[] {
-  if (!Array.isArray(input)) throw bad('Felder fehlen');
+  if (!Array.isArray(input)) throw bad('Fields missing');
   const fields: FormField[] = input.slice(0, MAX_FIELDS).map((f: any, i) => {
     const type: FieldType = (FIELD_TYPES as readonly string[]).includes(f?.type) ? f.type : 'text';
     const out: FormField = {
       id: String(f?.id || `f${i + 1}`).replace(/[^\w-]/g, '_').slice(0, 40),
       type,
-      label: str(f?.label, 'Feldname', { max: 500 }),
+      label: str(f?.label, 'Field name', { max: 500 }),
       name: String(f?.name || `field_${i + 1}`).replace(/[^\w.]/g, '_').slice(0, 60),
       required: !!f?.required,
       options: Array.isArray(f?.options) ? f.options.map((o: unknown) => String(o).trim().slice(0, 200)).filter(Boolean).slice(0, 100) : [],
-      placeholder: str(f?.placeholder, 'Platzhalter', { max: 200 }),
-      value: str(f?.value, 'Wert', { max: 500 }),
-      show_if: f?.show_if?.field && RULE_OPS.includes(f.show_if.op) ? { field: String(f.show_if.field).slice(0, 60), op: f.show_if.op, value: str(f.show_if.value, 'Bedingung', { max: 200 }) } : null,
+      placeholder: str(f?.placeholder, 'Placeholder', { max: 200 }),
+      value: str(f?.value, 'Value', { max: 500 }),
+      show_if: f?.show_if?.field && RULE_OPS.includes(f.show_if.op) ? { field: String(f.show_if.field).slice(0, 60), op: f.show_if.op, value: str(f.show_if.value, 'Condition', { max: 200 }) } : null,
     };
-    const hint = str(f?.hint, 'Hinweis', { max: 300 });
+    const hint = str(f?.hint, 'Note', { max: 300 });
     if (hint) out.hint = hint;
     const jumps = (Array.isArray(f?.jumps) ? f.jumps : []).slice(0, 20).flatMap((j: any) => {
-      const rule = cleanRule(j, 'Sprung-Bedingung');
+      const rule = cleanRule(j, 'Jump condition');
       const goto = String(j?.goto ?? '').slice(0, 60);
       return rule && goto ? [{ ...rule, goto }] : [];
     });
@@ -137,7 +137,7 @@ export function cleanFields(input: unknown, ctx: CleanContext = {}): FormField[]
         out.style = f?.style === 'slider' ? 'slider' : 'buttons';
       }
       const l = Array.isArray(f?.labels) ? f.labels : [];
-      const labels: [string, string] = [str(l[0], 'Beschriftung', { max: 60 }), str(l[1], 'Beschriftung', { max: 60 })];
+      const labels: [string, string] = [str(l[0], 'Label', { max: 60 }), str(l[1], 'Label', { max: 60 })];
       if (labels[0] || labels[1]) out.labels = labels;
     }
     if (type === 'picture_choice') {
@@ -158,11 +158,11 @@ export function cleanFields(input: unknown, ctx: CleanContext = {}): FormField[]
       if (Number.isFinite(w) && w !== 0) out.weight = Math.min(Math.max(w, -1000), 1000);
     }
     if (type === 'payment') {
-      out.product_id = str(f?.product_id, 'Produkt', { max: 60 });
-      if (out.product_id && ctx.productOk && !ctx.productOk(out.product_id)) throw bad('Produkt nicht gefunden');
+      out.product_id = str(f?.product_id, 'Product', { max: 60 });
+      if (out.product_id && ctx.productOk && !ctx.productOk(out.product_id)) throw bad('Product not found');
     }
     if (type === 'calculator') {
-      out.formula = str(f?.formula, 'Formel', { max: 300 });
+      out.formula = str(f?.formula, 'Formula', { max: 300 });
       out.format = ['number', 'currency', 'percent'].includes(f?.format) ? f.format : 'number';
     }
     if (type === 'number') {
@@ -222,7 +222,7 @@ export function cleanFormSettings(input: Record<string, any>, fields: FormField[
   for (const k of ['show_progress', 'auto_advance', 'show_result'] as const) if (input[k] !== undefined) out[k] = !!input[k];
   if (input.welcome !== undefined) {
     const w = input.welcome;
-    out.welcome = w && (w.title || w.text) ? { title: str(w.title, 'Titel', { max: 160 }), text: str(w.text, 'Text', { max: 1000 }), button: str(w.button, 'Button', { max: 40 }) || 'Los geht’s' } : null;
+    out.welcome = w && (w.title || w.text) ? { title: str(w.title, 'Title', { max: 160 }), text: str(w.text, 'Text', { max: 1000 }), button: str(w.button, 'Button', { max: 40 }) || 'Let\'s go' } : null;
   }
   const known = new Set<string>(['score']);
   for (const f of fields) {
@@ -254,7 +254,7 @@ export function cleanFormSettings(input: Record<string, any>, fields: FormField[
       if (min !== null && max !== null && min > max) throw bad('Ergebnisse: „von“ ist größer als „bis“');
       const redirect = String(e?.redirect_url ?? '').trim();
       if (redirect && !/^https?:\/\/[^\s]+$/i.test(redirect)) throw bad('Ergebnisse: Weiterleitung muss mit https:// beginnen');
-      return { var: variable, min, max, title: str(e?.title, 'Titel', { max: 160 }), text: str(e?.text, 'Text', { max: 2000 }), redirect_url: redirect, tag: str(e?.tag, 'Tag', { max: 80 }) };
+      return { var: variable, min, max, title: str(e?.title, 'Title', { max: 160 }), text: str(e?.text, 'Text', { max: 2000 }), redirect_url: redirect, tag: str(e?.tag, 'Tag', { max: 80 }) };
     });
   }
   if (input.captcha !== undefined) out.captcha = { enabled: !!input.captcha?.enabled };

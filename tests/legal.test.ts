@@ -322,7 +322,7 @@ describe('legal pages in the app', () => {
     const pages = (await t.api.get(`/api/funnels/${funnel.id}`)).data.pages;
     const datenschutz = pages.find((p: any) => p.slug === 'datenschutz');
     const impr = pages.find((p: any) => p.slug === 'impressum');
-    expect(JSON.stringify(datenschutz.blocks)).not.toContain('Hier deine Datenschutzerklärung einfügen');
+    expect(JSON.stringify(datenschutz.blocks)).not.toContain('Insert your privacy policy here');
     expect(JSON.stringify(datenschutz.blocks)).toContain('Verantwortlicher');
     expect(JSON.stringify(impr.blocks)).toContain('Testfirma GmbH');
     expect(JSON.stringify(impr.blocks)).not.toContain('Rechtsberatung');
@@ -352,7 +352,7 @@ describe('legal pages in the app', () => {
     try {
       const funnel = (await t.api.post('/api/funnels', { name: 'Site', template: 'website' })).data;
       const pages = (await t.api.get(`/api/funnels/${funnel.id}`)).data.pages;
-      expect(JSON.stringify(pages.find((p: any) => p.slug === 'datenschutz').blocks)).toContain('Hier deine Datenschutzerklärung einfügen');
+      expect(JSON.stringify(pages.find((p: any) => p.slug === 'datenschutz').blocks)).toContain('Insert your privacy policy here');
       expect((await t.api.post(`/api/legal/funnels/${funnel.id}/apply`, {})).status).toBe(400);
     } finally {
       t.api.setLocation(loc);

@@ -150,20 +150,20 @@ describe('formulas', () => {
     expect(ev('MAX(1, 2)')).toBe(2);
   });
 
-  it('refuses what cannot be calculated, in German', () => {
+  it('refuses what cannot be calculated, in English', () => {
     const bad = (src: string, msg: RegExp) => expect(() => parseFormula(src), src).toThrow(msg);
-    bad('', /leer/);
-    bad('1 +', /endet unerwartet/);
-    bad('(1 + 2', /„\)“ fehlt/);
-    bad('1 + * 2', /Unerwartetes/);
-    bad('1 $ 2', /Unerwartetes Zeichen/);
-    bad('foo(1)', /Funktion „foo“ gibt es nicht/);
-    bad('round()', /braucht 1 bis 2 Werte/);
-    bad('pow(1)', /braucht 2 Werte/);
-    bad('1 2', /Unerwartetes/);
-    bad('x'.repeat(301), /zu lang/);
-    bad('('.repeat(50) + '1' + ')'.repeat(50), /verschachtelt/);
-    bad(Array.from({ length: 150 }, () => '1').join('+'), /verschachtelt/);
+    bad('', /empty/);
+    bad('1 +', /ends unexpectedly/);
+    bad('(1 + 2', /“\)” is missing/);
+    bad('1 + * 2', /Unexpected/);
+    bad('1 $ 2', /Unexpected character/);
+    bad('foo(1)', /function “foo” does not exist/);
+    bad('round()', /needs 1 to 2 values/);
+    bad('pow(1)', /needs 2 values/);
+    bad('1 2', /Unexpected/);
+    bad('x'.repeat(301), /too long/);
+    bad('('.repeat(50) + '1' + ')'.repeat(50), /nested/);
+    bad(Array.from({ length: 150 }, () => '1').join('+'), /nested/);
     expect(() => parseFormula('1 +')).toThrow(FormulaError);
     expect([...formulaVars(parseFormula('a * (b + max(c, 1)) > d ? e : 0'))].sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
   });
@@ -395,10 +395,10 @@ describe('fields as the editor sends them', () => {
     bad([{ id: 'a', type: 'text', label: 'A', name: 'a' }, { id: 'a', type: 'text', label: 'B', name: 'b' }], /dieselbe ID/);
     bad([{ id: 'a', type: 'calculator', label: 'Preis', name: 'preis', formula: 'flaeche * 2' }], /Variable „flaeche“ gibt es nicht/);
     bad([{ id: 'a', type: 'calculator', label: 'Preis', name: 'preis', formula: '' }], /Formel fehlt/);
-    bad([{ id: 'a', type: 'calculator', label: 'Preis', name: 'preis', formula: '1 +' }], /Preis: Die Formel endet unerwartet/);
+    bad([{ id: 'a', type: 'calculator', label: 'Preis', name: 'preis', formula: '1 +' }], /Preis: The formula ends unexpectedly/);
     bad([{ id: 'a', type: 'payment', label: 'Z', name: 'z', product_id: 'p1' }, { id: 'b', type: 'payment', label: 'Z2', name: 'z2', product_id: 'p1' }], /nur ein Zahlungsfeld/);
-    bad([{ id: 'a', type: 'payment', label: 'Z', name: 'z', product_id: 'fremd' }], /Produkt nicht gefunden/, 'typeform', { productOk: () => false });
-    expect(() => cleanFields('kaputt')).toThrow(/Felder fehlen/);
+    bad([{ id: 'a', type: 'payment', label: 'Z', name: 'z', product_id: 'fremd' }], /Product not found/, 'typeform', { productOk: () => false });
+    expect(() => cleanFields('kaputt')).toThrow(/Fields missing/);
     // page jumps and jumps to the end are fine; a jump in classic mode is checked per page
     expect(() => cleanFields([{ id: 'a', type: 'text', label: 'A', name: 'a', jumps: [{ op: 'filled', goto: 'page:2' }] }, { id: 'p', type: 'page_break', label: '', name: 'p' }, { id: 'b', type: 'text', label: 'B', name: 'b' }], { mode: 'classic' })).not.toThrow();
     expect(() => cleanFields([{ id: 'a', type: 'text', label: 'A', name: 'a' }, { id: 'b', type: 'text', label: 'B', name: 'b', jumps: [{ op: 'filled', goto: 'a' }] }], { mode: 'classic' })).toThrow(/vorwärts/);
@@ -421,7 +421,7 @@ describe('fields as the editor sends them', () => {
       },
       fields,
     );
-    expect(ok).toMatchObject({ mode: 'typeform', show_progress: false, welcome: { title: 'Hallo', button: 'Los geht’s' }, captcha: { enabled: true }, tags: ['a'] });
+    expect(ok).toMatchObject({ mode: 'typeform', show_progress: false, welcome: { title: 'Hallo', button: 'Let\'s go' }, captcha: { enabled: true }, tags: ['a'] });
     expect(ok.endings[0]).toMatchObject({ var: 'plus', min: 5, max: null });
     expect(cleanFormSettings({ mode: 'komisch', welcome: { title: '', text: '' } }, fields)).toMatchObject({ mode: 'classic', welcome: null });
     const bad = (s: any, re: RegExp) => expect(() => cleanFormSettings(s, fields), JSON.stringify(s)).toThrow(re);
@@ -497,8 +497,8 @@ describe('themes', () => {
     expect(contrast('#ffffff', '#ffffff')).toBe(1);
     const bad = cleanTheme({ text: '#bbbbbb', card: '#ffffff', color: '#ffff00' });
     const w = contrastWarnings(bad);
-    expect(w.some((x) => x.startsWith('Text auf Karte'))).toBe(true);
-    expect(w.some((x) => x.startsWith('Akzentfarbe'))).toBe(true);
+    expect(w.some((x) => x.startsWith('Text on card'))).toBe(true);
+    expect(w.some((x) => x.startsWith('Accent colour'))).toBe(true);
     expect(themeOf(undefined).preset).toBe('standard');
     expect(themeOf({ color: '#123456' }).color).toBe('#123456');
     expect(themeOf({ theme: { preset: 'kaputt' } }).preset).toBe('standard');
@@ -510,7 +510,7 @@ describe('template gallery', () => {
   it('has at least 20 German templates that all open as valid forms', () => {
     expect(TEMPLATES.length).toBeGreaterThanOrEqual(20);
     expect(new Set(TEMPLATES.map((x) => x.id)).size).toBe(TEMPLATES.length);
-    for (const name of ['Lead-Qualifizierung', 'Kundenumfrage mit NPS', 'Bewerbung', 'Event-Anmeldung', 'Quiz mit Auswertung', 'Angebotsanfrage Handwerk', 'Coaching-Erstgespräch']) expect(TEMPLATES.map((x) => x.name), name).toContain(name);
+    for (const name of ['Lead qualification', 'Customer survey with NPS', 'Application', 'Event registration', 'Quiz with results', 'Trade quote request', 'Coaching intro call']) expect(TEMPLATES.map((x) => x.name), name).toContain(name);
     for (const t of TEMPLATES) {
       const where = `${t.id}`;
       const draft = t.fields.map((x) => (x.type === 'payment' ? { ...x, product_id: 'p1' } : x));
@@ -538,10 +538,10 @@ describe('template gallery', () => {
 
   it('scores the lead template the way its text promises', () => {
     const t = templateById('lead-qualifizierung')!;
-    const { values } = computeValues(t.fields, t.settings, { team: '6 bis 20', budget: '1.000 bis 5.000 €', start: 'Sofort', entscheider: 'Ja, allein' });
+    const { values } = computeValues(t.fields, t.settings, { team: '6 to 20', budget: '€1,000 to €5,000', start: 'Immediately', entscheider: 'Yes, on my own' });
     expect(values.score).toBe(10);
     expect(pickEnding(t.settings.endings, values)?.tag).toBe('lead:heiss');
-    expect(pickEnding(t.settings.endings, computeValues(t.fields, t.settings, { team: 'Nur ich', budget: 'Kein Budget' }).values)?.tag).toBe('lead:kalt');
+    expect(pickEnding(t.settings.endings, computeValues(t.fields, t.settings, { team: 'Just me', budget: 'No budget' }).values)?.tag).toBe('lead:kalt');
     const quiz = templateById('wissensquiz')!;
     const full = Object.fromEntries(quiz.fields.filter((x) => x.points).map((x) => [x.name, Object.keys(x.points!)[0]]));
     expect(computeValues(quiz.fields, quiz.settings, full).values.score).toBe(5);

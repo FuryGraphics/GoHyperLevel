@@ -210,7 +210,7 @@ describe('website SEO', () => {
     expect((await get('/robots.txt', 'seo-kunde.de')).body).toContain('Sitemap: https://seo-kunde.de/sitemap.xml');
     const missing = await get('/gibts-nicht', 'seo-kunde.de');
     expect(missing.status).toBe(404);
-    expect(missing.body).toContain('Zur Startseite');
+    expect(missing.body).toContain('To the home page');
   });
 });
 

@@ -14,21 +14,21 @@ describe('preference centre link in designer footers', () => {
     const r = rendered();
     expect(r.html).not.toContain(PREFERENCES_TOKEN);
     const out = composeEmail({ body: r.html, isHtml: true, text: r.text, unsubUrl: UNSUB, prefsUrl: PREFS, company: 'Firma' });
-    expect(out.html).toMatch(new RegExp(`<a href="${PREFS.replace(/[/.]/g, '\\$&')}" target="_blank" style="color:[^"]+;text-decoration:underline;">Einstellungen</a> · <a href="${UNSUB.replace(/[/.]/g, '\\$&')}"`));
+    expect(out.html).toMatch(new RegExp(`<a href="${PREFS.replace(/[/.]/g, '\\$&')}" target="_blank" style="color:[^"]+;text-decoration:underline;">Email preferences</a> · <a href="${UNSUB.replace(/[/.]/g, '\\$&')}"`));
     expect(out.html).not.toContain('%%');
-    expect(out.text).toContain(`Einstellungen: ${PREFS}\n`);
-    expect(out.text).toContain(`Abmelden: ${UNSUB}`);
+    expect(out.text).toContain(`Email preferences: ${PREFS}\n`);
+    expect(out.text).toContain(`Unsubscribe: ${UNSUB}`);
     // the link comes before "Abmelden"
-    expect(out.text.indexOf('Einstellungen:')).toBeLessThan(out.text.indexOf('Abmelden:'));
+    expect(out.text.indexOf('Email preferences:')).toBeLessThan(out.text.indexOf('Unsubscribe:'));
     expect(out.html.split(PREFS)).toHaveLength(2);
   });
 
   it('without a preference centre (or for single mails) nothing changes', () => {
     const r = rendered();
     const out = composeEmail({ body: r.html, isHtml: true, text: r.text, unsubUrl: UNSUB, company: 'Firma' });
-    expect(out.html).not.toContain('Einstellungen');
+    expect(out.html).not.toContain('Email preferences');
     expect(out.html).toContain(UNSUB);
-    expect(out.text).not.toContain('Einstellungen');
+    expect(out.text).not.toContain('Email preferences');
   });
 
   it('a footer with its own preferences label is not given a second link', () => {
@@ -40,7 +40,7 @@ describe('preference centre link in designer footers', () => {
     expect(r.text).toContain(`E-Mail-Einstellungen: ${PREFERENCES_TOKEN}`);
     const out = composeEmail({ body: r.html, isHtml: true, text: r.text, unsubUrl: UNSUB, prefsUrl: PREFS, company: 'Firma' });
     expect(out.html.split(PREFS)).toHaveLength(2);
-    expect(out.html).not.toContain('>Einstellungen</a>');
+    expect(out.html).not.toContain('>Email preferences</a>');
     expect(out.text.split(PREFS)).toHaveLength(2);
     // without a centre the label's link falls back to the unsubscribe link (as the token always did)
     expect(composeEmail({ body: r.html, isHtml: true, text: r.text, unsubUrl: UNSUB, company: 'Firma' }).html).not.toContain('%%');
@@ -92,16 +92,16 @@ describe('campaign footer: the preference centre setting of the consent settings
 
   it('links the preference centre next to "Abmelden" (default)', async () => {
     const m = await send('mit');
-    expect(m.html).toMatch(/consent\/p\/[^"]+"[^>]*>Einstellungen<\/a> · <a href="http:\/\/localhost\/u\//);
+    expect(m.html).toMatch(/consent\/p\/[^"]+"[^>]*>Email preferences<\/a> · <a href="http:\/\/localhost\/u\//);
   });
 
   it('leaves it out when the sub-account switched the link off, and the one-click unsubscribe stays', async () => {
     await t.api.put('/api/consent/settings', { footer_link: false });
     const m = await send('ohne');
-    expect(m.html).not.toContain('Einstellungen');
+    expect(m.html).not.toContain('Email preferences');
     expect(m.html).not.toContain('/consent/p/');
     expect(m.html).toMatch(/href="http:\/\/localhost\/u\/[^"]+"/);
-    expect(m.text).not.toContain('Einstellungen:');
+    expect(m.text).not.toContain('Email preferences:');
     await t.api.put('/api/consent/settings', { footer_link: true });
   });
 

@@ -218,7 +218,7 @@ describe('generating a site', () => {
     expect(calls).toHaveLength(3);
     // stage 1 gets the brief and the designs, stage 2 the catalogue (only registry blocks), the plan and the account
     expect(systemText(0)).toContain('SEITENPLAN');
-    expect(systemText(0)).toContain('handwerk = Handwerksbetrieb');
+    expect(systemText(0)).toContain('handwerk = Trade business');
     expect(systemText(1)).toContain('- faq · FAQ');
     expect(systemText(1)).not.toContain('- image');
     expect(systemText(1)).toContain('Formulare (form_id): keine vorhanden');
@@ -252,7 +252,7 @@ describe('generating a site', () => {
     expect(res.headers.get('content-security-policy')).toContain('sandbox');
     const h = await res.text();
     expect(h).toContain('Frische Wände in Köln');
-    expect(h).toContain('Vorschau – hier erscheint dein Formular.');
+    expect(h).toContain('Preview – your form will appear here.');
     expect(h).toContain('id="formular"');
   });
 

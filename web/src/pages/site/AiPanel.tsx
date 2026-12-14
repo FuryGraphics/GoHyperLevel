@@ -40,7 +40,7 @@ export function SiteAiPanel({ page, blocks, selId, onApply, onClose }: { page: a
   const section = useMemo(() => sectionOf(blocks, selId), [blocks, selId]);
   const [scope, setScope] = useState<'section' | 'page'>(section ? 'section' : 'page');
   const [address, setAddress] = useState('du');
-  const [language, setLanguage] = useState(page.layout?.lang === 'en' ? 'en' : 'de');
+  const [language, setLanguage] = useState(page.layout?.lang === 'de' ? 'de' : 'en');
   const [tone, setTone] = useState('freundlich');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState('');

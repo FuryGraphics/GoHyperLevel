@@ -577,10 +577,10 @@ describe('canvas API', () => {
     const fb = (await admin('POST', '/api/canvas', { name: 'Funnel', template: 'funnel' })).data;
     const pages = await admin('POST', `/api/canvas/${fb.id}/funnel-pages`, { funnel_name: 'Leadmagnet' });
     expect(pages.status).toBe(200);
-    expect(pages.data.pages.map((p: any) => p.name)).toEqual(['Opt-in', 'Danke', 'Angebot', 'Bestätigung']);
+    expect(pages.data.pages.map((p: any) => p.name)).toEqual(['Opt-in', 'Thank you', 'Offer', 'Confirmation']);
     const funnel = (await admin('GET', `/api/funnels/${pages.data.funnel_id}`)).data;
-    expect(funnel.pages.map((p: any) => p.name)).toEqual(['Opt-in', 'Danke', 'Angebot', 'Bestätigung']);
-    expect(funnel.pages[0].blocks.some((x: any) => x.type === 'button' && x.text === 'Jetzt kostenlos sichern')).toBe(true);
+    expect(funnel.pages.map((p: any) => p.name)).toEqual(['Opt-in', 'Thank you', 'Offer', 'Confirmation']);
+    expect(funnel.pages[0].blocks.some((x: any) => x.type === 'button' && x.text === 'Get it free now')).toBe(true);
   });
 
   it('draws with the AI assistant (structured output, mocked)', async () => {
@@ -727,7 +727,7 @@ describe('canvas API', () => {
     const got = await call('ghl_canvas_get', { board_id: board, include: ['json', 'outline', 'svg'] });
     const a = got.elements.find((e: any) => e.id === add.refs.a);
     expect(a.version).toBe(1);
-    expect(got.outline).toContain('Stärken');
+    expect(got.outline).toContain('Strengths');
     expect(got.svg).toMatch(/^<svg/);
     const upd = await call('ghl_canvas_update_elements', { board_id: board, updates: [{ id: add.refs.a, text: 'A2', fill: '#a5d8ff', base_version: 1 }] });
     expect(upd.results[0]).toMatchObject({ status: 'ok', version: 2 });

@@ -80,13 +80,13 @@ export function cleanFooter(v: any, cur: Record<string, any> = {}) {
 }
 
 export function cleanLanguages(v: any) {
-  const def = LANG.test(String(v?.default ?? '')) ? String(v.default) : 'de';
+  const def = LANG.test(String(v?.default ?? '')) ? String(v.default) : 'en';
   const seen = new Set<string>();
   const list = (Array.isArray(v?.list) ? v.list : [])
     .slice(0, 8)
     .map((l: any) => ({ code: String(l?.code ?? '').trim(), label: str(l?.label, 30) }))
     .filter((l: any) => LANG.test(l.code) && !seen.has(l.code) && (seen.add(l.code), true));
-  if (!list.some((l: any) => l.code === def)) list.unshift({ code: def, label: def === 'de' ? 'Deutsch' : def.toUpperCase() });
+  if (!list.some((l: any) => l.code === def)) list.unshift({ code: def, label: def === 'en' ? 'English' : def === 'de' ? 'Deutsch' : def.toUpperCase() });
   return { default: def, list };
 }
 

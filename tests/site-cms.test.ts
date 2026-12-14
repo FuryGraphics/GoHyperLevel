@@ -115,38 +115,38 @@ describe('collections on a website', () => {
     const presets = (await t.api.get(`/api/funnels/${f.id}/collection-presets`)).data;
     expect(presets.presets).toHaveLength(6);
     const c = (await t.api.post(`/api/funnels/${f.id}/collections`, { preset: 'projects', with_samples: true })).data;
-    expect(c).toMatchObject({ name: 'Projekte & Referenzen', slug: 'projekte', items: 3, published: 3 });
+    expect(c).toMatchObject({ name: 'Projects & references', slug: 'projekte', items: 3, published: 3 });
     expect(c.url).toBe(`http://localhost/p/${f.slug}/projekte`);
 
     const list = await get(`/p/${f.slug}/projekte`);
     expect(list.status).toBe(200);
-    expect(list.body).toContain('Einfamilienhaus in Stadtnähe');
+    expect(list.body).toContain('Detached house near the city');
     expect(list.body).toContain('class="cfilter"');
-    expect(list.body).toContain('Alle Kategorie');
+    expect(list.body).toContain('All Category');
     expect(list.headers.get('content-security-policy')).toContain('sandbox');
-    const filtered = await get(`/p/${f.slug}/projekte?f_category=Sanierung`);
-    expect(filtered.body).toContain('Altbau mit neuem Gesicht');
-    expect(filtered.body).not.toContain('Einfamilienhaus in Stadtnähe');
+    const filtered = await get(`/p/${f.slug}/projekte?f_category=Renovation`);
+    expect(filtered.body).toContain('Old building, new look');
+    expect(filtered.body).not.toContain('Detached house near the city');
     expect(filtered.body).toContain('class="chip on"');
-    const searched = await get(`/p/${f.slug}/projekte?q=dachgeschoss`);
-    expect(searched.body).toContain('Dachgeschoss-Ausbau');
-    expect(searched.body).not.toContain('Altbau mit neuem Gesicht');
+    const searched = await get(`/p/${f.slug}/projekte?q=attic`);
+    expect(searched.body).toContain('Attic conversion');
+    expect(searched.body).not.toContain('Old building, new look');
     // sort: newest first (date, desc)
-    expect(list.body.indexOf('Einfamilienhaus')).toBeLessThan(list.body.indexOf('Altbau'));
+    expect(list.body.indexOf('Detached house')).toBeLessThan(list.body.indexOf('Old building'));
 
     // a record page from the detail template
     const items = (await t.api.get(`/api/site-collections/${c.id}/items`)).data;
-    const first = items.find((i: any) => i.title === 'Altbau mit neuem Gesicht');
+    const first = items.find((i: any) => i.title === 'Old building, new look');
     expect(first.url).toBe(`http://localhost/p/${f.slug}/projekte/${first.slug}`);
     const detail = await get(`/p/${f.slug}/projekte/${first.slug}`);
     expect(detail.status).toBe(200);
-    expect(detail.body).toContain('<h1>Altbau mit neuem Gesicht</h1>');
-    expect(detail.body).toContain('<strong>Sanierung</strong> · 01.03.2026 · Muster GmbH');
-    expect(detail.body).toContain('<title>Altbau mit neuem Gesicht</title>');
+    expect(detail.body).toContain('<h1>Old building, new look</h1>');
+    expect(detail.body).toContain('<strong>Renovation</strong> · 01.03.2026 · Sample Ltd');
+    expect(detail.body).toContain('<title>Old building, new look</title>');
     expect(detail.body).toContain(`<link rel="canonical" href="http://localhost/p/${f.slug}/projekte/${first.slug}">`);
-    expect(detail.body).toContain('Ihr Projekt ist das nächste?');
+    expect(detail.body).toContain('Is your project next?');
     // draft → 404, published → 200
-    const draft = (await t.api.post(`/api/site-collections/${c.id}/items`, { data: { title: 'Geheimes Projekt', category: 'Neubau' }, status: 'draft' })).data;
+    const draft = (await t.api.post(`/api/site-collections/${c.id}/items`, { data: { title: 'Geheimes Projekt', category: 'New build' }, status: 'draft' })).data;
     expect((await get(`/p/${f.slug}/projekte/${draft.slug}`)).status).toBe(404);
     expect((await get(`/p/${f.slug}/projekte`)).body).not.toContain('Geheimes Projekt');
     expect((await get(`/p/${f.slug}/sitemap.xml`)).body).not.toContain(draft.slug);
@@ -157,7 +157,7 @@ describe('collections on a website', () => {
     expect(sm).toContain(`<loc>http://localhost/p/${f.slug}/projekte</loc>`);
     expect(sm).toContain(`<loc>http://localhost/p/${f.slug}/projekte/${draft.slug}</loc>`);
     await t.api.patch(`/api/funnels/${f.id}`, { settings: { search: { enabled: true } } });
-    expect((await get(`/p/${f.slug}/search?q=dachgeschoss`)).body).toContain('Dachgeschoss-Ausbau');
+    expect((await get(`/p/${f.slug}/search?q=attic`)).body).toContain('Attic conversion');
     // unknown records and collections are the site's 404
     expect((await get(`/p/${f.slug}/projekte/gibts-nicht`)).status).toBe(404);
     expect((await get(`/p/${f.slug}/nix/gibts-nicht`)).status).toBe(404);
@@ -165,7 +165,7 @@ describe('collections on a website', () => {
     // noindex collection stays out of sitemap and search
     await t.api.patch(`/api/site-collections/${c.id}`, { settings: { indexable: false } });
     expect((await get(`/p/${f.slug}/sitemap.xml`)).body).not.toContain('/projekte');
-    expect((await get(`/p/${f.slug}/search?q=dachgeschoss`)).body).not.toContain('Dachgeschoss-Ausbau');
+    expect((await get(`/p/${f.slug}/search?q=attic`)).body).not.toContain('Attic conversion');
   });
 
   it('places a collection anywhere as a block, with limit, filter and layout', async () => {
@@ -177,7 +177,7 @@ describe('collections on a website', () => {
     expect(h).toContain('style="--cc:2"');
     expect(h.match(/<article class="ccard/g)!.length).toBe(3);
     expect(h).toContain('cgrid lst');
-    expect(h).toContain('Clara Probe');
+    expect(h).toContain('Clara Test');
     expect(h).toContain('.ccard{display:flex');
     // another site's collection renders nothing
     const g = await newSite('Anderer Block');
@@ -230,7 +230,7 @@ describe('collections on a website', () => {
     const c = (await t.api.post(`/api/funnels/${f.id}/collections`, { preset: 'products' })).data;
     const bad = await t.api.post(`/api/site-collections/${c.id}/items`, { data: { name: 'X', product: 'gibtsnicht' } });
     expect(bad.status).toBe(400);
-    const it = (await t.api.post(`/api/site-collections/${c.id}/items`, { data: { name: 'Coaching', category: 'Beratung', description: 'Persönlich', product: prod.id }, status: 'published' })).data;
+    const it = (await t.api.post(`/api/site-collections/${c.id}/items`, { data: { name: 'Coaching', category: 'Consulting', description: 'Persönlich', product: prod.id }, status: 'published' })).data;
     const h = (await get(`/p/${f.slug}/angebote/${it.slug}`)).body;
     expect(h).toContain('<h1>Coaching</h1>');
     expect(h).toContain('Coaching-Paket');

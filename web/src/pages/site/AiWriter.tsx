@@ -35,7 +35,7 @@ function AiWriter({ kind, topic: start, current, onClose, onText }: { kind: 'blo
   const [instruction, setInstruction] = useState('');
   const [length, setLength] = useState('mittel');
   const [address, setAddress] = useState('du');
-  const [language, setLanguage] = useState('de');
+  const [language, setLanguage] = useState('en');
   const [revise, setRevise] = useState(!!current.trim());
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState<(Written & { cost_usd: number }) | null>(null);

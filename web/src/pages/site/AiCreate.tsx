@@ -31,7 +31,7 @@ export function SiteAiCreate({ onClose, onCreated }: { onClose(): void; onCreate
   const status = useAiStatus();
   const [step, setStep] = useState<'brief' | 'plan' | 'review'>('brief');
   const [busy, setBusy] = useState('');
-  const [brief, setBrief] = useState({ business: '', offer: '', audience: '', extra: '', page_type: 'landing', goal: 'leads', tone: 'freundlich', address: 'du', language: 'de' });
+  const [brief, setBrief] = useState({ business: '', offer: '', audience: '', extra: '', page_type: 'landing', goal: 'leads', tone: 'freundlich', address: 'du', language: 'en' });
   const [plan, setPlan] = useState<Plan | null>(null);
   const [planCost, setPlanCost] = useState(0);
   const [gen, setGen] = useState<Generated | null>(null);

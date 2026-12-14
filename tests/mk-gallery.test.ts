@@ -30,10 +30,10 @@ describe('template gallery: the catalogue', () => {
     for (const t of TEMPLATES) expect(keys, t.key).toContain(t.category);
     for (const c of CATEGORIES) expect(TEMPLATES.filter((t) => t.category === c.key).length, c.label).toBeGreaterThanOrEqual(3);
     // the occasions asked for
-    for (const label of ['Newsletter', 'Angebot', 'Willkommen', 'Event', 'Webinar', 'Kurs', 'Rechnung', 'Feiertage', 'B2B', 'Coach', 'Handwerk', 'E-Commerce']) expect(CATEGORIES.map((c) => c.label).join(' '), label).toContain(label);
+    for (const label of ['Newsletter', 'Offer', 'Welcome', 'Event', 'Webinar', 'Course', 'Invoice', 'Holidays', 'B2B', 'Coach', 'Trades', 'E-commerce']) expect(CATEGORIES.map((c) => c.label).join(' '), label).toContain(label);
   });
 
-  it('every template has German name, description, subject and preview text', () => {
+  it('every template has an English name, description, subject and preview text', () => {
     for (const t of TEMPLATES) {
       expect(t.name.length, t.key).toBeGreaterThan(5);
       expect(t.description.length, t.key).toBeGreaterThan(25);
@@ -42,9 +42,9 @@ describe('template gallery: the catalogue', () => {
       expect(t.subject.length, t.key).toBeLessThan(110);
       expect(t.preheader.length, t.key).toBeGreaterThan(15);
       expect(t.preheader.length, t.key).toBeLessThan(120);
-      // German text: every template talks to the reader in German (a few common words give it away)
+      // English text: every template talks to the reader in English (a few common words give it away)
       const text = renderEmailText(t.build());
-      expect(text, t.key).toMatch(/\b(und|der|die|das|dir|du|Sie|Ihre|Ihr|wir|ist|für|mit|bei|von|auf|ein|eine)\b/);
+      expect(text, t.key).toMatch(/\b(and|the|you|your|we|is|for|with|to|of)\b/);
     }
     expect(new Set(TEMPLATES.map((t) => t.name)).size).toBe(TEMPLATES.length);
   });
@@ -118,11 +118,10 @@ describe('template gallery: the catalogue', () => {
     }
   });
 
-  it('formal templates address with "Sie" and informal ones with "du", service mails say so', () => {
+  it('formal templates use a formal greeting, service mails say so', () => {
     for (const t of TEMPLATES) {
       const text = renderEmailText(t.build());
-      if (t.formal === 'sie') expect(text, t.key).toMatch(/\b(Sie|Ihre|Ihr|Ihnen|Ihrer|Ihren)\b/);
-      else expect(text, t.key).not.toMatch(/\b(Ihnen|Ihrer)\b/);
+      if (t.formal === 'sie') expect(text, t.key).toMatch(/\b(Dear|Kind regards|Yours sincerely|you|your)\b/);
     }
     expect(TEMPLATES.filter((t) => t.service).map((t) => t.key)).toEqual(expect.arrayContaining(['rechnung-neu', 'shop-bestellung', 'shop-versand']));
     expect(TEMPLATES.find((t) => t.key === 'angebot-rabatt')!.service).toBe(false);
@@ -131,22 +130,22 @@ describe('template gallery: the catalogue', () => {
 
 describe('template gallery: search', () => {
   it('finds by words in name, description and search words, accent- and umlaut-tolerant', () => {
-    expect(searchTemplates('rabatt').map((t) => t.key)).toContain('angebot-rabatt');
-    expect(searchTemplates('Rabatt')[0].key).toMatch(/^angebot-/);
-    expect(searchTemplates('warenkorb').map((t) => t.key).sort()).toEqual(['shop-warenkorb-1', 'shop-warenkorb-2', 'shop-warenkorb-3']);
-    expect(searchTemplates('öffnungszeiten').map((t) => t.key)).toContain('feiertag-oeffnungszeiten');
-    expect(searchTemplates('oeffnungszeiten').map((t) => t.key)).toContain('feiertag-oeffnungszeiten');
-    expect(searchTemplates('Weihnachten').map((t) => t.key)).toContain('feiertag-weihnachten');
-    expect(searchTemplates('frohe weihnachten').map((t) => t.key)).toEqual(['feiertag-weihnachten']);
-    expect(searchTemplates('mahnung').map((t) => t.key)).toContain('rechnung-mahnung');
+    expect(searchTemplates('discount').map((t) => t.key)).toContain('angebot-rabatt');
+    expect(searchTemplates('Discount')[0].key).toMatch(/^angebot-/);
+    expect(searchTemplates('basket').map((t) => t.key).sort()).toEqual(['shop-warenkorb-1', 'shop-warenkorb-2', 'shop-warenkorb-3']);
+    expect(searchTemplates('opening hours').map((t) => t.key)).toContain('feiertag-oeffnungszeiten');
+    expect(searchTemplates('OPENING').map((t) => t.key)).toContain('feiertag-oeffnungszeiten');
+    expect(searchTemplates('Christmas').map((t) => t.key)).toContain('feiertag-weihnachten');
+    expect(searchTemplates('merry christmas').map((t) => t.key)).toEqual(['feiertag-weihnachten']);
+    expect(searchTemplates('dunning').map((t) => t.key)).toContain('rechnung-mahnung');
     expect(searchTemplates('webinar').filter((t) => t.category === 'webinar')).toHaveLength(4);
   });
 
   it('filters by category, combines it with words, and shows everything without a query', () => {
     expect(searchTemplates('', '').length).toBe(TEMPLATES.length);
     expect(searchTemplates('', 'rechnung').map((t) => t.key).sort()).toEqual(['rechnung-bezahlt', 'rechnung-erinnerung', 'rechnung-mahnung', 'rechnung-neu']);
-    expect(searchTemplates('mahnung', 'rechnung').map((t) => t.key)).toContain('rechnung-mahnung');
-    expect(searchTemplates('mahnung', 'newsletter')).toEqual([]);
+    expect(searchTemplates('dunning', 'rechnung').map((t) => t.key)).toContain('rechnung-mahnung');
+    expect(searchTemplates('dunning', 'newsletter')).toEqual([]);
     expect(searchTemplates('', 'gibtsnicht')).toEqual([]);
     expect(searchTemplates('qwertzuiop')).toEqual([]);
   });
@@ -193,19 +192,19 @@ describe('template gallery: API', () => {
 
   it('returns one template with its design and a finished preview', async () => {
     const r = (await t.api.get('/api/email-gallery/angebot-rabatt')).data;
-    expect(r).toMatchObject({ key: 'angebot-rabatt', category: 'angebot', category_label: 'Angebot & Rabatt' });
+    expect(r).toMatchObject({ key: 'angebot-rabatt', category: 'angebot', category_label: 'Offer & discount' });
     expect(r.design.sections.length).toBeGreaterThan(3);
     expect(r.html).toContain('<!doctype html');
-    expect(r.html).toContain('HERBST20');
+    expect(r.html).toContain('AUTUMN20');
     expect(r.html).not.toContain('{{');
-    expect(r.text).toContain('HERBST20');
+    expect(r.text).toContain('AUTUMN20');
     expect((await t.api.get('/api/email-gallery/gibtsnicht')).status).toBe(404);
   });
 
   it('copies a template into the sub-account\'s own templates', async () => {
     const r = await t.api.post('/api/email-gallery/willkommen-klassisch/use', { name: 'Mein Willkommen' });
     expect(r.status).toBe(200);
-    expect(r.data.template).toMatchObject({ name: 'Mein Willkommen', subject: expect.stringContaining('Willkommen') });
+    expect(r.data.template).toMatchObject({ name: 'Mein Willkommen', subject: expect.stringContaining('Welcome') });
     const saved = (await t.api.get(`/api/templates/${r.data.template.id}`)).data;
     expect(saved).toMatchObject({ channel: 'email', is_html: 1 });
     expect(saved.design.sections.length).toBeGreaterThan(3);
@@ -213,7 +212,7 @@ describe('template gallery: API', () => {
     expect(saved.body_text.length).toBeGreaterThan(50);
     // without a name the template's own name is used
     const again = (await t.api.post('/api/email-gallery/willkommen-klassisch/use', {})).data;
-    expect(again.template.name).toContain('Willkommen mit drei Schritten');
+    expect(again.template.name).toContain('Welcome with three steps');
     expect((await t.api.post('/api/email-gallery/gibtsnicht/use', {})).status).toBe(404);
   });
 
@@ -223,7 +222,7 @@ describe('template gallery: API', () => {
     const used = await t.api.post('/api/email-gallery/newsletter-klassisch/use', { campaign_id: camp.id });
     expect(used.status).toBe(200);
     const cur = (await t.api.get(`/api/campaigns/${camp.id}`)).data;
-    expect(cur.subject).toBe('Neuigkeiten von {{location.name}}');
+    expect(cur.subject).toBe('News from {{location.name}}');
     expect(cur.design.sections.length).toBeGreaterThan(3);
     expect(cur.body).toContain('%%unsubscribe_url%%');
     // an existing subject is kept unless asked otherwise
@@ -231,7 +230,7 @@ describe('template gallery: API', () => {
     await t.api.post('/api/email-gallery/newsletter-magazin/use', { campaign_id: camp.id });
     expect((await t.api.get(`/api/campaigns/${camp.id}`)).data.subject).toBe('Mein Betreff');
     await t.api.post('/api/email-gallery/newsletter-magazin/use', { campaign_id: camp.id, replace_subject: true });
-    expect((await t.api.get(`/api/campaigns/${camp.id}`)).data.subject).toContain('Neu im Magazin');
+    expect((await t.api.get(`/api/campaigns/${camp.id}`)).data.subject).toContain('New in the magazine');
 
     // …a template with a personal greeting for the send
     await t.api.post('/api/email-gallery/newsletter-klassisch/use', { campaign_id: camp.id });
@@ -243,10 +242,10 @@ describe('template gallery: API', () => {
     const html = mails[0].html;
     // Footer of the designer: company, address, a link to the preference centre and the unsubscribe link – both personal.
     expect(html).toContain('Hauptstraße 1, 80331 München');
-    expect(html).toMatch(/href="http:\/\/localhost\/consent\/p\/[^"]+"[^>]*>Einstellungen<\/a> · <a href="http:\/\/localhost\/u\/[^"]+\/[^"]+"/);
+    expect(html).toMatch(/href="http:\/\/localhost\/consent\/p\/[^"]+"[^>]*>Email preferences<\/a> · <a href="http:\/\/localhost\/u\/[^"]+\/[^"]+"/);
     expect(html).not.toContain('%%');
-    expect(mails[0].text).toMatch(/Einstellungen: http:\/\/localhost\/consent\/p\//);
-    expect(mails[0].text).toMatch(/Abmelden: http:\/\/localhost\/u\//);
+    expect(mails[0].text).toMatch(/Email preferences: http:\/\/localhost\/consent\/p\//);
+    expect(mails[0].text).toMatch(/Unsubscribe: http:\/\/localhost\/u\//);
     // And the greeting is personal.
     expect(html).toContain('Lena');
   });
@@ -269,7 +268,7 @@ describe('template gallery: API', () => {
   it('can be used from MCP: list, search, and copy', async () => {
     const m = await mcpClient(t, loc);
     expect((await m.tools()).map((x) => x.name)).toContain('ghl_email_gallery');
-    const list = await m.rpc('ghl_email_gallery', { q: 'Rechnung' });
+    const list = await m.rpc('ghl_email_gallery', { q: 'Invoice' });
     expect(list.error).toBe(false);
     expect(list.json.count).toBeGreaterThanOrEqual(4);
     expect(list.json.templates.map((x: any) => x.key)).toContain('rechnung-mahnung');

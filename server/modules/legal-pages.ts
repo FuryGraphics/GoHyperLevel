@@ -211,7 +211,7 @@ export const legalPagesModule: Module = {
     // --- funnel pages ---------------------------------------------------------------------------------------------------
     /** Name and one way to reach the company: the least a legal page can start from. */
     const ready = (p: LegalProfile) => !!p.company.trim() && (!!p.email || !!p.street);
-    const PLACEHOLDER = /Hier deine Datenschutzerklärung einfügen|Angaben gemäß § 5 DDG\s*\n+\s*Name\s*\n\s*Straße/;
+    const PLACEHOLDER = /Hier deine Datenschutzerklärung einfügen|Insert your privacy policy here|Angaben gemäß § 5 DDG\s*\n+\s*Name\s*\n\s*Straße|Legal information\s*\n+\s*Name\s*\n\s*Street/;
     const urlOf = (f: any, slug: string) => (f.domain ? `https://${f.domain}/${slug}` : `${app.baseUrl()}/p/${f.slug}/${slug}`);
 
     function applyToFunnel(locationId: string, funnelId: string, kinds: string[], overwrite: boolean) {

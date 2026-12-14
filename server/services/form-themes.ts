@@ -7,7 +7,7 @@ import { bad } from '../core/http.js';
 
 export const FONTS: Record<string, { label: string; stack: string }> = {
   system: { label: 'Systemschrift', stack: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' },
-  serif: { label: 'Serif (Buch)', stack: 'Georgia, "Times New Roman", "Noto Serif", serif' },
+  serif: { label: 'Serif (book)', stack: 'Georgia, "Times New Roman", "Noto Serif", serif' },
   rounded: { label: 'Rund', stack: 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", system-ui, sans-serif' },
   humanist: { label: 'Humanistisch', stack: 'Seravek, "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", sans-serif' },
   mono: { label: 'Schreibmaschine', stack: 'ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace' },
@@ -41,7 +41,7 @@ export const PRESETS: Record<string, { label: string; theme: Omit<Theme, 'preset
   wald: { label: 'Wald', theme: { font: 'humanist', color: '#166534', background: '#f0fdf4', card: '#ffffff', text: '#052e16', button_text: '#ffffff', bg_image: '', bg_overlay: 0, radius: 10, align: 'left' } },
   pastell: { label: 'Pastell', theme: { font: 'rounded', color: '#7c3aed', background: '#faf5ff', card: '#ffffff', text: '#3b0764', button_text: '#ffffff', bg_image: '', bg_overlay: 0, radius: 22, align: 'center' } },
   elegant: { label: 'Elegant', theme: { font: 'serif', color: '#d4af37', background: '#14110f', card: '#1c1815', text: '#f5efe6', button_text: '#14110f', bg_image: '', bg_overlay: 0, radius: 4, align: 'center' } },
-  kontrast: { label: 'Hoher Kontrast', theme: { font: 'system', color: '#ffdd00', background: '#000000', card: '#000000', text: '#ffffff', button_text: '#000000', bg_image: '', bg_overlay: 0, radius: 6, align: 'left' } },
+  kontrast: { label: 'High contrast', theme: { font: 'system', color: '#ffdd00', background: '#000000', card: '#000000', text: '#ffffff', button_text: '#000000', bg_image: '', bg_overlay: 0, radius: 6, align: 'left' } },
   knallig: { label: 'Knallig', theme: { font: 'rounded', color: '#e11d48', background: '#fef9c3', card: '#ffffff', text: '#1f2937', button_text: '#ffffff', bg_image: '', bg_overlay: 0, radius: 24, align: 'center' } },
 };
 
@@ -119,13 +119,13 @@ export const readableOn = (bg: string) => (contrast(bg, '#000000') >= contrast(b
 export function contrastWarnings(t: Theme): string[] {
   const out: string[] = [];
   const onCard = contrast(t.text, t.card);
-  if (onCard < 4.5) out.push(`Text auf Karte: Kontrast ${onCard} : 1 – mindestens 4,5 : 1 ist gut lesbar.`);
+  if (onCard < 4.5) out.push(`Text on card: contrast ${onCard} : 1 – at least 4.5 : 1 is easy to read.`);
   const onPage = contrast(t.text, t.background);
-  if (!t.bg_image && onPage < 4.5) out.push(`Text auf Hintergrund: Kontrast ${onPage} : 1 – mindestens 4,5 : 1 ist gut lesbar.`);
+  if (!t.bg_image && onPage < 4.5) out.push(`Text on background: contrast ${onPage} : 1 – at least 4.5 : 1 is easy to read.`);
   const btn = contrast(t.button_text || readableOn(t.color), t.color);
-  if (btn < 4.5) out.push(`Button: Kontrast ${btn} : 1 – mindestens 4,5 : 1 ist gut lesbar.`);
+  if (btn < 4.5) out.push(`Button: contrast ${btn} : 1 – at least 4.5 : 1 is easy to read.`);
   const accent = contrast(t.color, t.card);
-  if (accent < 3) out.push(`Akzentfarbe auf Karte: Kontrast ${accent} : 1 – mindestens 3 : 1 für Markierungen.`);
+  if (accent < 3) out.push(`Accent colour on card: contrast ${accent} : 1 – at least 3 : 1 for highlights.`);
   return out;
 }
 

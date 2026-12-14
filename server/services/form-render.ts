@@ -126,7 +126,7 @@ export function renderForm(form: any, opts: RenderOptions = {}): string {
   const fid = `pf_${form.id}`;
   const showProgress = s.show_progress !== false && (tf || screens.length > 1);
   const danger = luminance(theme.card) < 0.4 ? '#fca5a5' : '#b91c1c';
-  const submitText = !s.submit_text || s.submit_text === 'Absenden' ? 'Submit' : String(s.submit_text);
+  const submitText = !s.submit_text || s.submit_text === 'Submit' ? 'Submit' : String(s.submit_text);
   const welcome = s.welcome && (s.welcome.title || s.welcome.text) ? s.welcome : null;
   const plan = planRuntime({ fields, settings: s, mode, screens: screens.length, welcome: !!welcome, progress: showProgress, standalone: !!opts.standalone, captcha: !!rt.captcha?.site_key, partial: !!rt.partial });
   const multi = plan.js.includes('nav');
@@ -141,7 +141,7 @@ export function renderForm(form: any, opts: RenderOptions = {}): string {
   const spec = plan.rules ? leanSpec(clientSpec(fields, s, mode), plan.formulas) : null;
   // a form with one screen needs no "back" and says what the button does from the start
   const next = multi ? (tf ? 'OK' : 'Next') : submitText;
-  const thanks = !s.thank_you || s.thank_you === 'Danke! Wir melden uns in Kürze.' ? "Thanks! We'll be in touch shortly." : String(s.thank_you);
+  const thanks = !s.thank_you || s.thank_you === 'Thank you! We\'ll be in touch shortly.' ? "Thanks! We'll be in touch shortly." : String(s.thank_you);
   return `
 <div id="${rid}" class="pf pf-${tf ? 'tf' : 'classic'}${opts.standalone ? ' pf-standalone' : ''}" style="${escapeHtml(themeVars(theme))};--pf-danger:${danger}">
 <style>${formStyle(plan)}</style>

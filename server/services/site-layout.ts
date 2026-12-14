@@ -161,7 +161,7 @@ function cleanBlock(b: any, count: { n: number }, inColumn: boolean): Record<str
 
 /** Validates and normalises what the editor (or the API) sends as a page's blocks. */
 export function cleanBlocks(input: unknown): Block[] {
-  if (!Array.isArray(input)) throw bad('Blöcke fehlen');
+  if (!Array.isArray(input)) throw bad('Blocks missing');
   const count = { n: 0 };
   const out = input.slice(0, 200).map((b) => cleanBlock(b, count, false)).filter(Boolean) as Block[];
   if (JSON.stringify(out).length > 1_500_000) throw bad('Die Seite ist zu groß');

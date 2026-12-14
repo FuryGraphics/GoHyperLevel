@@ -94,7 +94,7 @@ describe('boards: access, personal and shared', () => {
     expect(seen.data.access).toBe('view');
     const w = await api(member, 'POST', `/api/boards/${shared.id}/patch`, { ops: [{ op: 'add', type: 'notes' }] });
     expect(w.status).toBe(403);
-    expect(w.data.error).toMatch(/nur lesbar/);
+    expect(w.data.error).toMatch(/read-only/);
     expect((await api(member, 'PATCH', `/api/boards/${shared.id}`, { name: 'Gekapert' })).status).toBe(403);
     expect((await api(member, 'DELETE', `/api/boards/${shared.id}`)).status).toBe(403);
     // opening a personal board of somebody else never confirms it exists

@@ -540,7 +540,7 @@ describe('MCP tools', () => {
     expect(mails.some((m) => m.to === 'mia@kunde.de' && m.subject.includes('Antwort auf deine Meldung'))).toBe(true);
     const fixed = await call('ghl_update_bug_report', { report: bug.id, fixed_in: '2.7.0', changelog: 'Kalender rechnet mit der richtigen Zeitzone.' });
     expect(fixed).toMatchObject({ status: 'Ausgeliefert', version: '2.7.0' });
-    expect((await call('ghl_update_bug_report', { report: bug.id, status: 'quatsch' })).error).toContain('Unbekannter Status');
+    expect((await call('ghl_update_bug_report', { report: bug.id, status: 'quatsch' })).error).toContain('Unknown status');
     const wishes = await call('ghl_list_wishes', { state: 'all' });
     expect(wishes.length).toBeGreaterThan(0);
     for (let i = 1; i < wishes.length; i++) expect(wishes[i - 1].votes).toBeGreaterThanOrEqual(wishes[i].votes);

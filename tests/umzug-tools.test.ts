@@ -111,7 +111,7 @@ describe('MCP tools', () => {
     // the connection of this sub-account is not usable from the other one
     const pv = await mcp('ghl_umzug_preview', { location_id: other, source: 'mailchimp' }, agencyKey);
     expect(pv.isError).toBe(true);
-    expect(pv.text).toContain('verbinden');
+    expect(pv.text).toContain('Connect');
   });
 
   it('tools never take credentials: connecting is a UI-only route', async () => {

@@ -172,7 +172,7 @@ describe('disk quota for public form uploads', () => {
       expect(notices()).toEqual([expect.stringMatching(/zu 90 % belegt/)]);
       const full = await submit(f.data.id, { email: 'a3@bewerber.de', cv: { name: 'cv.png', data: png(20) } });
       expect(full.status).toBe(413);
-      expect((await full.json()).error).toMatch(/Speicherplatz für Uploads ist voll/);
+      expect((await full.json()).error).toMatch(/upload storage is full/);
       // nothing of the refused submission was written
       expect(t.app.db.get(`SELECT 1 AS x FROM contacts WHERE email = 'a3@bewerber.de'`)).toBeUndefined();
       expect(t.app.db.get<{ n: number }>('SELECT COUNT(*) AS n FROM form_files WHERE location_id = ?', loc)!.n).toBe(2);

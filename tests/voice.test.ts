@@ -278,7 +278,7 @@ describe('push-to-talk: speech to text', () => {
   it('refuses what is not audio, empty uploads and recordings above the limit', async () => {
     const html = await upload(Buffer.from('<html><script>alert(1)</script></html>'), 'audio/webm');
     expect(html.status).toBe(400);
-    expect((await html.json()).error).toMatch(/keine Audioaufnahme/);
+    expect((await html.json()).error).toMatch(/not an audio recording/);
     const png = await upload(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(50)]), 'audio/webm');
     expect(png.status).toBe(400);
     expect((await upload(Buffer.alloc(0))).status).toBe(400);

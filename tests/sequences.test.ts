@@ -97,7 +97,7 @@ describe('building a sequence', () => {
     const cid = await contact();
     const r = await other.post(`/api/sequences/${sid}/enroll`, { contact_ids: [cid] });
     expect(r.status).toBe(409);
-    expect(r.data.error).toMatch(/Ohne Postfach.*Postfach/);
+    expect(r.data.error).toMatch(/Ohne Postfach.*mailbox/);
     expect(enrollment(sid, cid)).toBeUndefined();
     // A person can only enrol for themselves; the admin can name somebody else (who has no mailbox either).
     expect((await other.post(`/api/sequences/${sid}/enroll`, { contact_ids: [cid], user_id: adminId })).status).toBe(403);

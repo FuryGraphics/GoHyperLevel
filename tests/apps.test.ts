@@ -210,7 +210,7 @@ describe('push relay', () => {
     expect((await send()).status).toBe(200);
     const limited = await send();
     expect(limited.status).toBe(429);
-    expect(limited.data.error).toContain('2 Mitteilungen je Minute');
+    expect(limited.data.error).toContain('2 notifications per minute');
     expect((await bearer(relay, 'GET', '/api/push-relay/status', a.token)).data).toMatchObject({ rejected: 1, sent: 2, rate_per_min: 2 });
 
     expect((await relay.api.post(`/api/push-relay/admin/instances/${a.instance_id}/revoke`, { reason: 'Missbrauch' })).data.status).toBe('revoked');

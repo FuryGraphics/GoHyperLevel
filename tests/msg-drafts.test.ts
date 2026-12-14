@@ -128,9 +128,9 @@ describe('ghl_draft_message (agent / MCP)', () => {
     const r = await mcp(key, 'ghl_draft_message', { conversation_id: conv, channel: 'sms', body: 'Per SMS' });
     expect(r.data).toMatchObject({ contact_id: anna, conversation_id: conv, channel: 'sms' });
     expect((await mcp(key, 'ghl_draft_message', { channel: 'sms', body: 'x' })).text).toContain('contact_id oder conversation_id');
-    expect((await mcp(key, 'ghl_draft_message', { contact_id: noPhone, channel: 'sms', body: 'x' })).text).toContain('Telefonnummer');
+    expect((await mcp(key, 'ghl_draft_message', { contact_id: noPhone, channel: 'sms', body: 'x' })).text).toContain('phone');
     expect((await mcp(key, 'ghl_draft_message', { contact_id: ben, channel: 'sms', body: 'x'.repeat(1601) })).error).toBe(true);
-    expect((await mcp(key, 'ghl_draft_message', { contact_id: ben, conversation_id: conv, channel: 'sms', body: 'x' })).text).toContain('passt nicht');
+    expect((await mcp(key, 'ghl_draft_message', { contact_id: ben, conversation_id: conv, channel: 'sms', body: 'x' })).text).toContain('does not match');
     expect((await t.api.post('/api/conversations/drafts', { contact_id: ben, channel: 'email', body: 'x' })).status).toBe(400);
     expect((await t.api.post('/api/conversations/drafts', { contact_id: ben, channel: 'sms', body: '   ' })).status).toBe(400);
   });

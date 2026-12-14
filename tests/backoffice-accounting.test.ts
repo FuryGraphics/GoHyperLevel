@@ -672,7 +672,7 @@ describe('permissions, isolation and retention', () => {
       expect((await accountant('GET', path)).status, path).toBe(200);
       const denied = await sales('GET', path);
       expect(denied.status, path).toBe(403);
-      expect(denied.data.error).toMatch(/Buchhaltung/);
+      expect(denied.data.error).toMatch(/Accounting/);
     }
     expect((await sales('POST', '/api/accounting/entries', { text: 'x' })).status).toBe(403);
     expect((await sales('GET', '/api/accounting/documents/abc')).status).toBe(403);

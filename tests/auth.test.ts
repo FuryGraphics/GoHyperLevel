@@ -218,7 +218,7 @@ describe('generic OIDC (Keycloak-like) with JIT, groups and enforced SSO', () =>
     const b = w.browser();
     const login = await b.post('/api/auth/login', { email: 'carl@acme.test', password: 'geheim123' });
     expect(login.status).toBe(403);
-    expect(login.data.error).toMatch(/Acme SSO.*vorgeschrieben/);
+    expect(login.data.error).toMatch(/Acme SSO.*is required/);
     expect((await b.post('/api/auth/discover', { email: 'carl@acme.test' })).data).toEqual({ sso: { id: `oidc:${providerId}`, label: 'Acme SSO' }, password: false });
     expect((await b.post('/api/auth/discover', { email: 'x@other.test' })).data).toEqual({ sso: null, password: true });
     // the existing account is linked automatically on the first SSO login
@@ -361,11 +361,11 @@ describe('social login, linking and the Android app', () => {
     const s2 = await mia.post('/api/me/identities/link', { provider: 'github' });
     const a2 = w.gh.authorize(s2.data.url, { id: 77, login: 'olga-gh' }, [{ email: 'olga-private@example.org', primary: true, verified: true }]);
     await mia.get(`/auth/sso/github/callback?code=${a2.code}&state=${a2.state}`);
-    expect((await mia.post('/api/auth/sso/poll')).data.error).toMatch(/anderen Login/);
+    expect((await mia.post('/api/auth/sso/poll')).data.error).toMatch(/another login/);
     // unlink: one goes, the last one stays until there is a password
     const [g, gh] = ids.identities;
     expect((await b.del(`/api/me/identities/${g.id}`)).status).toBe(200);
-    expect((await b.del(`/api/me/identities/${gh.id}`)).data.error).toMatch(/einzige Anmeldeart/);
+    expect((await b.del(`/api/me/identities/${gh.id}`)).data.error).toMatch(/only way to sign in/);
     expect((await b.post('/api/me/password/set', { password: 'neues-passwort' })).status).toBe(200);
     expect((await b.post('/api/me/password/set', { password: 'nochmal-neu' })).status).toBe(400);
     expect((await b.del(`/api/me/identities/${gh.id}`)).status).toBe(200);
@@ -502,7 +502,7 @@ describe('passkeys and policies', () => {
     expect(reg.data).toMatchObject({ name: 'Laptop', rp_id: 'localhost' });
     expect((await b.get('/api/me/passkeys')).data).toMatchObject([{ name: 'Laptop', here: true }]);
     // the same authenticator can't be registered twice
-    expect((await register(b, auth)).data.error).toMatch(/schon registriert/);
+    expect((await register(b, auth)).data.error).toMatch(/already registered/);
 
     const fresh = w.browser();
     const o = await fresh.post('/api/auth/passkey/options');

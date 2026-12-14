@@ -267,7 +267,7 @@ describe('handing a call over: cold', () => {
     expect(db().get('SELECT user_id FROM calls WHERE id = ?', live.id)!.user_id).toBe(beaId);
     expect((await t.api.get(`/api/phone/calls/${live.id}/transfer`)).data.status).toBe('accepted');
     // Somebody it was not handed to cannot take it.
-    expect((await cem('POST', '/api/phone/transfers/accepted', { call_id: live.id, agent_sid: callSid(778) })).data.error).toContain('nicht übergeben');
+    expect((await cem('POST', '/api/phone/transfers/accepted', { call_id: live.id, agent_sid: callSid(778) })).data.error).toContain('not transferred');
   });
 
   it('does not touch the call when Twilio refuses, and tells the person', async () => {

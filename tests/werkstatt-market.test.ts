@@ -117,7 +117,7 @@ describe('Marktplatz: curation, install with consent, updates, reviews, uninstal
     // publishing without a review is refused
     const none = await admin('POST', `/api/marktplatz/${id}/publish`, { approve: true });
     expect(none.status).toBe(409);
-    expect(none.data.error).toContain('Sicherheitsprüfung');
+    expect(none.data.error).toContain('security check');
     // a failing review blocks publishing
     review = () => ({ verdict: 'fail', summary: 'Sendet Daten nach außen.', checks: [{ id: 'no-exfiltration', ok: false, note: 'Verdächtig.' }] });
     const f = await admin('POST', `/api/marktplatz/${id}/security-review`, {});

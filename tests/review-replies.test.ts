@@ -281,7 +281,7 @@ describe('the screens', () => {
   it('offer the button with the tone, drafts marked as KI-Entwurf, and no way to post without a click', () => {
     const rr = read('web/src/pages/ReviewReplies.tsx');
     expect(rr).toContain('KI-Antwort vorschlagen');
-    expect(rr).toContain('KI-Entwurf – bitte prüfen');
+    expect(rr).toContain('AI draft — please review');
     expect(rr).toContain('suggest-reply');
     // suggestions only go into text fields; posting is a separate button in GoogleReply
     expect(rr).not.toMatch(/api\.post\([^)]*\/reply`/);

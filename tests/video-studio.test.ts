@@ -417,7 +417,7 @@ describe('video studio (OpenShorts)', () => {
     t.app.db.run(`UPDATE video_clips SET video_path = '/videos/gone/x_clip_1.mp4' WHERE id = ?`, clip.id);
     const gone = await raw(`/api/video-studio/clips/${clip.id}/video`);
     expect(gone.status).toBe(404);
-    expect((await gone.json()).error).toMatch(/nicht mehr vorhanden/);
+    expect((await gone.json()).error).toMatch(/no longer exists/);
 
     expect((await t.api.del(`/api/video-studio/clips/${clip.id}`)).status).toBe(200);
     expect((await t.api.get(`/api/video-studio/jobs/${job.id}`)).data.clips).toHaveLength(0);

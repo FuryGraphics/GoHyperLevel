@@ -377,7 +377,7 @@ describe('declining, expiry, withdrawing', () => {
     expect((await page(q.id)).html).toContain('Angebot abgelaufen');
     const r = await accept(q);
     expect(r.status).toBe(409);
-    expect(r.data.error).toMatch(/abgelaufen/);
+    expect(r.data.error).toMatch(/expired/);
     expect(getQuote(t.app, loc, q.id)!.status).toBe('expired');
     // the tick finds quotes nobody opened
     const other = await send(await quote((await deal()).id));

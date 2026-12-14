@@ -491,7 +491,7 @@ describe('payment field (existing buy flow, mocked Stripe)', () => {
   it('does not stop the form when payment is not set up', async () => {
     t.app.db.run('DELETE FROM stripe_accounts WHERE location_id = ?', loc);
     const page = await (await t.api.raw(`/f/${formId}`)).text();
-    expect(page).toContain('Die Zahlung ist gerade nicht eingerichtet');
+    expect(page).toContain('Payment is not set up right now');
     const r = await submit(formId, { first_name: 'Rolf', email: 'rolf@example.de' });
     expect(r.status).toBe(200);
     expect(r.data.pay_url).toBeUndefined();

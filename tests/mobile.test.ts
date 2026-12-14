@@ -80,7 +80,7 @@ describe('pairing & device tokens', () => {
     expect(Date.parse(me.data.server_time)).toBeGreaterThan(0);
     expect((await get('/api/contacts')).status).toBe(403);
     expect((await get('/api/mobile/me', 'ghm_unknown')).status).toBe(401);
-    expect((await get('/api/mobile/me', 'ghm_unknown')).data.error).toContain('neu anmelden');
+    expect((await get('/api/mobile/me', 'ghm_unknown')).data.error).toContain('signed out');
   });
 
   it('lists devices (session and bearer) and revokes them', async () => {
@@ -273,7 +273,7 @@ describe('read endpoints', () => {
     it('click-to-call explains missing telephony', async () => {
       const r = await post('/api/mobile/calls', { contact_id: contactId });
       expect(r.status).toBe(400);
-      expect(r.data.error).toContain('Telefonie ist noch nicht eingerichtet');
+      expect(r.data.error).toContain('Telephony is not set up yet');
     });
 
     it('sets an appointment status', async () => {

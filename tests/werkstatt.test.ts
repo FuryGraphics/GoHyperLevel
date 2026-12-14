@@ -113,7 +113,7 @@ describe('policy: who may build, approval, budget', () => {
     const b2 = await planned(member);
     await member('POST', `/api/werkstatt/builds/${b2.id}/confirm`, accept(b2));
     const rej = await admin('POST', `/api/werkstatt/builds/${b2.id}/reject`, { note: 'zu viel' });
-    expect(rej.data).toMatchObject({ status: 'rejected', error: 'Abgelehnt: zu viel' });
+    expect(rej.data).toMatchObject({ status: 'rejected', error: 'Rejected: zu viel' });
   });
 
   it('without approval a member builds right after confirming; admins never wait', async () => {
@@ -206,7 +206,7 @@ describe('stage 1 „Einrichtung“: built from existing blocks, only in the req
     plan = () => ({ ...fresh(), steps: [{ block: 'workflow', title: 'x', params_json: '{"name":"x"}' }] });
     const bad = await planned(member);
     expect(bad.status).toBe('failed');
-    expect(bad.error).toContain('keinen brauchbaren Plan');
+    expect(bad.error).toContain('did not return a usable plan');
     plan = fresh;
   });
 
@@ -215,7 +215,7 @@ describe('stage 1 „Einrichtung“: built from existing blocks, only in the req
     expect(b.plan.missing_areas.length).toBeGreaterThan(0);
     const c = await narrow('POST', `/api/werkstatt/builds/${b.id}/confirm`, accept(b));
     expect(c.status).toBe(403);
-    expect(c.data.error).toContain('Recht');
+    expect(c.data.error).toContain('permission');
   });
 
   it('builds are visible to their author and to admins only', async () => {

@@ -190,7 +190,7 @@ describe('personal mailboxes', () => {
     await settle(t, c);
     const bad = await memberA.patch(`/api/mailboxes/${c}`, { rules: [{ field: 'domain', value: 'x.example', location_id: B }] });
     expect(bad.status).toBe(400);
-    expect(bad.data.error).toMatch(/kein Zugriff/);
+    expect(bad.data.error).toMatch(/no access/);
     expect((await memberA.patch(`/api/mailboxes/${c}`, { default_location_id: B })).status).toBe(400);
     expect((await memberA.patch(`/api/mailboxes/${c}`, { rules: [{ field: 'domain', value: 'x.example', location_id: A }] })).status).toBe(200);
     expect((await t.api.patch(`/api/mailboxes/${shared}`, { rules: [] })).status).toBe(400);
@@ -205,7 +205,7 @@ describe('personal mailboxes', () => {
     // Read-only: no send, and archiving has nothing to change.
     const r = await memberA.post('/api/mail/send', { mailbox_id: c, to: 'x@y.de', body: 'x' });
     expect(r.status).toBe(403);
-    expect(r.data.error).toMatch(/nur Lesezugriff/);
+    expect(r.data.error).toMatch(/read access/);
     await memberA.del(`/api/mailboxes/${c}`);
   });
 
@@ -322,7 +322,7 @@ describe('MCP tools', () => {
     expect(fake.g.messages.get(fake.g.messages.size ? [...fake.g.messages.keys()].at(-1)! : '')).toBeTruthy();
     const direct = await call(keyA, 'ghl_mail_send', { mailbox_id: shared, to: 'direkt@kunde.example', subject: 'Direkt', body: 'Hallo', send_at: new Date(Date.now() + 3600_000).toISOString() });
     expect(direct.data).toMatchObject({ status: 'scheduled' });
-    expect((await call(keyA, 'ghl_mail_send', { mailbox_id: personal, to: 'x@y.de', body: 'x' })).error).toMatch(/nicht gefunden/);
+    expect((await call(keyA, 'ghl_mail_send', { mailbox_id: personal, to: 'x@y.de', body: 'x' })).error).toMatch(/not found/);
     expect((await call(keyA, 'ghl_mail_send', { mailbox_id: shared, to: 'x@y.de' })).error).toMatch(/body fehlt/);
   });
 

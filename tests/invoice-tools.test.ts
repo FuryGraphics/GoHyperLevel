@@ -50,7 +50,7 @@ describe('invoice MCP tools', () => {
     // already final: the tool relays the 409
     const again = await rpc(agency, 'ghl_invoice_finalise', { location_id: loc, invoice_id: d.id });
     expect(again.isError).toBe(true);
-    expect(again.content[0].text).toMatch(/schon festgeschrieben/);
+    expect(again.content[0].text).toMatch(/already finalised/);
     // frozen: an edit through the API is refused
     expect((await t.api.patch(`/api/invoices/${d.id}`, { items: [item(1)] })).status).toBe(409);
     const part = await ok('ghl_invoice_record_payment', { location_id: loc, invoice_id: d.id, amount_cents: 5000, method: 'Überweisung' });

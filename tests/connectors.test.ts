@@ -103,7 +103,7 @@ describe('connectors: Zapier app', () => {
       await op.performUnsubscribe(z, { ...bundle, subscribeData: { id: sub.id } });
       expect(await op.performUnsubscribe(z, { ...bundle, subscribeData: { id: sub.id } })).toEqual({});
       expect((await t.api.get('/api/hooks')).data).toHaveLength(0);
-      await expect(Zapier.authentication.test(liveZ(t.base, { authData: { ...bundle.authData, api_key: 'pghl_falsch' } }), bundle)).rejects.toThrow('Ungültiger API-Schlüssel');
+      await expect(Zapier.authentication.test(liveZ(t.base, { authData: { ...bundle.authData, api_key: 'pghl_falsch' } }), bundle)).rejects.toThrow('Invalid API key');
     });
   });
 });

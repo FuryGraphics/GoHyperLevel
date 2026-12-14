@@ -269,16 +269,16 @@ describe('absences: request, approval, balance', () => {
     // 30 days a year, 5 taken: 26 more do not fit.
     const tooMuch = await r({ type: 'vacation', start_date: '2030-06-03', end_date: '2030-07-12' });
     expect(tooMuch.status).toBe(400);
-    expect(tooMuch.data.error).toMatch(/Nicht genug Urlaub 2030: 25 Tage frei/);
-    expect((await r({ type: 'vacation', start_date: '2030-05-15', end_date: '2030-05-20' })).data.error).toMatch(/schon eine Abwesenheit/);
-    expect((await r({ type: 'vacation', start_date: '2030-05-18', end_date: '2030-05-19' })).data.error).toMatch(/kein Arbeitstag/);
+    expect(tooMuch.data.error).toMatch(/Not enough holiday 2030: 25 days left/);
+    expect((await r({ type: 'vacation', start_date: '2030-05-15', end_date: '2030-05-20' })).data.error).toMatch(/already an absence/);
+    expect((await r({ type: 'vacation', start_date: '2030-05-18', end_date: '2030-05-19' })).data.error).toMatch(/no working day/);
     expect((await r({ type: 'vacation', start_date: '2025-12-25', end_date: '2025-12-26' })).status).toBe(400);
-    expect((await r({ type: 'vacation', start_date: '2030-05-20', end_date: '2030-05-17' })).data.error).toMatch(/Ende liegt vor/);
+    expect((await r({ type: 'vacation', start_date: '2030-05-20', end_date: '2030-05-17' })).data.error).toMatch(/end is before/);
     expect((await r({ type: 'vacation', start_date: '2030-5-20' })).status).toBe(400);
     expect((await r({ type: 'urlaub', start_date: '2030-05-20' })).status).toBe(400);
-    expect((await r({ type: 'vacation', start_date: '2030-05-20', end_date: '2032-05-20' })).data.error).toMatch(/ein Jahr/);
+    expect((await r({ type: 'vacation', start_date: '2030-05-20', end_date: '2032-05-20' })).data.error).toMatch(/one year/);
     // The past is HR's business; before the start of employment nobody can book.
-    expect((await r({ type: 'vacation', start_date: '2020-02-03', end_date: '2020-02-04' })).data.error).toMatch(/Vergangenheit/);
+    expect((await r({ type: 'vacation', start_date: '2020-02-03', end_date: '2020-02-04' })).data.error).toMatch(/in the past/);
     expect((await t.api.post('/api/hr/absences', { employee_id: anna.id, type: 'vacation', start_date: '2019-12-02', end_date: '2019-12-03' })).data.error).toMatch(/vor dem Eintritt/);
     // Two half days on the same day fit, a third thing does not.
     expect((await r({ type: 'vacation', start_date: '2030-05-20', half_start: true })).status).toBe(200);
@@ -300,7 +300,7 @@ describe('absences: request, approval, balance', () => {
     const past = await t.api.post('/api/hr/absences', { employee_id: anna.id, type: 'vacation', start_date: '2020-02-03', end_date: '2020-02-04', approved: true });
     expect(past.status, JSON.stringify(past.data)).toBe(200);
     expect(past.data.status).toBe('approved');
-    expect((await annaUser.call('POST', `/api/me/hr/absences/${past.data.id}/cancel`, {})).data.error).toMatch(/begonnene/);
+    expect((await annaUser.call('POST', `/api/me/hr/absences/${past.data.id}/cancel`, {})).data.error).toMatch(/have started/);
     expect((await t.api.post(`/api/hr/absences/${past.data.id}/cancel`, {})).data.status).toBe('cancelled');
     // Somebody else's absence is not even visible through the self-service door.
     const other = await emp({ first_name: 'Fremd', last_name: 'Kollege' });
@@ -360,7 +360,7 @@ describe('absences: request, approval, balance', () => {
     expect(own.status, own.text).toBe(200);
     const self = await hrBoss.call('POST', `/api/hr/absences/${own.data.id}/approve`, {});
     expect(self.status).toBe(403);
-    expect(self.data.error).toMatch(/nicht selbst/);
+    expect(self.data.error).toMatch(/cannot approve your own/);
     // …another HR person (here the agency admin) can.
     expect((await t.api.post(`/api/hr/absences/${own.data.id}/approve`, {})).status).toBe(200);
     // And HR cannot file a pre-approved absence for themselves.
@@ -657,7 +657,7 @@ describe('sensitive fields, documents and access control', () => {
       for (const path of ['/api/hr/employees', `/api/hr/employees/${emp1.id}`, `/api/hr/employees/${emp1.id}/sensitive`, '/api/hr/absences', '/api/hr/calendar', '/api/hr/working-time', '/api/hr/settings', '/api/hr/checklists']) {
         const r = await who.call('GET', path);
         expect(r.status, path).toBe(403);
-        expect(r.data.error, path).toMatch(/Personal/);
+        expect(r.data.error, path).toMatch(/No access to/);
       }
       expect((await who.call('PATCH', `/api/hr/employees/${emp1.id}`, { position: 'Chef' })).status).toBe(403);
       expect((await who.call('POST', '/api/hr/absences', { employee_id: emp1.id, type: 'vacation', start_date: '2030-02-04' })).status).toBe(403);

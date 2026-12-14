@@ -119,7 +119,7 @@ describe('safe defaults and clear errors before anything is set up', () => {
     expect(me.ai_hint).toContain('KI-Anbieter');
     const r = await mia('POST', '/api/werkstatt/builds', { text: 'Ich möchte meine Deals als Ampel sehen.' });
     expect(r.status).toBe(409);
-    expect(r.data.error).toContain('KI');
+    expect(r.data.error).toContain('AI');
     expect(sent).toHaveLength(0);
   });
 
@@ -206,7 +206,7 @@ describe('the member flow: wish → plan → approval → private plugin', () =>
     await idle();
     const b = await buildOf(mia, r.data.id);
     expect(b.status).toBe('failed');
-    expect(b.error).toContain('2 Versuchen');
+    expect(b.error).toContain('2 Versuch(en)');
     expect(b.error).toContain('keinen brauchbaren Plan');
     expect(b.log.length).toBeGreaterThanOrEqual(3);
     expect(b.log.at(-1).level).toBe('error');

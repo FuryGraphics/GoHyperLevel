@@ -93,10 +93,11 @@ beforeAll(async () => {
   foreign = foreignIds(t.app, B, adminId);
 }, 120_000);
 
+// after the long sweep the server can take a while to wind down its background work
 afterAll(async () => {
   globalThis.fetch = realFetch;
   await t?.close();
-});
+}, 60_000);
 
 const norm = (s: string) =>
   s

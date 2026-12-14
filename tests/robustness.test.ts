@@ -29,7 +29,7 @@ describe('bad input is a 4xx, never a 500', () => {
   it('a literal null body is an empty body', async () => {
     const r = await raw('POST', '/api/tags', 'null');
     expect(r.status).toBe(400);
-    expect(((await r.json()) as any).error).toMatch(/fehlt|Name/i);
+    expect(((await r.json()) as any).error).toMatch(/fehlt|missing|Name/i);
     expect((await raw('POST', '/api/tasks', 'null')).status).toBeLessThan(500);
     expect((await raw('POST', '/api/smart-lists', 'null')).status).toBeLessThan(500);
   });
@@ -60,7 +60,7 @@ describe('bad input is a 4xx, never a 500', () => {
       for (const body of ['[]', '[{"name":"x"}]', '"text"', '42']) {
         const r = await raw(method, path, body);
         expect(r.status, `${method} ${path} ${body}`).toBe(400);
-        expect((await r.json()).error).toContain('JSON-Objekt');
+        expect((await r.json()).error).toContain('JSON object');
       }
     }
     expect((await t.api.get(`/api/campaigns/${c.id}`)).data).toMatchObject({ name: 'Array-Test', status: 'draft' });

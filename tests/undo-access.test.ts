@@ -28,7 +28,7 @@ describe('own changes, admins, areas', () => {
     // Ben has the area but it is not his change.
     const no = await ben('POST', `/api/undo/${id}`, {});
     expect(no.status).toBe(403);
-    expect(no.data.error).toContain('eigenen');
+    expect(no.data.error).toContain('your own');
     expect(row('SELECT done FROM tasks WHERE id = ?', task.id).done).toBe(1);
     // Ben's own list does not show Anna's change.
     expect((await ben('GET', '/api/undo')).data.items.some((i: any) => i.id === id)).toBe(false);

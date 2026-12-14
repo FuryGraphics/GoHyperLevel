@@ -172,9 +172,10 @@ describe('forms, Double-Opt-in and the confirmation page', () => {
     expect((await consent(contactId)).channels.email.status).toBe('pending');
     seen.length = 0;
 
-    // A forged link does nothing.
-    expect((await t.api.raw(path.slice(0, -2) + 'xx')).status).toBe(404);
-    expect((await t.api.raw(path.slice(0, -2) + 'xx', { method: 'POST' })).status).toBe(404);
+    // A forged link does nothing (the token is random, so make sure the forgery really differs from it).
+    const forged = path.slice(0, -2) + (path.endsWith('xx') ? 'yy' : 'xx');
+    expect((await t.api.raw(forged)).status).toBe(404);
+    expect((await t.api.raw(forged, { method: 'POST' })).status).toBe(404);
     expect((await consent(contactId)).channels.email.status).toBe('pending');
 
     const done = await t.api.raw(path, { method: 'POST', headers: { 'user-agent': UA } });

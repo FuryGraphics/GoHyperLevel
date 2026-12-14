@@ -32,7 +32,8 @@ jobs:
   server-web:
     name: Server & web (Node 22)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # the whole suite (425 files) takes about 15 minutes, the build and checks come on top
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

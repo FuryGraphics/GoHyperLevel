@@ -207,7 +207,7 @@ export const funnelsModule: Module = {
         slug: '404',
         seo: { title: 'Seite nicht gefunden' },
         layout: {},
-        blocks: [{ id: 'nf1', type: 'hero', heading: nf.heading || 'Seite nicht gefunden', subheading: nf.text || 'This page doesn\'t exist (any more).', button_text: 'To the home page', button_url: home, align: 'center', padding: 96 }],
+        blocks: [{ id: 'nf1', type: 'hero', heading: nf.heading || 'Page not found', subheading: nf.text || 'This page doesn\'t exist (any more).', button_text: 'To the home page', button_url: home, align: 'center', padding: 96 }],
       };
       app.services.siteMissed?.(ctx, f);
       const r = html(renderPage(app, f, page, false, { ctx, noindex: true }), 404);

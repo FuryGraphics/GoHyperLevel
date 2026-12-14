@@ -147,7 +147,7 @@ describe('Warenkorbabbruch-Serie (recipe)', () => {
     // mail 1 right away, with the link back to the product
     expect(mails).toHaveLength(1);
     expect(mails[0].to).toBe('serie@kunde.example');
-    expect(mails[0].subject).toBe('Du hast etwas vergessen, serie');
+    expect(mails[0].subject).toBe('You forgot something, serie');
     // the button goes through click tracking; its target is the buy page
     expect(t.app.db.all<{ url: string }>('SELECT url FROM tracked_links WHERE contact_id = ?', c.id).map((l) => l.url)).toContain('http://localhost/buy/online-kurs');
     expect(mails[0].html).toContain('Online-Kurs');
@@ -160,7 +160,7 @@ describe('Warenkorbabbruch-Serie (recipe)', () => {
     due();
     await t.app.tick();
     expect(mails).toHaveLength(2);
-    expect(mails[1].subject).toBe('Noch Fragen zu „Online-Kurs“?');
+    expect(mails[1].subject).toBe('Any questions about “Online-Kurs”?');
 
     // the contact buys: the tag goes, the goal ends the series, no third mail
     t.app.events.emit(loc, 'product.purchased', { contactId: c.id, productId: product });
@@ -183,7 +183,7 @@ describe('Warenkorbabbruch-Serie (recipe)', () => {
       t.app.db.run(`UPDATE workflow_runs SET next_run_at = ? WHERE workflow_id = ? AND contact_id = ? AND status = 'waiting'`, new Date(Date.now() - 1000).toISOString(), wf.id, c.id);
       await t.app.tick();
     }
-    expect(mails.map((m) => m.subject)).toEqual(['Du hast etwas vergessen, ganz', 'Noch Fragen zu „Online-Kurs“?', 'Letzte Erinnerung: „Online-Kurs“']);
+    expect(mails.map((m) => m.subject)).toEqual(['You forgot something, ganz', 'Any questions about “Online-Kurs”?', 'Last reminder: “Online-Kurs”']);
     expect(await tagsOf(c.id)).not.toContain('warenkorbabbruch');
     expect(t.app.db.get<any>('SELECT status FROM workflow_runs WHERE workflow_id = ? AND contact_id = ?', wf.id, c.id).status).toBe('completed');
   });

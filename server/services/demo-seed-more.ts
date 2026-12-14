@@ -4,6 +4,7 @@ import type { Kit } from './demo-seed-extras.js';
 import { getOrCreateConversation } from './messaging.js';
 import { sealSecret } from '../core/secrets.js';
 import { postEntry } from './acc-ledger.js';
+import { holidayRules, isoWeekday } from './hr-leave.js';
 
 /**
  * The rest of the business for the demo seed (services/demo-seed.ts): real conversations over e-mail, SMS, WhatsApp and the
@@ -333,6 +334,19 @@ const TEAM: Record<string, [first: string, last: string, position: string, depar
   shop: [['Kai', 'Thomsen', 'Röster & Inhaber', 'Leitung', 'full', 40], ['Freya', 'Nielsen', 'Barista', 'Laden', 'part', 30], ['Ole', 'Carstens', 'Versand', 'Lager', 'mini', 12]],
 };
 
+/** The date itself if it is a weekday and no holiday in any state, else the nearest such day in the given direction. */
+function workday(date: string, dir: 1 | -1): string {
+  let d = date;
+  for (let n = 0; n < 14; n++) {
+    const off = isoWeekday(d) > 5 || holidayRules(Number(d.slice(0, 4))).some((h) => h.date === d);
+    if (!off) return d;
+    const t = new Date(`${d}T00:00:00Z`);
+    t.setUTCDate(t.getUTCDate() + dir);
+    d = t.toISOString().slice(0, 10);
+  }
+  return d;
+}
+
 export async function seedTeam(k: Kit) {
   const team = TEAM[k.plan.key];
   if (!team) return;
@@ -352,8 +366,9 @@ export async function seedTeam(k: Kit) {
   for (const [who, type, from, to, decide] of plan) {
     const emp = people[who % Math.max(people.length, 1)];
     if (!emp) continue;
-    const [start, end] = [k.ymd(from), k.ymd(to)];
-    // weekends hold no working day – move a lone weekend day to the Monday after
+    // the plan is relative to today, so a day can land on a weekend or a holiday, which holds no working day: move it to
+    // the nearest working day (back for the past, forward for the future), whatever the location's state
+    const [start, end] = [workday(k.ymd(from), from < 0 ? -1 : 1), workday(k.ymd(to), to < 0 ? -1 : 1)];
     const a = await k.call('POST', '/api/hr/absences', { employee_id: emp, type, start_date: start, end_date: end, note: type === 'sick' ? 'Krankmeldung liegt vor' : '' });
     if (a?.id && decide) await k.call('POST', `/api/hr/absences/${a.id}/approve`, { note: 'Viel Erholung!' });
   }
